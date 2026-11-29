@@ -129,7 +129,7 @@ touched by the entitlement layer.
 - [x] 5. Theme tokens, presets, component library, i18n.
 - [ ] 6. Core screens: onboarding, today, progress, attempts, restart, day detail, challenges.
 - [ ] 7. Entitlement service, StoreKit provider, paywall.
-- [ ] 8. Photos, sharing, export/import.
+- [x] 8. Photos, sharing, export/import.
 - [x] 9. Reminders.
 - [x] 10. Apple Health provider.
 - [ ] 11. Widgets (WidgetKit target + App Group summary).
