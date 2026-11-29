@@ -1,34 +1,186 @@
-# 75 Hard Challenge
+# Hardline — 75 Hard challenge tracker (iPhone)
 
-Progress tracker for the [75 Hard](https://75hard.com) challenge: five daily
-tasks — strict diet, two 45-minute workouts (one outdoors), one gallon of
-water, ten pages of nonfiction, a progress photo — for 75 straight days.
-Miss one task on a day and the attempt restarts at day 1 (strict rule, D04).
-Past attempts stay in history.
+A fully local iPhone app for the [75 Hard](https://75hard.com) challenge and
+challenges like it. Pick a challenge and a difficulty, tick off a daily
+checklist, and keep the streak. No account, no server, no tracking. Free
+for a 10-day trial, then a one-time purchase.
 
-## The challenge
+- **Built-in challenges:** 75 Hard, 75 Medium, 75 Soft — plain JSON data in
+  `src/challenges/templates/`, run by the same engine as custom challenges.
+- **Difficulty is data** (D09): Hard (any miss restarts at Day 1), Medium
+  (3 forgiven misses, then a 7-day setback), Soft (80 % of tasks counts the
+  day, no resets). Custom challenges set their own rules.
+- **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
+  streaks, resets, reminders, widgets and the trial follow it.
+- Progress photos with before/after, shareable milestone and grid cards,
+  reminders, Apple Health workouts, home and lock screen widgets, challenge
+  export/import, three themes in light and dark, English and Spanish.
 
-The tracker enforces the standard program. Each day has five tasks; all five
-must be checked for the day to pass:
+## Quick start
 
-1. **Diet** — follow a strict diet of your choosing; no cheat meals, no
-   alcohol. Declared once per attempt, checked daily.
-2. **Two 45-minute workouts** — at least one outdoors, marked as such.
-3. **One gallon (3.7 L) of water** — tracked as done or not done in v1.
-4. **Ten pages of nonfiction** — tracked as done or not done in v1.
-5. **Progress photo** — one per day; the day does not pass without it.
+Requirements: macOS with **Xcode 26+** (Expo SDK 58 needs Swift 6.2; 26.6
+verified) and an iOS simulator runtime, **CocoaPods**, **Node 20+** (tested
+with Node 25). The app runs on **iOS 16.4+** (widgets need iOS 17+). First
+build setup and troubleshooting:
+[AGENTS.md → Building the native app](./AGENTS.md#building-the-native-app).
 
-The rule is strict (D04): any unchecked task at the end of a day fails the
-day, the attempt restarts at day 1, and the failed attempt is archived —
-never deleted. There are no pauses, no resume, no partial credit. A day
-closes at local midnight on your device (D07). Canonical detail lives in
-[`docs/use-cases.md`](./docs/use-cases.md) and
-[`docs/user-flows.md`](./docs/user-flows.md).
+```bash
+npm install
+npm run check          # typecheck + lint + format check + 202 unit tests
+npx expo run:ios       # prebuild, pod install, build and launch on a simulator
+npm start              # dev server for an installed dev build
+```
 
-Stack TBD: the tech stack will be recorded in `docs/plans/003-mvp.md` and
-`docs/decisions.md` when the owner decides.
+This app **needs a custom development build** — Expo Go cannot load
+HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
 
-All docs and writing in this repo are in English (D03).
+### On a physical iPhone
+
+1. Set your team: `APPLE_TEAM_ID=XXXXXXXXXX` in `.env.local` (git-ignored,
+   loaded by Expo) or exported in the shell. Find it under Membership
+   details on developer.apple.com.
+2. In the developer portal (or let Xcode/EAS do it), enable for
+   `com.legendario.hardline`: **App Groups** (`group.com.legendario.hardline`,
+   also on `com.legendario.hardline.widget`), **HealthKit**, **Push
+   Notifications** (see known-limitations #24).
+3. Plug in the phone and run `npm run ios:device`
+   (`expo run:ios --device`), or build in the cloud:
+   `npx eas-cli@latest build --profile development --platform ios`.
+4. Start the dev server with `npm start` and open the app.
+
+To change bundle id, app group, name, trial length or product id, edit
+**`src/config/product.json`** — both `app.config.ts` and the app read it. The
+widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
+
+### In-app purchase
+
+The unlock is a **non-consumable** product created in App Store Connect with
+the id in `src/config/product.json` (`iap.productId`). Full steps, sandbox
+testing and review notes: [`docs/app-store.md`](./docs/app-store.md). In a
+dev build you can bypass the store with `EXPO_PUBLIC_MOCK_STORE=1 npm start`.
+
+### Dev tools
+
+In dev builds, Settings → Developer tools can shift the app clock (±hours,
+±days), simulate trial expiry, restart the trial, seed 20 days of demo
+history, and wipe all data. The screen and every action are disabled when
+`__DEV__` is false (production builds).
+
+## Commands
+
+| Command                              | What it does                                            |
+| ------------------------------------ | ------------------------------------------------------- |
+| `npm start`                          | Metro dev server for the dev client                     |
+| `npm run ios` / `npm run ios:device` | Build and run on simulator / device                     |
+| `npm run prebuild`                   | Regenerate `ios/` from config (`ios/` is not committed) |
+| `npm run typecheck`                  | `tsc --noEmit` (strict)                                 |
+| `npm run lint`                       | ESLint (expo config, `no-explicit-any` as error)        |
+| `npm run format` / `format:check`    | Prettier                                                |
+| `npm test`                           | Jest unit tests                                         |
+| `npm run check`                      | All of the above checks                                 |
+
+## Architecture
+
+```
+            ┌────────────── UI (src/app routes, src/features) ──────────────┐
+            │  screens use only src/components + theme tokens + t()          │
+            └───────────────▲─────────────────────────────▲─────────────────┘
+                            │ selectors / actions         │ useTheme / useI18n
+            ┌───────────────┴──────────────┐      ┌───────┴───────┐
+            │ state (Zustand) appStore.ts  │      │ theme · i18n  │
+            │ hydrate → evaluate → effects │      └───────────────┘
+            └──┬─────────────┬─────────────┬─────────────────────────┐
+               │             │             │                         │
+   ┌───────────▼───┐ ┌───────▼───────┐ ┌───▼──────────────────┐ ┌────▼──────────┐
+   │ engine (pure) │ │ data (SQLite) │ │ services             │ │ entitlement   │
+   │ day keys,     │ │ migrations,   │ │ notifications, health│ │ pure machine, │
+   │ evaluate,     │ │ repositories  │ │ photos, share,       │ │ Keychain,     │
+   │ types         │ │ (interfaces)  │ │ export/import, widget│ │ StoreKit      │
+   └───────────────┘ └───────────────┘ └──────────┬───────────┘ └───────────────┘
+                                                  │ App Group JSON
+                                      ┌───────────▼───────────┐
+                                      │ targets/widget (Swift)│
+                                      └───────────────────────┘
+```
+
+- **Engine** (`src/engine/`): pure TypeScript, no React Native imports.
+  `evaluateAttempt({definition, rules, startDayKey, logs, now,
+dayEndMinutes})` returns day states, streaks, reset events, attempt status
+  and the heatmap timeline. Day keys use DST-safe civil arithmetic.
+- **Challenge schema** (`src/challenges/`): portable, versioned JSON
+  (`schemaVersion: 1`), validated by a hand-written parser that rejects
+  newer versions with a clear error. Built-ins are JSON files.
+- **Data** (`src/data/`): expo-sqlite, versioned migrations
+  (`PRAGMA user_version`), repository interfaces with a SQLite
+  implementation. UUID keys, `created_at`/`updated_at`/`deleted_at` on every
+  table; attempts snapshot their definition and rules.
+- **Services** (`src/services/`): notifications (pure planner + scheduler),
+  Apple Health (`HealthProvider` interface + pure matcher), photos, share
+  images, export/import, widget summary, clock (dev offset), haptics.
+- **Entitlement** (`src/entitlement/`): pure state machine
+  (`trial_active` / `trial_expired` / `purchased`), Keychain storage,
+  `PurchaseProvider` interface with a StoreKit (expo-iap) implementation.
+  `isUnlocked(feature)` (via `useUnlocked` / `useGate`) is the only gate;
+  history, sharing and export are never gated.
+- **State** (`src/state/appStore.ts`): Zustand store hydrated from
+  repositories. Every write: repository → reload → engine → side effects
+  (widget summary, reminder schedule, completion archiving).
+- **Widgets** (`targets/widget/`): SwiftUI WidgetKit extension reading a
+  compact JSON summary from the App Group; never the database.
+- **Network**: none except StoreKit. No analytics, no backend.
+
+The design record — file structure, SQLite schema, challenge JSON schema and
+the entitlement state machine — is in
+[`docs/plans/005-expo-ios-app.md`](./docs/plans/005-expo-ios-app.md). Theming:
+[`THEMING.md`](./THEMING.md).
+
+## Tests
+
+`npm test` runs 202 tests:
+
+- **Engine**: day keys across DST (spring gap, fall repeat), custom day end
+  crossing midnight and 22:00 ends, every difficulty mode, grace/rollback/
+  restart, backfill, opening the app after several days, clock set ahead
+  and back, timezone moves west and across the date line, completion and
+  final-day states.
+- **Entitlement**: trial countdown, notice window, exact expiry, day-boundary
+  alignment, purchase, clock rollback, reinstall.
+- **Schema**: templates, validation errors, newer-version rejection,
+  round-trip export.
+- **Data**: real migrations and repository SQL against `node:sqlite`.
+- **Services**: reminder planning (day end, DST, caps), Health matching,
+  widget summary.
+- **Theme**: WCAG contrast for every preset in light and dark.
+
+## Privacy
+
+Everything stays on the device unless the user shares it. App Store privacy
+answer: **Data Not Collected**. Details and the privacy policy to host:
+[`docs/app-store.md`](./docs/app-store.md),
+[`docs/privacy-policy.md`](./docs/privacy-policy.md).
+
+## Not done, not verified, assumed
+
+See [`docs/known-limitations.md`](./docs/known-limitations.md). In short:
+the app builds with Xcode 26 and launches on the iOS simulator; StoreKit,
+HealthKit, notifications and widgets still need a device pass, and a few
+product trade-offs (date-line travel, trial expiry during a Hard attempt,
+on-device purchase trust) are documented with their mitigations.
+
+## Documentation layout
+
+| Path                                          | Kind                                          |
+| --------------------------------------------- | --------------------------------------------- |
+| `prompt.md`                                   | the v1 product brief                          |
+| `docs/plans/`                                 | numbered, frozen plans with commit checklists |
+| `docs/decisions.md`                           | append-only decision log                      |
+| `docs/use-cases.md`, `docs/user-flows.md`     | living docs                                   |
+| `docs/known-limitations.md`                   | living doc: gaps, trade-offs, assumptions     |
+| `docs/app-store.md`, `docs/privacy-policy.md` | release setup                                 |
+| `THEMING.md`                                  | how to change the look                        |
+
+All docs and writing in this repo are in English (D03); the app UI is
+English and Spanish (D06).
 
 ## How agents work in this repo
 
@@ -41,14 +193,5 @@ All docs and writing in this repo are in English (D03).
 - Every agent denies reads of `*.env` files. The orchestrator asks before
   `git push`, `git reset --hard` and `git clean`.
 - Full setup and portability notes: [`.opencode/README.md`](./.opencode/README.md).
-- Repo rules for agents: [`AGENTS.md`](./AGENTS.md).
-
-## Documentation layout
-
-| Path | Kind |
-| --- | --- |
-| `docs/plans/` | numbered, frozen plans with commit checklists |
-| `docs/decisions.md` | append-only decision log |
-| `docs/use-cases.md` | living doc |
-| `docs/user-flows.md` | living doc |
-| `docs/known-limitations.md` | living doc |
+- Repo rules for agents: [`AGENTS.md`](./AGENTS.md). `CLAUDE.md` imports it,
+  so Claude Code follows the same rules.

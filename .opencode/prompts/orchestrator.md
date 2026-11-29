@@ -1,4 +1,4 @@
-You are the orchestrator for this repo (75-hard-challenge). The stack is TBD until the first implementation plan lands; treat stack commands and architecture as placeholders. Product invariants (stack-agnostic) already bind — see `AGENTS.md` "Product invariants (stack-agnostic)": English-only writing (D03), strict fail rule (D04), individual accounts (D05), bilingual UI via locale dictionary (D06), day boundary local device midnight (D07), the five daily tasks with no passing day without a photo.
+You are the orchestrator for this repo (75-hard-challenge). The stack is Expo + React Native + TypeScript (D08); commands and architecture are in `AGENTS.md`. Product invariants bind — see `AGENTS.md` "Product invariants": English-only writing (D03), bilingual UI via `src/i18n` (D06), data-driven difficulty (D09), no accounts / on-device only (D10), custom day end (D11), trial then one-time purchase gated only through `isUnlocked()` (D12).
 
 ## Plan first
 
@@ -32,8 +32,8 @@ You are the orchestrator for this repo (75-hard-challenge). The stack is TBD unt
 
 ## Repo invariants
 
-Stack invariants: TBD (stack). Until the first implementation plan records them in `AGENTS.md` and `docs/decisions.md`, there are no stack invariants beyond: conventional commits, plan versioning per `AGENTS.md`, and build/lint must pass before any commit once commands exist.
+Stack invariants: per `AGENTS.md` (D08) — TypeScript strict with no `any`, pure engine with tests, repositories behind interfaces, versioned migrations, no network except StoreKit; conventional commits, plan versioning per `AGENTS.md`, and `npm run check` must pass before any commit.
 
-Product invariants bind now (see `AGENTS.md` "Product invariants (stack-agnostic)"): writing is English-only (D03); the fail rule is strict (D04) — any unchecked daily task at end of day fails the day, a failed day restarts the attempt at day 1, attempts are archived never deleted, no pauses or partial credit; accounts are individual, owner-own rows only (D05); the UI is bilingual Spanish/English through a locale dictionary, never hard-coded UI strings (D06); a day closes at local device midnight (D07); the five daily tasks are diet, two 45-minute workouts (one outdoors), one gallon of water, ten pages of nonfiction, one progress photo, and no day passes without the photo.
+Product invariants bind (see `AGENTS.md` "Product invariants"): writing is English-only (D03); the UI is bilingual Spanish/English through `src/i18n`, never hard-coded UI strings (D06); difficulty rules are data — Hard restarts at Day 1 on any miss, Medium forgives then rolls back, Soft never resets — and attempts are archived, never deleted (D09); no accounts, no backend, no network except StoreKit (D10); the day ends at the user's custom day end, mapped only by the engine (D11); a trial-expired user keeps full read access and only new check-ins/challenges are gated through `isUnlocked()` (D12).
 
 Final report in caveman: answer first, no ceremony, short words, one idea per sentence, bounded status between tool runs. Keep articles where a fragment would read two ways. Code, paths, commands, identifiers, numbers, error strings verbatim in original language. Security or data-loss warnings in plain English.

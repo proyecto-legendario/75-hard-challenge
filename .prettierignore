@@ -1,0 +1,12 @@
+node_modules
+ios
+android
+.expo
+dist
+coverage
+targets/**/*.swift
+package-lock.json
+prompt.md
+.opencode
+docs/plans/00[1-4]-*.md
+targets/**/*.xcassets
