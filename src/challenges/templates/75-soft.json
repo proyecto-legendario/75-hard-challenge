@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "0b5c1c2e-6f1a-4e43-9a0e-75a8d0000003",
+  "name": {
+    "en": "75 Soft",
+    "es": "75 Soft"
+  },
+  "description": {
+    "en": "A gentler start: eat well, move daily, hydrate, read. Rest when life happens.",
+    "es": "Un comienzo más amable: come bien, muévete a diario, hidrátate, lee. Descansa cuando la vida lo pida."
+  },
+  "durationDays": 75,
+  "tasks": [
+    {
+      "id": "diet",
+      "type": "checkbox",
+      "title": {
+        "en": "Eat well",
+        "es": "Come bien"
+      },
+      "description": {
+        "en": "Drink only on social occasions.",
+        "es": "Bebe solo en ocasiones sociales."
+      }
+    },
+    {
+      "id": "workout",
+      "type": "checkbox",
+      "title": {
+        "en": "Move · 45 min",
+        "es": "Muévete · 45 min"
+      },
+      "description": {
+        "en": "Active recovery counts.",
+        "es": "La recuperación activa cuenta."
+      },
+      "health": {
+        "kind": "workout",
+        "minMinutes": 45
+      }
+    },
+    {
+      "id": "water",
+      "type": "counter",
+      "title": {
+        "en": "Drink 3 litres of water",
+        "es": "Bebe 3 litros de agua"
+      },
+      "target": 6,
+      "step": 1,
+      "unit": {
+        "en": "× 0.5 L",
+        "es": "× 0,5 L"
+      }
+    },
+    {
+      "id": "reading",
+      "type": "counter",
+      "title": {
+        "en": "Read 10 pages",
+        "es": "Lee 10 páginas"
+      },
+      "target": 10,
+      "step": 1,
+      "unit": {
+        "en": "pages",
+        "es": "páginas"
+      }
+    }
+  ],
+  "difficulties": [
+    {
+      "id": "hard",
+      "name": {
+        "en": "Hard",
+        "es": "Duro"
+      },
+      "description": {
+        "en": "Every task, every day. Any miss restarts at Day 1.",
+        "es": "Todas las tareas, todos los días. Un fallo reinicia en el Día 1."
+      },
+      "passRatio": 1,
+      "allowedMisses": 0,
+      "onMiss": {
+        "type": "restart"
+      }
+    },
+    {
+      "id": "medium",
+      "name": {
+        "en": "Medium",
+        "es": "Medio"
+      },
+      "description": {
+        "en": "Every task counts, but 3 missed days are forgiven. After that, a miss sets you back 7 days.",
+        "es": "Todas las tareas cuentan, pero se perdonan 3 días fallidos. Después, un fallo te retrasa 7 días."
+      },
+      "passRatio": 1,
+      "allowedMisses": 3,
+      "onMiss": {
+        "type": "rollback",
+        "days": 7
+      }
+    },
+    {
+      "id": "soft",
+      "name": {
+        "en": "Soft",
+        "es": "Suave"
+      },
+      "description": {
+        "en": "Hit 80% of your tasks to count the day. No resets — just keep going.",
+        "es": "Cumple el 80 % de tus tareas para que el día cuente. Sin reinicios: sigue adelante."
+      },
+      "passRatio": 0.8,
+      "allowedMisses": 0,
+      "onMiss": {
+        "type": "continue"
+      }
+    }
+  ],
+  "defaultDifficultyId": "soft"
+}

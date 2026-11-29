@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "0b5c1c2e-6f1a-4e43-9a0e-75a8d0000001",
+  "name": {
+    "en": "75 Hard",
+    "es": "75 Hard"
+  },
+  "description": {
+    "en": "The original. Two workouts, a strict diet, a gallon of water, ten pages and a photo — for 75 days straight.",
+    "es": "El original. Dos entrenamientos, dieta estricta, un galón de agua, diez páginas y una foto, 75 días seguidos."
+  },
+  "durationDays": 75,
+  "tasks": [
+    {
+      "id": "diet",
+      "type": "checkbox",
+      "title": {
+        "en": "Follow your diet",
+        "es": "Sigue tu dieta"
+      },
+      "description": {
+        "en": "No cheat meals, no alcohol.",
+        "es": "Sin comidas trampa, sin alcohol."
+      }
+    },
+    {
+      "id": "workout-outdoor",
+      "type": "checkbox",
+      "title": {
+        "en": "Outdoor workout · 45 min",
+        "es": "Entreno al aire libre · 45 min"
+      },
+      "health": {
+        "kind": "workout",
+        "minMinutes": 45,
+        "outdoor": true
+      }
+    },
+    {
+      "id": "workout-2",
+      "type": "checkbox",
+      "title": {
+        "en": "Second workout · 45 min",
+        "es": "Segundo entreno · 45 min"
+      },
+      "health": {
+        "kind": "workout",
+        "minMinutes": 45
+      }
+    },
+    {
+      "id": "water",
+      "type": "counter",
+      "title": {
+        "en": "Drink a gallon of water",
+        "es": "Bebe un galón de agua"
+      },
+      "target": 8,
+      "step": 1,
+      "unit": {
+        "en": "× 16 oz",
+        "es": "× 0,5 L"
+      }
+    },
+    {
+      "id": "reading",
+      "type": "counter",
+      "title": {
+        "en": "Read 10 pages of nonfiction",
+        "es": "Lee 10 páginas de no ficción"
+      },
+      "target": 10,
+      "step": 1,
+      "unit": {
+        "en": "pages",
+        "es": "páginas"
+      }
+    },
+    {
+      "id": "photo",
+      "type": "photo",
+      "title": {
+        "en": "Progress photo",
+        "es": "Foto de progreso"
+      }
+    }
+  ],
+  "difficulties": [
+    {
+      "id": "hard",
+      "name": {
+        "en": "Hard",
+        "es": "Duro"
+      },
+      "description": {
+        "en": "Every task, every day. Any miss restarts at Day 1.",
+        "es": "Todas las tareas, todos los días. Un fallo reinicia en el Día 1."
+      },
+      "passRatio": 1,
+      "allowedMisses": 0,
+      "onMiss": {
+        "type": "restart"
+      }
+    },
+    {
+      "id": "medium",
+      "name": {
+        "en": "Medium",
+        "es": "Medio"
+      },
+      "description": {
+        "en": "Every task counts, but 3 missed days are forgiven. After that, a miss sets you back 7 days.",
+        "es": "Todas las tareas cuentan, pero se perdonan 3 días fallidos. Después, un fallo te retrasa 7 días."
+      },
+      "passRatio": 1,
+      "allowedMisses": 3,
+      "onMiss": {
+        "type": "rollback",
+        "days": 7
+      }
+    },
+    {
+      "id": "soft",
+      "name": {
+        "en": "Soft",
+        "es": "Suave"
+      },
+      "description": {
+        "en": "Hit 80% of your tasks to count the day. No resets — just keep going.",
+        "es": "Cumple el 80 % de tus tareas para que el día cuente. Sin reinicios: sigue adelante."
+      },
+      "passRatio": 0.8,
+      "allowedMisses": 0,
+      "onMiss": {
+        "type": "continue"
+      }
+    }
+  ],
+  "defaultDifficultyId": "hard"
+}
