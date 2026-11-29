@@ -1,48 +1,67 @@
 # User flows
 
-Living doc. One section per flow; keep current with the product.
+Living doc. One section per flow; keep current with the product. Routes are
+Expo Router paths under `src/app/`.
 
-Fail semantics are strict (D04). Stack, auth and UI language are still open
-(D02), so flows describe behavior only, no routes yet.
+## F1 — First run (`/onboarding`, < 60 s)
 
-## F1 — First run: start an attempt
+1. Pick a challenge (75 Hard preselected) → Continue.
+2. Pick a difficulty (template default preselected, marked "Recommended").
+3. Pick today or tomorrow, and the day end (midnight preselected).
+4. Reminders: "about to miss" and a morning check-in, both on by default.
+   Continuing asks iOS for notification permission only if one is on.
+5. "Start Day 1" → `/today`. No account, no sign-up.
 
-1. User opens the app → no active attempt → welcome screen explains the five
-   daily tasks and the strict rule (miss one = restart at day 1).
-2. User declares the diet (free text, e.g. "no sugar, no alcohol, calorie
-   deficit") → starts the attempt.
-3. App creates the attempt, lands on today's check-in card, day 1 of 75.
+## F2 — Daily check-in (`/today`)
 
-## F2 — Daily check-in
+1. Header: challenge · attempt number, date, progress ring with day number,
+   streak, tasks done, grace days left (when the rules allow misses).
+2. Tap tasks to complete them; counters step with − / +; timers start/stop;
+   photo opens camera or library; note opens `/note`.
+3. When the day passes: "Day N complete" card, with a share button on
+   milestone days. Notes for the day save on blur.
+4. Trial banner shows days left; inside the last 3 days the paywall opens
+   once a day (dismissible).
 
-1. User opens the app → today's card lists the five tasks with checkboxes.
-2. User checks tasks as they happen during the day (workout done at morning,
-   pages at night); order is free.
-3. When all five are checked the day is marked passing and the streak
-   counter advances.
-4. Leaving tasks unchecked and moving past local midnight closes the day as
-   failing (see F4).
+## F3 — Missed day and restart (`/restart`)
 
-## F3 — Progress photo
+1. App opens after a failed closed day (Hard) → Today shows "A day slipped".
+2. `/restart`: what was achieved, then options: log the forgotten day
+   (`/day/[dayKey]`, backfill), start Day 1 today or tomorrow, or change
+   challenge/difficulty (`/challenges`).
+3. Starting again archives the attempt as failed; nothing is deleted.
 
-1. User opens the photo task on today's card → captures or selects one
-   photo.
-2. App stores it attached to the day; the task checks off.
+## F4 — Progress (`/progress`)
 
-## F4 — Missed task: fail and restart
+Heatmap of the attempt (complete / partial / missed / upcoming, with shapes
+as well as colors), stats, milestone and grid share buttons, the last seven
+days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
 
-1. A day closes (local midnight, or user opens the app the next day) with
-   any task unchecked.
-2. App marks the day failed, archives the attempt with its completed-day
-   count and the failing tasks, and shows "Attempt ended on day N — start
-   over?".
-3. User confirms → new attempt, day 1, diet declaration carried over
-   (editable).
+## F5 — Photos (`/photos`)
 
-## F5 — Review progress and history
+Grid grouped by attempt; "Add today's photo"; tap → `/photos/[id]` (share,
+delete); "Compare" → `/photos/compare` (pick before/after → share).
 
-1. User opens the progress view → current day number, completion percentage,
-   calendar of passing/failing days for the active attempt.
-2. User opens history → one row per past attempt: dates, days completed,
-   the task that broke it.
-3. User taps a past attempt → read-only detail of its days.
+## F6 — Share (`/share`)
+
+Preview of the exact card (milestone, grid, photo or compare), then the iOS
+share sheet. Nothing leaves the device otherwise.
+
+## F7 — Challenges (`/challenges`)
+
+Built-in and custom lists. Start → `/challenges/start` (difficulty + start
+day; warns that the current attempt will be archived). More → export file,
+edit (custom) or duplicate (built-in), delete. Create → `/challenges/edit`.
+Import → document picker → validated → added.
+
+## F8 — Paywall (`/paywall`)
+
+Opened from the trial banner, the once-a-day notice, Settings, or any gated
+action. Shows the StoreKit price, a plain one-time-purchase explanation,
+Restore, and "Not now". After purchase: thank-you state.
+
+## F9 — Settings (`/settings`)
+
+Purchase status and restore; challenges, history, end attempt; day end,
+reminders, Apple Health; appearance (theme, mode, language, haptics);
+privacy and purchase terms; developer tools in dev builds only.

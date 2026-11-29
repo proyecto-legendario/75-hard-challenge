@@ -1,28 +1,33 @@
 # 75 Hard Challenge — agent guide
 
-Progress tracker for the 75 Hard challenge. Stack TBD: until the first
-implementation plan records it in `docs/decisions.md`, treat all stack rules
-as placeholders. All docs and writing in this repo are in English (D03).
+Hardline: a fully local iPhone tracker for the 75 Hard challenge and custom
+challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
+(D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
+this repo are in English (D03).
 
-**Active plan:** [`docs/plans/004-doc-reinforcement.md`](./docs/plans/004-doc-reinforcement.md) — in progress. Plan [`003`](./docs/plans/003-mvp.md) is approved but blocked: every checklist item waits on the stack decision (D02). Plan [`002`](./docs/plans/002-english-docs-and-product-baseline.md) awaits the owner's cerebro review to close its last checklist item.
+**Active plan:** none open for code. [`005`](./docs/plans/005-expo-ios-app.md)
+(the v1 app) is done; it superseded [`003`](./docs/plans/003-mvp.md). Plan
+[`004`](./docs/plans/004-doc-reinforcement.md) and plan
+[`002`](./docs/plans/002-english-docs-and-product-baseline.md) await the
+owner's cerebro review to close their last checklist item.
 
-## Product invariants (stack-agnostic)
-
-These bind now, before any stack exists; stack commands and architecture stay
-`TBD` until the stack decision lands.
+## Product invariants
 
 - **Writing is English-only** (D03). The UI is bilingual, Spanish and
-  English, through a locale dictionary — never hard-coded UI strings (D06).
-- **Fail rule is strict** (D04): any unchecked daily task at end of day
-  fails the day; a failed day restarts the attempt at day 1. Attempts are
-  archived, never deleted. No pauses, no resume, no partial credit.
-- **Accounts are individual** (D05): owner-own rows only; no sharing, no
-  groups.
-- **Day boundary** is local device midnight (D07).
-- **The five daily tasks**: strict diet (no cheat meals, no alcohol), two
-  45-minute workouts (at least one outdoors), one gallon (3.7 L) of water,
-  ten pages of nonfiction, one progress photo. A day does not pass without
-  the photo.
+  English, through `src/i18n` — never hard-coded UI strings (D06).
+- **Difficulty is data** (D09): `passRatio`, `allowedMisses`, `onMiss`
+  (`restart` | `rollback` N days | `continue`) on the challenge definition.
+  Hard (the default for 75 Hard) keeps the strict rule: any miss restarts at
+  Day 1. Attempts are archived, never deleted.
+- **No accounts, on-device only** (D10): no backend, no network except
+  StoreKit, no analytics. UUID keys, timestamps and `deleted_at` everywhere.
+- **Day boundary** is the user's custom day end, 21:00–06:00, default
+  midnight (D11). Only the engine maps instants to day keys.
+- **Trial then one-time purchase** (D12): gating goes only through
+  `isUnlocked()`; expiry never deletes or hides data.
+- **Built-in 75 Hard** tasks: strict diet, two 45-minute workouts (one
+  outdoors), one gallon of water, ten pages of nonfiction, one progress
+  photo — all required under Hard.
 
 ## Plan management
 
@@ -34,7 +39,18 @@ tracking happen in cerebro.
 
 ## Commands
 
-TBD (stack). Record the dev/build/lint commands here when the stack lands.
+```bash
+npm install
+npm run check        # typecheck + lint + prettier check + jest (must pass before commits)
+npm test             # jest only
+npx expo run:ios     # dev build on simulator (needs Xcode + CocoaPods)
+npm start            # dev server for an installed dev build
+npm run prebuild     # regenerate ios/ (never edit or commit ios/)
+```
+
+Add native packages with `npx expo install <pkg>`. Expo ships breaking
+changes every SDK: read the installed package typings or the versioned docs
+(`https://docs.expo.dev/versions/v58.0.0/`) before using an API.
 
 ## Commit conventions
 
@@ -65,4 +81,17 @@ implementation work.
 
 ## Architecture
 
-TBD (stack). Record the architecture here when the first implementation plan lands.
+See README "Architecture" and plan 005 for the full record. Rules:
+
+- `src/engine/` is pure (no React Native imports) and owns all day/streak/
+  reset logic; change it only with tests in `src/engine/__tests__/`.
+- Challenge definitions are versioned JSON validated by
+  `src/challenges/schema.ts`; built-ins live in `src/challenges/templates/`.
+- Data access goes through `src/data/repositories.ts` interfaces; schema
+  changes are new entries in `src/data/migrations.ts`, never edits.
+- Routes in `src/app/` use only `src/components/`, `useTheme()` tokens and
+  `t()`; no raw colors or font sizes outside `src/theme/` (see THEMING.md).
+- Product values (bundle id, app group, trial days, product id) live in
+  `src/config/product.json`.
+- The widget (`targets/widget/`) reads only the App Group summary written by
+  `src/services/widget.ts`; keep `WidgetSummary` in sync on both sides.

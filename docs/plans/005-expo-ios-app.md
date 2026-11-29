@@ -1,6 +1,6 @@
 ---
 plan: 005-expo-ios-app
-status: in-progress
+status: done
 created: 2026-11-28
 scope: Build the v1 iPhone app (Expo, fully local) from prompt.md — challenge engine, SQLite data layer, screens, themes, entitlement + paywall, sharing, reminders, Apple Health, widgets.
 supersedes: 003-mvp
@@ -133,4 +133,4 @@ touched by the entitlement layer.
 - [x] 9. Reminders.
 - [x] 10. Apple Health provider.
 - [x] 11. Widgets (WidgetKit target + App Group summary).
-- [ ] 12. Docs: README, THEMING.md, privacy summary, limitations; self-review.
+- [x] 12. Docs: README, THEMING.md, privacy summary, limitations; self-review.

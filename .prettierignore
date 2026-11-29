@@ -9,3 +9,4 @@ package-lock.json
 prompt.md
 .opencode
 docs/plans/00[1-4]-*.md
+targets/**/*.xcassets

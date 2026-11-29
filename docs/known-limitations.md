@@ -1,28 +1,87 @@
 # Known limitations
 
-Living doc. List what does not work or is not verified yet.
+Living doc. What does not work, is not verified, or was assumed. Nothing in
+v1 is silently skipped: if it is not here, it was built and tested as
+described in the README.
 
-Product not built yet; this list records the v1 scope cuts the MVP plan
-accepts up front. Each entry notes the likely future fix.
+## Not verified in this environment
 
-1. **No reminders or push notifications.** The user must remember to open
-   the app; a day left unchecked fails silently. → Notifications (web push
-   or native) after v1.
-2. **Water is a boolean.** One gallon or nothing; no partial amounts. →
-   Optional partial logging with a progress bar.
-3. **Workouts have no duration tracking.** Two checkboxes plus free-text
-   note; "45 minutes" is on the honor system. → Timers or fitness-api
-   integration if ever wanted.
-4. **Reading has no page accounting.** Ten pages is a checkbox; no book
-   library or progress across the challenge. → Book list with pages-read
-   totals.
-5. **A day closes at local device midnight.** Timezone changes mid-attempt
-   (travel) can shift the boundary; no per-user timezone setting yet. →
-   Fixed stored timezone per user.
-6. **Editing a past day can rewrite the streak.** Late edits re-evaluate
-   pass/fail with no audit trail of the correction. → Edit log if it ever
-   matters.
-7. **No data export.** Photos and history live only in the app's storage. →
-   Export (photos zip / JSON) once storage backend is decided.
-8. **No multi-user or sharing.** Single-user product by design; no
-   accountability-partner features. → Deliberate non-goal for v1.
+1. **No native build or device run yet.** The JS bundle builds for iOS
+   (`expo export`), `expo prebuild` generates a valid project (both targets,
+   entitlements, Info.plist), and the widget Swift typechecks against the
+   iOS 17 SDK — but CocoaPods was not installed on the authoring machine,
+   so `xcodebuild` / `npx expo run:ios` has not been run. First run on a Mac
+   with CocoaPods is the next step.
+2. **StoreKit purchase flow untested against a real product.** Needs the
+   product in App Store Connect (or a StoreKit configuration file) and a
+   sandbox account. `EXPO_PUBLIC_MOCK_STORE=1` exercises the UI in dev.
+3. **HealthKit, notifications, widgets, camera, share sheet** are only
+   verifiable on a device or simulator; the pure logic behind each (workout
+   matching, reminder planning, widget summary) is unit tested.
+4. **Screens have no automated UI tests.** Engine, entitlement, schema,
+   repositories (real SQL via `node:sqlite`), reminder planner, Health
+   matcher, widget summary and theme contrast are covered (202 tests).
+
+## Product trade-offs (accepted for v1)
+
+5. **Crossing the date line eastward skips a calendar day**, which Hard mode
+   judges as missed. The restart screen offers "log that day" (backfill) as
+   the escape hatch. Westward travel repeats a day harmlessly. → Store the
+   timezone with each log and treat skipped days as travel days.
+6. **Changing the day end moves "today" immediately.** Check-ins already
+   logged keep their day; if the new setting puts "now" on the previous
+   day, logs for the later day wait until it comes back around.
+7. **Trial expiry can end a Hard streak.** After the trial, check-ins are
+   gated, so an unpaid Hard attempt fails the next day. Mitigations: the
+   trial ends at a day boundary (never mid-day), a gentle paywall shows
+   once a day in the last 3 days, and history is never touched.
+8. **Purchases are trusted on device.** StoreKit 2 verifies transactions
+   locally; there is no server receipt validation (no backend by design). A
+   refunded purchase is not revoked automatically (the cached Keychain flag
+   is never cleared offline, to avoid locking out legitimate users).
+9. **Keychain persistence across reinstall is iOS behaviour, not a
+   guarantee.** Apple has kept Keychain items after app deletion for years
+   but does not document it as permanent. A user who resets their device
+   gets a new trial.
+10. **Reminders are scheduled 7 days ahead** (iOS allows 64 pending). If the
+    app is not opened for a week, reminders stop until the next launch.
+11. **Widgets refresh when the app writes a new summary** and at the day
+    end. If the app is not opened, the widget shows a fresh day but cannot
+    know whether yesterday counted. No background refresh in v1.
+12. **Timers only count when stopped.** A running timer shows live time but
+    is credited to its day when stopped; it is attributed to the day it was
+    started on.
+13. **Apple Health sync looks back three logical days** and only adds
+    completions; deleting a workout in Health does not untick a task.
+14. **Custom challenges have a single rule set.** The editor edits one
+    difficulty; built-in templates carry three. Duplicating a built-in keeps
+    only its default difficulty.
+15. **Opening `.challenge.json` files from Files/AirDrop directly is not
+    registered** (no document type declared). Import goes through the
+    in-app document picker.
+16. **iPhone only, portrait.** No iPad layout (`supportsTablet: false`).
+17. **The widget needs iOS 17+**; the app itself runs on iOS 16.4+.
+
+## Assumptions made
+
+18. **App name "Hardline" and bundle id `com.legendario.hardline`** are
+    placeholders in `src/config/product.json`. "75 Hard" is a trademark of
+    its creator; App Review may object to it in the app name or metadata.
+    The app name avoids it; the built-in template is named after the
+    program it implements. Rename the template if counsel advises.
+19. **Reference price $14.99** (config only; the UI always shows the
+    StoreKit price).
+20. **Difficulty presets**: Medium = 3 forgiven misses, then a 7-day
+    rollback; Soft = 80 % of tasks counts the day, never resets. 75 Medium
+    and 75 Soft task lists are common community variants, not an official
+    program.
+21. **Water is a counter of 8 × 16 oz (one US gallon); 75 Medium/Soft use
+    6 × 0.5 L.** Units are labels, not conversions.
+22. **Day end range is 21:00–06:00**, in hourly steps in Settings and four
+    choices in onboarding.
+23. **Default language follows the device** (Spanish if the device is
+    Spanish, English otherwise); switchable in Appearance.
+24. **`aps-environment` entitlement** is added by expo-notifications even
+    though only local notifications are used; the App ID needs the Push
+    Notifications capability enabled for signing, or remove it with a
+    config plugin.
