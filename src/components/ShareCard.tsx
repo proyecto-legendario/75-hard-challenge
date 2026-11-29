@@ -97,7 +97,7 @@ export function ShareCard({
             <Text
               variant="display"
               maxFontSizeMultiplier={1}
-              style={{ fontSize: 112, lineHeight: 112 }}
+              style={{ fontSize: theme.sizes.shareDisplay, lineHeight: theme.sizes.shareDisplay }}
             >
               {content.dayNumber}
             </Text>

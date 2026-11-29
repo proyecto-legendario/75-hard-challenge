@@ -111,6 +111,8 @@ export const sizes = {
   border: 2,
   shareCardWidth: 360,
   shareCardHeight: 450,
+  /** Day number on milestone share cards. */
+  shareDisplay: 112,
 } as const;
 
 export interface Theme {
