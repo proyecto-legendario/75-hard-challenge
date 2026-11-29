@@ -132,5 +132,5 @@ touched by the entitlement layer.
 - [x] 8. Photos, sharing, export/import.
 - [x] 9. Reminders.
 - [x] 10. Apple Health provider.
-- [ ] 11. Widgets (WidgetKit target + App Group summary).
+- [x] 11. Widgets (WidgetKit target + App Group summary).
 - [ ] 12. Docs: README, THEMING.md, privacy summary, limitations; self-review.

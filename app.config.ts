@@ -72,7 +72,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'expo-sqlite',
-    'expo-secure-store',
+    // No Face ID: the Keychain items are not biometric-protected.
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-localization',
     'expo-iap',
     '@bacons/apple-targets',
