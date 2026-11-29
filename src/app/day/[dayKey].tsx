@@ -5,7 +5,7 @@ import { Banner, Card, EmptyState, Screen, Text } from '@/components';
 import { compareDayKeys, isDayKey } from '@/engine/dayKey';
 import { DayChecklist } from '@/features/DayChecklist';
 import { useI18n } from '@/i18n';
-import { useAppStore, useUnlocked } from '@/state/appStore';
+import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 /** A past day of the active attempt. Editable, so a forgotten log can be backfilled. */
@@ -18,7 +18,6 @@ export default function DayDetail() {
   const evaluation = useAppStore((s) => s.evaluation);
   const logs = useAppStore((s) => s.logs);
   const note = useAppStore((s) => s.notes.find((n) => n.dayKey === dayKey)?.text);
-  const unlocked = useUnlocked('checkIn');
 
   const day = evaluation?.days.find((d) => d.dayKey === dayKey) ?? null;
   const valid = attempt && evaluation && isDayKey(dayKey) && day;
@@ -48,12 +47,7 @@ export default function DayDetail() {
           {!day.isToday && compareDayKeys(day.dayKey, evaluation.todayKey) < 0 ? (
             <Banner icon="pencil" title={t('day.backfillTitle')} body={t('day.backfillBody')} />
           ) : null}
-          <DayChecklist
-            tasks={attempt.definition.tasks}
-            day={day}
-            logs={logs}
-            editable={unlocked}
-          />
+          <DayChecklist tasks={attempt.definition.tasks} day={day} logs={logs} editable />
           {note ? (
             <Card>
               <View style={{ gap: theme.space.xs }}>

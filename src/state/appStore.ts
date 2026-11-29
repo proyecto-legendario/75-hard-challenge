@@ -29,6 +29,7 @@ import { evaluateAttempt, evaluateAttemptOnDay, taskTarget } from '@/engine/eval
 import type {
   AttemptEvaluation,
   ChallengeDefinition,
+  DifficultyRules,
   TaskDefinition,
   TaskLog,
 } from '@/engine/types';
@@ -112,9 +113,7 @@ interface AppState {
   /** Moves a scheduled attempt's start to today. */
   startNow(): Promise<ActionResult>;
   /** Loads an archived attempt and evaluates it as of its last day (read-only views). */
-  loadAttemptDetail(
-    id: string,
-  ): Promise<{
+  loadAttemptDetail(id: string): Promise<{
     attempt: AttemptRecord;
     evaluation: AttemptEvaluation;
     logs: TaskLogRecord[];
@@ -413,6 +412,31 @@ export const useAppStore = create<AppState>((set, get) => {
     return OK;
   };
 
+  /** Archives whatever attempt is running and starts a new one. */
+  const createAttempt = async (
+    challengeId: string,
+    definition: ChallengeDefinition,
+    difficulty: DifficultyRules,
+    startDayKey: DayKey,
+  ): Promise<ActionResult> => {
+    if (!isUnlocked(get().entitlement, 'startAttempt')) return LOCKED;
+    const r = requireRepos();
+    const todayKey = todayKeyFor(get().settings, nowMs());
+    if (compareDayKeys(startDayKey, todayKey) < 0) return { ok: false, reason: 'invalid' };
+    const { attempt, evaluation } = get();
+    if (attempt) {
+      // A failed-but-unarchived attempt ends where it failed; anything else is abandoned.
+      if (evaluation?.status === 'failed' && evaluation.failedOn) {
+        await r.attempts.end(attempt.id, 'failed', evaluation.failedOn.dayKey, 'missed-day');
+      } else {
+        await r.attempts.end(attempt.id, 'abandoned', todayKey, 'switched');
+      }
+    }
+    await r.attempts.create({ challengeId, definition, difficulty, startDayKey });
+    await reload();
+    return OK;
+  };
+
   const taskById = (taskId: string): TaskDefinition | undefined =>
     get().attempt?.definition.tasks.find((t) => t.id === taskId);
 
@@ -455,12 +479,20 @@ export const useAppStore = create<AppState>((set, get) => {
         await reload();
         set({ status: 'ready' });
         recompute();
+        const onOwned = () => {
+          void entitlementService.markPurchased().then((s) => {
+            set({ entitlementSnapshot: s });
+            recompute();
+          });
+        };
         void entitlementService.provider
-          .init(() => {
-            void entitlementService.markPurchased().then((s) => {
-              set({ entitlementSnapshot: s });
-              recompute();
-            });
+          .init(onOwned)
+          // New device or lost Keychain: pick up an existing purchase without a prompt.
+          .then(() =>
+            entitlementSnapshot.purchased ? false : entitlementService.provider.isOwned(),
+          )
+          .then((owned) => {
+            if (owned) onOwned();
           })
           .catch(() => {});
         void get().syncHealth();
@@ -481,8 +513,16 @@ export const useAppStore = create<AppState>((set, get) => {
       await get().syncHealth();
     },
 
-    async updateSettings(patch) {
+    async updateSettings(input) {
       const r = requireRepos();
+      const patch = { ...input };
+      // A new day end can move "today" back a day; that is not a clock change.
+      if (
+        patch.dayEndMinutes !== undefined &&
+        patch.dayEndMinutes !== get().settings.dayEndMinutes
+      ) {
+        patch.lastSeenDayKey = todayKeyFor({ ...get().settings, ...patch }, nowMs());
+      }
       const next = { ...get().settings, ...patch };
       for (const [key, value] of Object.entries(patch)) await r.settings.set(key, value);
       if (patch.hapticsEnabled !== undefined) setHapticsEnabled(patch.hapticsEnabled);
@@ -516,39 +556,26 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     async startAttempt({ challengeId, difficultyId, startDayKey }) {
-      if (!isUnlocked(get().entitlement, 'startAttempt')) return LOCKED;
-      const r = requireRepos();
-      const challenge = await r.challenges.get(challengeId);
+      const challenge = await requireRepos().challenges.get(challengeId);
       if (!challenge) return { ok: false, reason: 'invalid' };
-      const todayKey = todayKeyFor(get().settings, nowMs());
-      if (compareDayKeys(startDayKey, todayKey) < 0) return { ok: false, reason: 'invalid' };
-      const { attempt, evaluation } = get();
-      if (attempt) {
-        // A failed-but-unarchived attempt ends where it failed; anything else is abandoned.
-        if (evaluation?.status === 'failed' && evaluation.failedOn) {
-          await r.attempts.end(attempt.id, 'failed', evaluation.failedOn.dayKey, 'missed-day');
-        } else {
-          await r.attempts.end(attempt.id, 'abandoned', todayKey, 'switched');
-        }
-      }
-      await r.attempts.create({
+      return createAttempt(
         challengeId,
-        definition: challenge.definition,
-        difficulty: findDifficulty(challenge.definition, difficultyId),
+        challenge.definition,
+        findDifficulty(challenge.definition, difficultyId),
         startDayKey,
-      });
-      await reload();
-      return OK;
+      );
     },
 
     async restartAfterFailure(startDayKey) {
       const { attempt } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      return get().startAttempt({
-        challengeId: attempt.challengeId,
-        difficultyId: attempt.difficulty.id,
+      // Restart from the attempt's own snapshot: works even if the challenge was since edited or deleted.
+      return createAttempt(
+        attempt.challengeId,
+        attempt.definition,
+        attempt.difficulty,
         startDayKey,
-      });
+      );
     },
 
     async abandonAttempt() {

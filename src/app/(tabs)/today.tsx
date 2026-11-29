@@ -61,7 +61,6 @@ export default function Today() {
   const syncHealth = useAppStore((s) => s.syncHealth);
   const startNow = useAppStore((s) => s.startNow);
   const tick = useAppStore((s) => s.tick);
-  const unlocked = useUnlocked('checkIn');
 
   useFocusEffect(
     useCallback(() => {
@@ -281,7 +280,7 @@ export default function Today() {
         </Text>
       )}
 
-      <DayChecklist tasks={attempt.definition.tasks} day={today} logs={logs} editable={unlocked} />
+      <DayChecklist tasks={attempt.definition.tasks} day={today} logs={logs} editable />
       {/* Keyed by day so the draft resets when the day rolls over. */}
       {today ? <DayNote key={today.dayKey} dayKey={today.dayKey} /> : null}
     </Screen>

@@ -1,13 +1,12 @@
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Alert, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
-import { Button, EmptyState, Screen, Section, ShareCard, Text, Thumbnail } from '@/components';
-import { APP_CONFIG } from '@/config/app';
+import { Button, EmptyState, Screen, Section, Text, Thumbnail } from '@/components';
 import type { PhotoRecord } from '@/data/repositories';
 import { diffDays } from '@/engine/dayKey';
 import { useI18n } from '@/i18n';
 import { photoUri } from '@/services/photos';
-import { shareView } from '@/services/share';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
@@ -19,10 +18,8 @@ export default function Compare() {
   const { width } = useWindowDimensions();
   const photos = useAppStore((s) => s.photos);
   const attempts = useAppStore((s) => s.attempts);
-  const ref = useRef<ComponentRef<typeof View>>(null);
   const [beforeId, setBeforeId] = useState(photos[0]?.id);
   const [afterId, setAfterId] = useState(photos.at(-1)?.id);
-  const [sharing, setSharing] = useState(false);
 
   const dayOf = useMemo(() => {
     const starts = new Map(attempts.map((a) => [a.id, a.startDayKey]));
@@ -74,27 +71,16 @@ export default function Compare() {
     </Section>
   );
 
-  const onShare = async () => {
-    setSharing(true);
-    try {
-      await shareView(ref, t('share.title'));
-    } catch {
-      Alert.alert(t('error.title'), t('share.failed'));
-    } finally {
-      setSharing(false);
-    }
-  };
+  const onShare = () =>
+    router.push({
+      pathname: '/share',
+      params: { kind: 'compare', beforeId: before.id, afterId: after.id },
+    });
 
   return (
     <Screen
       footer={
-        <Button
-          label={t('share.action')}
-          icon="square.and.arrow.up"
-          loading={sharing}
-          onPress={() => void onShare()}
-          block
-        />
+        <Button label={t('share.action')} icon="square.and.arrow.up" onPress={onShare} block />
       }
     >
       <View style={{ flexDirection: 'row', gap: theme.space.sm }}>
@@ -117,31 +103,6 @@ export default function Compare() {
       </View>
       {picker(before.id, setBeforeId, t('compare.before'))}
       {picker(after.id, setAfterId, t('compare.after'))}
-      <View
-        style={{ position: 'absolute', left: -width * 2 }}
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <ShareCard
-          ref={ref}
-          brand={APP_CONFIG.displayName}
-          accessibilityLabel={t('compare.title')}
-          content={{
-            kind: 'compare',
-            eyebrow: t('compare.title'),
-            title: t('compare.shareTitle', { from: dayOf(before), to: dayOf(after) }),
-            before: {
-              uri: photoUri(before.fileName),
-              label: t('photos.dayShort', { day: dayOf(before) }),
-            },
-            after: {
-              uri: photoUri(after.fileName),
-              label: t('photos.dayShort', { day: dayOf(after) }),
-            },
-          }}
-        />
-      </View>
     </Screen>
   );
 }
