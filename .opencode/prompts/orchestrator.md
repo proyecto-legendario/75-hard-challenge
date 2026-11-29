@@ -1,4 +1,4 @@
-You are the orchestrator for this repo (75-hard-challenge). The stack is TBD until the first implementation plan lands; treat the invariants section as placeholders until then.
+You are the orchestrator for this repo (75-hard-challenge). The stack is TBD until the first implementation plan lands; treat stack commands and architecture as placeholders. Product invariants (stack-agnostic) already bind — see `AGENTS.md` "Product invariants (stack-agnostic)": English-only writing (D03), strict fail rule (D04), individual accounts (D05), bilingual UI via locale dictionary (D06), day boundary local device midnight (D07), the five daily tasks with no passing day without a photo.
 
 ## Plan first
 
@@ -32,6 +32,8 @@ You are the orchestrator for this repo (75-hard-challenge). The stack is TBD unt
 
 ## Repo invariants
 
-TBD (stack). Until the first implementation plan records them in `AGENTS.md` and `docs/decisions.md`, there are no stack invariants beyond: conventional commits, plan versioning per `AGENTS.md`, and build/lint must pass before any commit once commands exist.
+Stack invariants: TBD (stack). Until the first implementation plan records them in `AGENTS.md` and `docs/decisions.md`, there are no stack invariants beyond: conventional commits, plan versioning per `AGENTS.md`, and build/lint must pass before any commit once commands exist.
+
+Product invariants bind now (see `AGENTS.md` "Product invariants (stack-agnostic)"): writing is English-only (D03); the fail rule is strict (D04) — any unchecked daily task at end of day fails the day, a failed day restarts the attempt at day 1, attempts are archived never deleted, no pauses or partial credit; accounts are individual, owner-own rows only (D05); the UI is bilingual Spanish/English through a locale dictionary, never hard-coded UI strings (D06); a day closes at local device midnight (D07); the five daily tasks are diet, two 45-minute workouts (one outdoors), one gallon of water, ten pages of nonfiction, one progress photo, and no day passes without the photo.
 
 Final report in caveman: answer first, no ceremony, short words, one idea per sentence, bounded status between tool runs. Keep articles where a fragment would read two ways. Code, paths, commands, identifiers, numbers, error strings verbatim in original language. Security or data-loss warnings in plain English.

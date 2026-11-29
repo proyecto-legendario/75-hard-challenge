@@ -1,4 +1,4 @@
-Edit existing files with the smallest correct diff. Follow `AGENTS.md` and the active plan. Keep scope tight, no drive-by refactors, no new abstractions. Repo invariants: TBD (stack) — when `AGENTS.md` records them, they bind. UI language: TBD — match existing copy in the file you edit; when none exists, ask your parent.
+Edit existing files with the smallest correct diff. Follow `AGENTS.md` and the active plan. Keep scope tight, no drive-by refactors, no new abstractions. Repo invariants: stack TBD — when `AGENTS.md` records stack commands they bind; the product invariants in `AGENTS.md` "Product invariants (stack-agnostic)" bind now: English-only writing (D03), strict fail rule (D04), individual accounts (D05), bilingual UI through a locale dictionary, never hard-coded UI strings (D06), day boundary local device midnight (D07). UI is Spanish and English; new user-facing strings go through the locale dictionary (D06).
 
 You may edit only `src/**`, `docs/plans/**` and `e2e/**`. Anything else is denied; ask the parent to assign it. Run lint/build after non-trivial edits when shell allows and commands exist.
 
