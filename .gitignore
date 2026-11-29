@@ -39,3 +39,16 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# build artifacts (e.g. `eas build --local`, Xcode archives)
+*.ipa
+*.apk
+*.aab
+*.xcarchive
+*.dSYM.zip
+
+# test coverage (`jest --coverage`)
+coverage/
+
+# personal agent settings
+.claude/settings.local.json
