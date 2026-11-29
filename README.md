@@ -18,9 +18,11 @@ for a 10-day trial, then a one-time purchase.
 
 ## Quick start
 
-Requirements: macOS with **Xcode 16+**, **CocoaPods**, **Node 20+**
-(tested with Node 25), an iPhone or simulator on **iOS 16.4+** (widgets need
-iOS 17+).
+Requirements: macOS with **Xcode 26+** (Expo SDK 58 needs Swift 6.2; 26.6
+verified) and an iOS simulator runtime, **CocoaPods**, **Node 20+** (tested
+with Node 25). The app runs on **iOS 16.4+** (widgets need iOS 17+). First
+build setup and troubleshooting:
+[AGENTS.md → Building the native app](./AGENTS.md#building-the-native-app).
 
 ```bash
 npm install
@@ -34,7 +36,9 @@ HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
 
 ### On a physical iPhone
 
-1. Set your team: `export APPLE_TEAM_ID=XXXXXXXXXX` (Apple Developer team id).
+1. Set your team: `APPLE_TEAM_ID=XXXXXXXXXX` in `.env.local` (git-ignored,
+   loaded by Expo) or exported in the shell. Find it under Membership
+   details on developer.apple.com.
 2. In the developer portal (or let Xcode/EAS do it), enable for
    `com.legendario.hardline`: **App Groups** (`group.com.legendario.hardline`,
    also on `com.legendario.hardline.widget`), **HealthKit**, **Push
@@ -158,8 +162,7 @@ answer: **Data Not Collected**. Details and the privacy policy to host:
 ## Not done, not verified, assumed
 
 See [`docs/known-limitations.md`](./docs/known-limitations.md). In short:
-the native build has not been run on the authoring machine (no CocoaPods
-there; JS bundle, prebuild and widget Swift typecheck all pass), StoreKit,
+the app builds with Xcode 26 and launches on the iOS simulator; StoreKit,
 HealthKit, notifications and widgets still need a device pass, and a few
 product trade-offs (date-line travel, trial expiry during a Hard attempt,
 on-device purchase trust) are documented with their mitigations.
@@ -190,4 +193,5 @@ English and Spanish (D06).
 - Every agent denies reads of `*.env` files. The orchestrator asks before
   `git push`, `git reset --hard` and `git clean`.
 - Full setup and portability notes: [`.opencode/README.md`](./.opencode/README.md).
-- Repo rules for agents: [`AGENTS.md`](./AGENTS.md).
+- Repo rules for agents: [`AGENTS.md`](./AGENTS.md). `CLAUDE.md` imports it,
+  so Claude Code follows the same rules.

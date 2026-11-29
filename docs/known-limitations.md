@@ -6,12 +6,12 @@ described in the README.
 
 ## Not verified in this environment
 
-1. **No native build or device run yet.** The JS bundle builds for iOS
-   (`expo export`), `expo prebuild` generates a valid project (both targets,
-   entitlements, Info.plist), and the widget Swift typechecks against the
-   iOS 17 SDK — but CocoaPods was not installed on the authoring machine,
-   so `xcodebuild` / `npx expo run:ios` has not been run. First run on a Mac
-   with CocoaPods is the next step.
+1. **Simulator only so far.** The Debug build (app plus `HardlineWidget`
+   extension) compiles with Xcode 26.6 and the iOS 26 SDK (Expo SDK 58
+   needs Xcode 26 / Swift 6.2), installs and launches on an iPhone 17 Pro
+   simulator (iOS 26.5) with the mock store, and shows onboarding. Flows
+   past onboarding were not walked through, and no signed device or
+   Release build has been made (needs `APPLE_TEAM_ID`).
 2. **StoreKit purchase flow untested against a real product.** Needs the
    product in App Store Connect (or a StoreKit configuration file) and a
    sandbox account. `EXPO_PUBLIC_MOCK_STORE=1` exercises the UI in dev.
