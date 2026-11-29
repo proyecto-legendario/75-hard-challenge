@@ -5,15 +5,20 @@ Append-only log. A superseded decision stays with its number and a
 
 ## Index
 
-| Id | Title | Status | Date |
-| --- | --- | --- | --- |
-| D01 | mi-lana agent scaffolding | active | 2026-11-09 |
-| D02 | stack deferred | active | 2026-11-09 |
-| D03 | English-only writing | active | 2026-11-28 |
-| D04 | strict fail rule | active | 2026-11-28 |
-| D05 | individual accounts | active | 2026-11-28 |
-| D06 | bilingual UI: Spanish and English | active | 2026-11-28 |
-| D07 | day boundary: local device midnight | active | 2026-11-28 |
+| Id  | Title                                | Status            | Date       |
+| --- | ------------------------------------ | ----------------- | ---------- |
+| D01 | mi-lana agent scaffolding            | active            | 2026-11-09 |
+| D02 | stack deferred                       | superseded-by-D08 | 2026-11-09 |
+| D03 | English-only writing                 | active            | 2026-11-28 |
+| D04 | strict fail rule                     | superseded-by-D09 | 2026-11-28 |
+| D05 | individual accounts                  | superseded-by-D10 | 2026-11-28 |
+| D06 | bilingual UI: Spanish and English    | active            | 2026-11-28 |
+| D07 | day boundary: local device midnight  | superseded-by-D11 | 2026-11-28 |
+| D08 | stack: Expo iOS app, fully local     | active            | 2026-11-28 |
+| D09 | data-driven difficulty modes         | active            | 2026-11-28 |
+| D10 | no accounts, on-device only          | active            | 2026-11-28 |
+| D11 | custom day end                       | active            | 2026-11-28 |
+| D12 | one-time purchase after in-app trial | active            | 2026-11-28 |
 
 ## Format
 
@@ -38,7 +43,7 @@ migration agent is intentionally absent until a database exists.
 
 ## D02 — stack deferred (2026-11-09)
 
-Status: active
+Status: superseded-by-D08
 
 No stack chosen yet. Prompts and `AGENTS.md` carry `TBD (stack)` placeholders.
 First implementation plan must record the stack, its invariants and its
@@ -55,7 +60,7 @@ open and will be decided in plan 003.
 
 ## D04 — strict fail rule (2026-11-28)
 
-Status: active
+Status: superseded-by-D09
 
 The challenge is enforced strictly: any unchecked daily task at the end of a
 day fails that day, and a failed day restarts the attempt at day 1. Past
@@ -66,7 +71,7 @@ the product carries no "resume where you left off" concept.
 
 ## D05 — individual accounts (2026-11-28)
 
-Status: active
+Status: superseded-by-D10
 
 One account per person; each account sees only its own attempts, days and
 photos. No sharing, groups, or accountability-partner features. Rationale:
@@ -85,9 +90,59 @@ UI text. Default language choice is left to plan 003 implementation.
 
 ## D07 — day boundary: local device midnight (2026-11-28)
 
-Status: active
+Status: superseded-by-D11
 
 A day closes at local midnight on the user's device. No per-user timezone
 setting in v1. Accepted trade-off (see known-limitations #5): timezone
 travel mid-attempt shifts the boundary. Owner decision taken with plan 003
 review.
+
+## D08 — stack: Expo iOS app, fully local (2026-11-28)
+
+Status: active
+
+Expo (dev builds) + React Native + TypeScript strict, Expo Router,
+expo-sqlite with versioned migrations, Zustand, expo-notifications,
+react-native-view-shot + expo-sharing, `@kingstinct/react-native-healthkit`,
+WidgetKit via `@bacons/apple-targets`, expo-secure-store, StoreKit via
+`expo-iap` behind a `PurchaseProvider` interface. No backend, no network
+except StoreKit. Source: the owner's brief in `prompt.md` (plan 005).
+Supersedes D02.
+
+## D09 — data-driven difficulty modes (2026-11-28)
+
+Status: active
+
+Difficulty is data on the challenge definition: `passRatio`,
+`allowedMisses`, `onMiss` (`restart` | `rollback N days` | `continue`).
+Presets: Hard (strict, any miss restarts — the old D04 rule, still the
+default for 75 Hard), Medium (3 grace misses, then a 7-day rollback), Soft
+(80 % of tasks passes a day, no reset). Attempts stay archived, never
+deleted. Supersedes D04.
+
+## D10 — no accounts, on-device only (2026-11-28)
+
+Status: active
+
+The app has no accounts, sync or sharing of data between users. All data
+lives in SQLite and the app's Documents directory. UUID keys, timestamps
+and soft-delete columns on every table keep a future sync possible.
+Supersedes D05 (accounts were a backend-era assumption).
+
+## D11 — custom day end (2026-11-28)
+
+Status: active
+
+The user picks when their day ends (21:00–06:00, default midnight). The
+engine maps instants to a logical day key using local wall-clock time minus
+that offset, so DST never shifts a day. Logs keep the day key they were
+written with. Supersedes D07; the travel caveat from D07 still applies.
+
+## D12 — one-time purchase after in-app trial (2026-11-28)
+
+Status: active
+
+Free trial from first launch (default 10 days, config), then one
+non-consumable lifetime unlock. First-launch date lives in the Keychain so
+reinstalls do not reset the trial. Expiry gates new check-ins and new
+challenges only; history, photos and progress stay readable forever.

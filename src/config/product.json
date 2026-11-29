@@ -1,0 +1,27 @@
+{
+  "displayName": "Hardline",
+  "slug": "hardline",
+  "scheme": "hardline",
+  "bundleIdentifier": "com.legendario.hardline",
+  "appGroup": "group.com.legendario.hardline",
+  "version": "1.0.0",
+  "entitlement": {
+    "trialDays": 10,
+    "paywallNoticeDays": 3,
+    "keychainService": "com.legendario.hardline.entitlement"
+  },
+  "iap": {
+    "productId": "com.legendario.hardline.lifetime",
+    "referencePriceUSD": "14.99"
+  },
+  "notifications": {
+    "horizonDays": 7,
+    "maxPending": 60,
+    "defaultEndOfDayLeadMinutes": 90
+  },
+  "photos": {
+    "directory": "photos",
+    "jpegQuality": 0.8,
+    "maxDimension": 1600
+  }
+}
