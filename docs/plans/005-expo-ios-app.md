@@ -131,6 +131,6 @@ touched by the entitlement layer.
 - [ ] 7. Entitlement service, StoreKit provider, paywall.
 - [ ] 8. Photos, sharing, export/import.
 - [x] 9. Reminders.
-- [ ] 10. Apple Health provider.
+- [x] 10. Apple Health provider.
 - [ ] 11. Widgets (WidgetKit target + App Group summary).
 - [ ] 12. Docs: README, THEMING.md, privacy summary, limitations; self-review.
