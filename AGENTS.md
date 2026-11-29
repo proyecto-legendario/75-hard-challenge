@@ -2,9 +2,27 @@
 
 Progress tracker for the 75 Hard challenge. Stack TBD: until the first
 implementation plan records it in `docs/decisions.md`, treat all stack rules
-as placeholders.
+as placeholders. All docs and writing in this repo are in English (D03).
 
-**Active plan:** [`docs/plans/001-provisioning.md`](./docs/plans/001-provisioning.md) — done. No plan in progress; the next plan takes `002-`.
+**Active plan:** [`docs/plans/004-doc-reinforcement.md`](./docs/plans/004-doc-reinforcement.md) — in progress. Plan [`003`](./docs/plans/003-mvp.md) is approved but blocked: every checklist item waits on the stack decision (D02). Plan [`002`](./docs/plans/002-english-docs-and-product-baseline.md) awaits the owner's cerebro review to close its last checklist item.
+
+## Product invariants (stack-agnostic)
+
+These bind now, before any stack exists; stack commands and architecture stay
+`TBD` until the stack decision lands.
+
+- **Writing is English-only** (D03). The UI is bilingual, Spanish and
+  English, through a locale dictionary — never hard-coded UI strings (D06).
+- **Fail rule is strict** (D04): any unchecked daily task at end of day
+  fails the day; a failed day restarts the attempt at day 1. Attempts are
+  archived, never deleted. No pauses, no resume, no partial credit.
+- **Accounts are individual** (D05): owner-own rows only; no sharing, no
+  groups.
+- **Day boundary** is local device midnight (D07).
+- **The five daily tasks**: strict diet (no cheat meals, no alcohol), two
+  45-minute workouts (at least one outdoors), one gallon (3.7 L) of water,
+  ten pages of nonfiction, one progress photo. A day does not pass without
+  the photo.
 
 ## Plan management
 
