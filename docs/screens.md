@@ -14,6 +14,112 @@ Conventions:
 - Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
   `/challenges/edit`. Headerless: `/`, the tabs, `/onboarding`. Stack
   titles are registered in `src/app/_layout.tsx`.
+- The navigation graph below is part of this doc: a route or navigation
+  change updates it in the same commit.
+
+## Navigation graph
+
+Every route and its navigation edges. Solid arrows are normal pushes;
+dashed arrows are gated actions that land on `/paywall` when locked
+(`useGate` → `isUnlocked()`, D12). Back navigation (`router.back()`) is
+not drawn.
+
+```mermaid
+flowchart TB
+  subgraph S_shell["Shell and onboarding"]
+    ROOT["/ (entry redirect)"]
+    LAYOUT["Root layout"]
+    ONB["/onboarding"]
+  end
+
+  subgraph S_tabs["Tab screens"]
+    TODAY["/today"]
+    PROGRESS["/progress"]
+    PHOTOS["/photos"]
+    SETTINGS["/settings"]
+  end
+
+  subgraph S_day["Day and attempt"]
+    DAY["/day/[dayKey]"]
+    NOTE["/note (modal)"]
+    RESTART["/restart (modal)"]
+    ATTEMPTS["/attempts"]
+    ATTEMPT["/attempts/[id]"]
+  end
+
+  subgraph S_ch["Challenges"]
+    CHALLENGES["/challenges"]
+    START["/challenges/start (modal)"]
+    EDIT["/challenges/edit (modal)"]
+  end
+
+  subgraph S_ph["Photos and sharing"]
+    PHOTO["/photos/[id]"]
+    COMPARE["/photos/compare"]
+    SHARE["/share (modal)"]
+  end
+
+  subgraph S_buy["Purchase and settings"]
+    PAYWALL["/paywall (modal)"]
+    DAYEND["/settings/day-end"]
+    REMINDERS["/settings/reminders"]
+    HEALTH["/settings/health"]
+    APPEARANCE["/settings/appearance"]
+    PRIVACY["/settings/privacy"]
+    DEV["/dev (dev builds)"]
+  end
+
+  ROOT -->|onboarded| TODAY
+  ROOT -->|first run| ONB
+  LAYOUT -->|trial notice| PAYWALL
+  ONB -->|start locked| PAYWALL
+  ONB -->|done| TODAY
+
+  TODAY -->|finish, milestone, grid| SHARE
+  TODAY -->|no attempt or start another| CHALLENGES
+  TODAY -->|trial banner| PAYWALL
+  TODAY -->|day slipped| RESTART
+  TODAY -->|note task| NOTE
+  TODAY -.gate: startAttempt.-> PAYWALL
+
+  PROGRESS -->|history| ATTEMPTS
+  PROGRESS -->|milestone or grid| SHARE
+  PROGRESS -->|last 7 days| DAY
+
+  PHOTOS -->|compare| COMPARE
+  PHOTOS -->|thumbnail| PHOTO
+  PHOTOS -.gate: checkIn.-> PAYWALL
+
+  SETTINGS -->|not purchased| PAYWALL
+  SETTINGS --> CHALLENGES
+  SETTINGS --> ATTEMPTS
+  SETTINGS --> DAYEND
+  SETTINGS --> REMINDERS
+  SETTINGS --> HEALTH
+  SETTINGS --> APPEARANCE
+  SETTINGS --> PRIVACY
+  SETTINGS -->|dev builds| DEV
+
+  DAY -->|note task| NOTE
+
+  RESTART -->|backfill| DAY
+  RESTART -->|adjust| CHALLENGES
+  RESTART -->|started| TODAY
+  RESTART -.gate: startAttempt.-> PAYWALL
+
+  ATTEMPTS --> ATTEMPT
+  ATTEMPT -->|grid| SHARE
+
+  CHALLENGES -->|start| START
+  CHALLENGES -->|create, edit, duplicate| EDIT
+  CHALLENGES -.gates: start, create, import.-> PAYWALL
+  START -->|success| TODAY
+
+  PHOTO -->|share| SHARE
+  COMPARE -->|share| SHARE
+
+  DEV -->|after wipe| ROOT
+```
 
 ## App shell (UC-21)
 
@@ -91,6 +197,8 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
   share-grid button, the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
 - No gate: sharing and history stay available after trial expiry.
+- Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,
+  grid).
 
 ### `/photos` — `src/app/(tabs)/photos.tsx`
 
