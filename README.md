@@ -179,16 +179,16 @@ on-device purchase trust) are documented with their mitigations.
 
 ## Documentation layout
 
-| Path                                          | Kind                                          |
-| --------------------------------------------- | --------------------------------------------- |
-| `prompt.md`                                   | the v1 product brief                          |
-| `docs/plans/`                                 | numbered, frozen plans with commit checklists |
-| `docs/decisions.md`                           | append-only decision log                      |
-| `docs/use-cases.md`, `docs/user-flows.md`     | living docs                                   |
-| `docs/screens.md`                             | living doc: one section per route              |
-| `docs/known-limitations.md`                   | living doc: gaps, trade-offs, assumptions     |
-| `docs/app-store.md`, `docs/privacy-policy.md` | release setup                                 |
-| `THEMING.md`                                  | how to change the look                        |
+| Path                                          | Kind                                                       |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `prompt.md`                                   | the v1 product brief                                       |
+| `docs/plans/`                                 | numbered, frozen plans with commit checklists              |
+| `docs/decisions.md`                           | append-only decision log                                   |
+| `docs/use-cases.md`, `docs/user-flows.md`     | living docs with Mermaid diagrams                          |
+| `docs/screens.md`                             | living doc: one section per route, with a navigation graph |
+| `docs/known-limitations.md`                   | living doc: gaps, trade-offs, assumptions                  |
+| `docs/app-store.md`, `docs/privacy-policy.md` | release setup                                              |
+| `THEMING.md`                                  | how to change the look                                     |
 
 All docs and writing in this repo are in English (D03); the app UI is
 English and Spanish (D06).

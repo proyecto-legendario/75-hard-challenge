@@ -12,6 +12,19 @@ Expo Router paths under `src/app/`.
    Continuing asks iOS for notification permission only if one is on.
 5. "Start Day 1" → `/today`. No account, no sign-up.
 
+```mermaid
+flowchart LR
+  LAUNCH(["First launch"]) --> S1
+  subgraph ONB["/onboarding — four steps, under a minute"]
+    direction TB
+    S1["1 · pick a challenge"] --> S2["2 · pick a difficulty"]
+    S2 --> S3["3 · start day + day end"]
+    S3 --> S4["4 · reminders"]
+  end
+  S4 -->|unlocked| TODAY["/today — Day 1"]
+  S4 -.trial expired.-> PAYWALL["/paywall (reason: locked)"]
+```
+
 ## F2 — Daily check-in (`/today`)
 
 1. Header: challenge · attempt number, date, progress ring with day number,
@@ -32,6 +45,16 @@ Expo Router paths under `src/app/`.
    (`/day/[dayKey]`, backfill), start Day 1 today or tomorrow, or change
    challenge/difficulty (`/challenges`).
 3. Starting again archives the attempt as failed; nothing is deleted.
+
+```mermaid
+flowchart LR
+  OPEN(["Open after a failed day"]) --> TODAY["/today — failure card"]
+  TODAY -->|restart| RESTART["/restart (modal)"]
+  RESTART -->|backfill| DAY["/day/[dayKey]"]
+  RESTART -->|adjust| CHALLENGES["/challenges"]
+  RESTART -->|Day 1 today or tomorrow| AGAIN["/today — new attempt"]
+  RESTART -.gate: startAttempt.-> PAYWALL["/paywall (reason: locked)"]
+```
 
 ## F4 — Progress (`/progress`)
 
@@ -56,11 +79,31 @@ day; warns that the current attempt will be archived). More → export file,
 edit (custom) or duplicate (built-in), delete. Create → `/challenges/edit`.
 Import → document picker → validated → added.
 
+```mermaid
+flowchart LR
+  LIB["/challenges"] -->|Start, gate: startAttempt| START["/challenges/start (modal)"]
+  LIB -->|create, edit, duplicate, gate: createChallenge| EDIT["/challenges/edit (modal)"]
+  START -->|success| TODAY["/today (stack popped)"]
+  START -->|active attempt| WARN["Banner: it will be archived"]
+  LIB -.locked.-> PAYWALL["/paywall (reason: locked)"]
+```
+
 ## F8 — Paywall (`/paywall`)
 
 Opened from the trial banner, the once-a-day notice, Settings, or any gated
 action. Shows the StoreKit price, a plain one-time-purchase explanation,
 Restore, and "Not now". After purchase: thank-you state.
+
+```mermaid
+flowchart LR
+  BANNER["Trial banner (/today)"]
+  NOTICE["Once-a-day notice (root layout)"]
+  GATED["A locked action (any screen)"]
+  SETTINGSROW["Settings purchase row"]
+  BANNER & NOTICE & GATED & SETTINGSROW --> PAYWALL["/paywall (modal)"]
+  PAYWALL -->|purchased| DONE["Thank-you, Done"]
+  PAYWALL -->|Not now| BACK["Back — everything read stays"]
+```
 
 ## F9 — Settings (`/settings`)
 

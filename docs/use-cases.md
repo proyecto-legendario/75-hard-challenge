@@ -8,6 +8,108 @@ two 45-minute workouts (one outdoors), one gallon of water, ten pages of
 nonfiction, one progress photo. Difficulty rules are data (D09); the day
 ends at a user-chosen time (D11).
 
+## Coverage map
+
+Which use case each screen serves. UC-16 is the home screen widget (not a
+route); UC-20 spans every gate, so only its visible homes are drawn.
+
+```mermaid
+flowchart LR
+  subgraph S_screens["Screens"]
+    ONB["/onboarding"]
+    TODAY["/today"]
+    PROGRESS["/progress"]
+    PHOTOS["/photos"]
+    SETTINGS["/settings"]
+    DAY["/day/[dayKey]"]
+    NOTE["/note"]
+    RESTART["/restart"]
+    ATTEMPTS["/attempts"]
+    ATTEMPT["/attempts/[id]"]
+    CHALLENGES["/challenges"]
+    START["/challenges/start"]
+    EDIT["/challenges/edit"]
+    PHOTO["/photos/[id]"]
+    COMPARE["/photos/compare"]
+    SHARE["/share"]
+    PAYWALL["/paywall"]
+    DAYEND["/settings/day-end"]
+    REMINDERS["/settings/reminders"]
+    HEALTH["/settings/health"]
+    APPEARANCE["/settings/appearance"]
+    PRIVACY["/settings/privacy"]
+    DEV["/dev"]
+    ROOT["/"]
+    LAYOUT["Root layout"]
+    WIDGET["Home screen widget"]
+  end
+
+  subgraph S_life["Attempt lifecycle"]
+    UC1["UC-1 Start an attempt"]
+    UC2["UC-2 Daily check-in"]
+    UC3["UC-3 Day complete"]
+    UC4["UC-4 Missed day"]
+    UC5["UC-5 Restart"]
+    UC6["UC-6 Attempt history"]
+  end
+
+  subgraph S_time["Days and time"]
+    UC7["UC-7 Custom day end"]
+    UC8["UC-8 Backfill"]
+    UC9["UC-9 Clock or timezone change"]
+  end
+
+  subgraph S_media["Photos and sharing"]
+    UC10["UC-10 Progress photo"]
+    UC11["UC-11 Share"]
+  end
+
+  subgraph S_custom["Customisation"]
+    UC12["UC-12 Custom challenge"]
+    UC13["UC-13 Export / import"]
+    UC14["UC-14 Reminders"]
+    UC15["UC-15 Apple Health"]
+    UC16["UC-16 Widgets"]
+    UC17["UC-17 Appearance and language"]
+  end
+
+  subgraph S_buy["Purchase"]
+    UC18["UC-18 Trial"]
+    UC19["UC-19 Unlock"]
+    UC20["UC-20 Expired trial"]
+  end
+
+  subgraph S_shell["Shell, privacy and tools"]
+    UC21["UC-21 App shell"]
+    UC22["UC-22 Privacy and terms"]
+    UC23["UC-23 Developer tools"]
+  end
+
+  UC1 --> ONB & CHALLENGES & START
+  UC2 --> TODAY & DAY & NOTE
+  UC3 --> TODAY & PROGRESS
+  UC4 --> TODAY
+  UC5 --> RESTART
+  UC6 --> PROGRESS & ATTEMPTS & ATTEMPT
+  UC7 --> ONB & SETTINGS & DAYEND
+  UC8 --> DAY & RESTART
+  UC9 --> TODAY
+  UC10 --> PHOTOS & PHOTO & COMPARE
+  UC11 --> SHARE & TODAY & PROGRESS & ATTEMPT & PHOTO & COMPARE
+  UC12 --> CHALLENGES & EDIT
+  UC13 --> CHALLENGES & EDIT
+  UC14 --> ONB & SETTINGS & REMINDERS
+  UC15 --> TODAY & SETTINGS & HEALTH
+  UC16 --> WIDGET
+  UC17 --> SETTINGS & APPEARANCE
+  UC18 --> ONB & TODAY & PAYWALL
+  UC19 --> PAYWALL & SETTINGS
+  UC20 --> TODAY & PAYWALL & CHALLENGES
+  UC21 --> ROOT & LAYOUT
+  UC22 --> PRIVACY
+  UC23 --> DEV & SETTINGS
+```
+
 ## Attempt lifecycle
 
 - **UC-1 Start an attempt** — Pick a challenge (75 Hard, 75 Medium, 75 Soft
