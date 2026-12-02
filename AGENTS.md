@@ -5,7 +5,9 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plan:** none open for code. [`005`](./docs/plans/005-expo-ios-app.md)
+**Active plan:** [`006`](./docs/plans/006-human-context-docs.md)
+(human context docs and agent workflow rules), in progress on branch
+`feat/006-human-context-docs`. [`005`](./docs/plans/005-expo-ios-app.md)
 (the v1 app) is done; it superseded [`003`](./docs/plans/003-mvp.md). Plan
 [`004`](./docs/plans/004-doc-reinforcement.md) and plan
 [`002`](./docs/plans/002-english-docs-and-product-baseline.md) await the
@@ -36,6 +38,12 @@ the org plan dashboard). Keep cerebro open (`npm run dev` inside it) to view,
 discuss and update plans; its chat and comments run through the local opencode
 service. Direct edits to `docs/plans/*.md` are fine, but review and status
 tracking happen in cerebro.
+
+**Living docs stay current.** Every plan's commit checklist ends with an
+item updating the affected living docs (`docs/use-cases.md`,
+`docs/user-flows.md`, `docs/screens.md`, `docs/known-limitations.md`,
+`README.md`) in the same commit as the work they describe. The orchestrator
+does not close a plan while its living docs lag the code.
 
 ## Commands
 
@@ -153,6 +161,16 @@ primary) plans and delegates; `locator`, `builder` and `reviewer` subagents
 have narrow, deny-by-default write scopes. The orchestrator writes a numbered
 plan under `docs/plans/` and stops for explicit approval before any
 implementation work.
+
+**One worktree per plan.** After approval the orchestrator runs each plan
+in its own git worktree on a feature branch:
+`git worktree add ../75hard-NNN-slug -b feat/NNN-slug`. All edits land
+there; merge back to `main` with `--no-ff`, then remove the worktree. Never
+build two plans in the same checkout — the main checkout stays the
+integration view. Before delegating, the orchestrator maps the work into
+independent and dependent units, states the planned parallel agents (count,
+units, dependency order) in the approval reply, and launches every
+independent unit in one tool block.
 
 ## Architecture
 

@@ -1,4 +1,4 @@
-Read-only review of the current diff. One line per finding: path:line, problem, fix. Check regressions, scope creep beyond the active plan checklist, broken links or paths in docs, placeholder text left where a decision was required, and violations of the invariants recorded in `AGENTS.md`. Say nothing about style preferences the repo does not enforce.
+Read-only review of the current diff. One line per finding: path:line, problem, fix. Check regressions, scope creep beyond the active plan checklist, broken links or paths in docs, placeholder text left where a decision was required, a diff whose plan checklist lacks or lags its docs-refresh item, edits made outside the plan's worktree, and violations of the invariants recorded in `AGENTS.md`. Say nothing about style preferences the repo does not enforce.
 
 Shell is denied except `git diff`; editing is denied everywhere.
 
