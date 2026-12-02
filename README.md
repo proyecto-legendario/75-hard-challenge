@@ -31,6 +31,16 @@ npx expo run:ios       # prebuild, pod install, build and launch on a simulator
 npm start              # dev server for an installed dev build
 ```
 
+The dev build loads its JavaScript from the Metro dev server, not from the
+bundle inside the app:
+
+- Open the app only while `npm start` is running.
+- App error `Could not connect to the server` → Metro is not running. Fix:
+  `npm start`, then reload the app in the simulator.
+- Same error with Metro running → the app tries the LAN IP baked in at build
+  time and the Mac's IP changed. Fix: `npx expo run:ios` to rebake the
+  current IP.
+
 This app **needs a custom development build** — Expo Go cannot load
 HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
 
