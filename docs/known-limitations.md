@@ -85,3 +85,8 @@ described in the README.
     though only local notifications are used; the App ID needs the Push
     Notifications capability enabled for signing, or remove it with a
     config plugin.
+25. **Language names in Appearance are endonyms** (`English`, `Español`),
+    hard-coded in `src/app/settings/appearance.tsx` rather than through
+    `src/i18n` (D06). Accepted: language self-names are conventionally
+    shown untranslated, and translating "Español" would mislabel the
+    language. The rest of the row (label, captions) is localized.

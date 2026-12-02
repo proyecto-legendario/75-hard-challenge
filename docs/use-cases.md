@@ -66,3 +66,17 @@ ends at a user-chosen time (D11).
 - **UC-19 Unlock** — One non-consumable purchase; restore on any device.
 - **UC-20 Expired trial** — History, photos, progress, sharing and export
   stay available; new check-ins and new challenges need the unlock.
+
+## Shell, privacy and tools
+
+- **UC-21 App shell** — The root layout boots with a held splash (retry
+  on failure), re-evaluates the day every 30 seconds and on foreground
+  (D11), registers all screens and modals, and offers the paywall once
+  per logical day in the last 3 trial days (dismissible). `/` routes to
+  onboarding or today.
+- **UC-22 Privacy and terms** — Settings → Privacy shows the on-device
+  promises and the purchase terms as plain cards.
+- **UC-23 Developer tools** — In dev builds only: shift the app clock,
+  simulate trial expiry, restart the trial, seed demo history, wipe all
+  data. In production builds the settings row is hidden, the route shows
+  a locked empty state, and every action no-ops.

@@ -151,7 +151,7 @@ Push Notifications capabilities (see `docs/known-limitations.md` #24).
 - Header carries `status: proposed | in-progress | done | superseded-by-NNN`
 - Plans contain a **commit checklist** — check items off as they land; a new session resumes from the first unchecked item
 - Plans are **frozen** once execution starts (only checkboxes/status change)
-- **Living docs** (always current, edit freely): `docs/decisions.md`, `docs/use-cases.md`, `docs/user-flows.md`, `docs/known-limitations.md`, `README.md`, this file
+- **Living docs** (always current, edit freely): `docs/decisions.md`, `docs/use-cases.md`, `docs/user-flows.md`, `docs/screens.md`, `docs/known-limitations.md`, `README.md`, this file
 - When a plan completes: mark `done`, fold outcomes into living docs, point "Active plan" above at the next file
 
 ## Agent setup

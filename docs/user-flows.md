@@ -17,11 +17,13 @@ Expo Router paths under `src/app/`.
 1. Header: challenge · attempt number, date, progress ring with day number,
    streak, tasks done, grace days left (when the rules allow misses).
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
-   photo opens camera or library; note opens `/note`.
+   photo opens camera or library; note opens `/note`. Check-ins and the
+   note are gated after trial expiry; nothing else on the screen is.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
 4. Trial banner shows days left; inside the last 3 days the paywall opens
-   once a day (dismissible).
+   once a day (dismissible). A warning banner appears when the device
+   clock moved; a failed attempt shows the restart card instead.
 
 ## F3 — Missed day and restart (`/restart`)
 
@@ -65,3 +67,15 @@ Restore, and "Not now". After purchase: thank-you state.
 Purchase status and restore; challenges, history, end attempt; day end,
 reminders, Apple Health; appearance (theme, mode, language, haptics);
 privacy and purchase terms; developer tools in dev builds only.
+
+## F10 — Backfill a past day (`/day/[dayKey]`)
+
+From Progress (last seven days) or the restart screen, open a closed day,
+edit what actually happened, and the engine re-evaluates the attempt.
+Never gated.
+
+## F11 — Attempt history (`/attempts`, `/attempts/[id]`)
+
+Read-only list of every attempt (status: active, completed, failed,
+abandoned), each opening a detail with range, difficulty, heatmap, stats
+and a share-grid button. Always available, trial or not.

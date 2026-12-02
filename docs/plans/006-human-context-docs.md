@@ -71,33 +71,33 @@ None blocking. Defaults chosen (say the word to change any):
 
 Items describe logical work units; commits require a separate user request.
 
-1. [ ] `docs/screens.md`: new living doc. One section per route — all 26
+1. [x] `docs/screens.md`: new living doc. One section per route — all 26
        under `src/app/` — each with: route path, purpose, what it presents
        (key elements, states, i18n via `t()`, theme tokens), trial gating if
        any (must go through `isUnlocked()`), navigation in/out, and which
        use case (UC-nn) it serves. Order: entry/onboarding, tab screens,
        then the rest. Verified against the code, not plan 005.
-2. [ ] `docs/user-flows.md`: verification pass against code. Fix anything
+2. [x] `docs/user-flows.md`: verification pass against code. Fix anything
        stale in F1–F9; add missing flows found while cataloging screens
        (candidates: backfill from day view, attempt detail `/attempts/[id]`,
        day-end change, reminders setup, compare, import/export walk).
-3. [ ] `docs/use-cases.md`: verification pass. Fix stale UC entries; add
+3. [x] `docs/use-cases.md`: verification pass. Fix stale UC entries; add
        UCs for anything a screen supports that no UC covers.
-4. [ ] `docs/known-limitations.md`: verification pass — each numbered
+4. [x] `docs/known-limitations.md`: verification pass — each numbered
        limitation still true in code; append anything new found (append,
        never renumber).
-5. [ ] `AGENTS.md`: new rule under "Plan management" — "Living docs stay
+5. [x] `AGENTS.md`: new rule under "Plan management" — "Living docs stay
        current: every plan's commit checklist ends with an item updating
        the affected living docs (`use-cases`, `user-flows`, `screens`,
        `known-limitations`, README) in the same commit as the work they
        describe; the orchestrator does not close a plan while they lag."
-6. [ ] `AGENTS.md`: new rule under "Agent setup" (or "Commit conventions"
+6. [x] `AGENTS.md`: new rule under "Agent setup" (or "Commit conventions"
        branches paragraph) — "One worktree per plan: after approval the
        orchestrator creates a git worktree + feature branch
        (`git worktree add ../75hard-NNN-slug -b feat/NNN-slug`), all edits
        land there, merge back to `main` with `--no-ff`, then remove the
        worktree. Never build two plans in the same checkout."
-7. [ ] `.opencode/prompts/orchestrator.md`: the spec template gains the
+7. [x] `.opencode/prompts/orchestrator.md`: the spec template gains the
        mandatory trailing checklist item (docs refresh) so every future
        plan is born with it; the execution section gains the worktree
        workflow (create on approval, build there, merge, clean up); and a
@@ -107,16 +107,16 @@ Items describe logical work units; commits require a separate user request.
        list subagents and dependencies, dependent units wait — extended
        with: the approval reply must state the planned parallel agents
        (count, units, dependency order) before the owner approves.
-8. [ ] `.opencode/prompts/builder.md`: builder must tick the docs item
+8. [x] `.opencode/prompts/builder.md`: builder must tick the docs item
        together with the work, and must work in the plan's worktree, not
        the main checkout; `.opencode/prompts/reviewer.md`: reviewer flags a
        diff whose plan checklist lacks or lags the docs item, and flags
        edits made outside the plan's worktree.
-9. [ ] `README.md`: documentation layout table gains `docs/screens.md`;
+9. [x] `README.md`: documentation layout table gains `docs/screens.md`;
        the "How agents work in this repo" section mentions the docs-fresh
        rule and the one-worktree-per-plan workflow, one line each.
-10. [ ] `npm run check` passes (docs-only change; confirms nothing else
-       broke).
+10. [x] `npm run check` passes (docs-only change; confirms nothing else
+        broke).
 11. [ ] Cerebro: review plan 006 there.
 
 Not in scope: app code, UI changes, plan 002/004 closure, new product
