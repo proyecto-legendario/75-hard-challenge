@@ -185,6 +185,7 @@ on-device purchase trust) are documented with their mitigations.
 | `docs/plans/`                                 | numbered, frozen plans with commit checklists |
 | `docs/decisions.md`                           | append-only decision log                      |
 | `docs/use-cases.md`, `docs/user-flows.md`     | living docs                                   |
+| `docs/screens.md`                             | living doc: one section per route              |
 | `docs/known-limitations.md`                   | living doc: gaps, trade-offs, assumptions     |
 | `docs/app-store.md`, `docs/privacy-policy.md` | release setup                                 |
 | `THEMING.md`                                  | how to change the look                        |
@@ -200,6 +201,11 @@ English and Spanish (D06).
 - After approval it delegates to subagents with narrow write scopes
   (`locator` read-only search, `builder` edits `src/**` + plan checkboxes,
   `reviewer` read-only diff review) and keeps the plan checklist in sync.
+- Every plan's checklist ends with a docs-refresh item; living docs never lag
+  the code, and a plan is not closed while they do.
+- Each plan runs in its own git worktree on a feature branch
+  (`../75hard-NNN-slug`), so several plans can proceed in parallel; it merges
+  back to `main` with `--no-ff`.
 - Every agent denies reads of `*.env` files. The orchestrator asks before
   `git push`, `git reset --hard` and `git clean`.
 - Full setup and portability notes: [`.opencode/README.md`](./.opencode/README.md).
