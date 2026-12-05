@@ -3,7 +3,7 @@ plan: 008-free-core-paid-sharing
 status: proposed
 created: 2026-12-05
 scope: entitlement pivot per D13 — free tracking, one-time unlock gates sharing
-reviewer: Joakas (Joaquín Sandoval)
+reviewer: @Drakjoakas (Joaquín Sandoval)
 ---
 
 # 008 — Free core, paid sharing (D13)

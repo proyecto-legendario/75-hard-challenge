@@ -3,7 +3,7 @@ plan: 010-landing-site
 status: proposed
 created: 2026-12-05
 scope: agent-ready static landing site in site/ — llms.txt, pricing.txt, schema, calculator, compare page, EN + ES
-reviewer: Joakas (Joaquín Sandoval)
+reviewer: @Drakjoakas (Joaquín Sandoval)
 ---
 
 # 010 — Landing site (agent-ready, static)
