@@ -188,6 +188,7 @@ on-device purchase trust) are documented with their mitigations.
 | `docs/screens.md`                             | living doc: one section per route, with a navigation graph |
 | `docs/known-limitations.md`                   | living doc: gaps, trade-offs, assumptions                  |
 | `docs/app-store.md`, `docs/privacy-policy.md` | release setup                                              |
+| `docs/marketing/`                             | go-to-market: strategy map + search demand (visual)        |
 | `THEMING.md`                                  | how to change the look                                     |
 
 All docs and writing in this repo are in English (D03); the app UI is
