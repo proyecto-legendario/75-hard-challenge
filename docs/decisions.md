@@ -18,7 +18,8 @@ Append-only log. A superseded decision stays with its number and a
 | D09 | data-driven difficulty modes         | active            | 2026-11-28 |
 | D10 | no accounts, on-device only          | active            | 2026-11-28 |
 | D11 | custom day end                       | active            | 2026-11-28 |
-| D12 | one-time purchase after in-app trial | active            | 2026-11-28 |
+| D12 | one-time purchase after in-app trial | superseded-by-D13 | 2026-11-28 |
+| D13 | free core, paid sharing              | active            | 2026-12-05 |
 
 ## Format
 
@@ -140,9 +141,29 @@ written with. Supersedes D07; the travel caveat from D07 still applies.
 
 ## D12 — one-time purchase after in-app trial (2026-11-28)
 
-Status: active
+Status: superseded-by-D13
 
 Free trial from first launch (default 10 days, config), then one
 non-consumable lifetime unlock. First-launch date lives in the Keychain so
 reinstalls do not reset the trial. Expiry gates new check-ins and new
 challenges only; history, photos and progress stay readable forever.
+
+## D13 — free core, paid sharing (2026-12-05)
+
+Status: active
+
+The app is free forever; no trial. One non-consumable lifetime unlock
+gates sharing — progress-photo, milestone and grid cards to social media —
+and, when a later plan ships it, duo challenges ("do the challenge with
+someone else"). Tracking, history, widgets and export/import stay free.
+The gate mechanism survives from D12: everything locked goes only through
+`isUnlocked()`. Owner decision taken 2026-12-05 while reviewing the
+go-to-market plan (docs/marketing/strategy-map.md): the paywall sits at
+the moment of highest willingness to pay — showing off progress. The
+watermark-hybrid alternative (free watermarked sharing, paid clean cards)
+was considered and declined by the owner; free users therefore do not
+generate branded share cards. Consequences: the entitlement machine loses
+its trial states, the first-launch Keychain date is no longer needed, and
+the marketing money model moves from trial-conversion to unlock-conversion
+per install cohort. Duo challenges must still obey D10 (no network): a
+local design, not a shared backend.
