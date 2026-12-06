@@ -64,5 +64,9 @@
     "jest-expo": "~58.0.16",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true,
+    "@parcel/watcher@2.6.0": true
   }
 }
