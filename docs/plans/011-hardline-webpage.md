@@ -145,7 +145,7 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 
 Phase 4 — close-out:
 
-18. Docs refresh, same commit as the work: strategy-map channel table
+18. [ ] Docs refresh, same commit as the work: strategy-map channel table
     marks the landing shipped (Vercel URL until domain bought);
     search-demand "Get real numbers" gains the GSC/Bing/Brave submission
     steps; new-repo README lists layout; app-repo README pointer stays
