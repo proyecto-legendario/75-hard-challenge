@@ -96,49 +96,49 @@ Phase 1 — repo scaffold and corpus move (lands in both repos):
 Phase 2 — marketing foundation (plan 009 folded in, new repo):
 
 4. [x] `.agents/product-marketing.md` v1 — one-liner, audience, competitor
-   landscape (official, Reset75, BeHard, Her 75, Pure 75, Coty),
-   differentiation (one-time unlock, on-device, bilingual, data-driven
-   difficulty), customer language, brand voice, proof points, goals, Paid
-   Ads section (ASA: $20–30/day, breakeven CPI gate from strategy-map;
-   agent drafts, never touches the account). Changelog: v1 initial.
+       landscape (official, Reset75, BeHard, Her 75, Pure 75, Coty),
+       differentiation (one-time unlock, on-device, bilingual, data-driven
+       difficulty), customer language, brand voice, proof points, goals, Paid
+       Ads section (ASA: $20–30/day, breakeven CPI gate from strategy-map;
+       agent drafts, never touches the account). Changelog: v1 initial.
 5. [x] `docs/marketing/aso-listing.md` — App Store package, EN + ES: name +
-   subtitle options, 100-char keyword field, description, screenshot
-   shot-list (order, captions, before/after proof per the app repo's
-   `docs/screens.md` routes), promotional copy.
+       subtitle options, 100-char keyword field, description, screenshot
+       shot-list (order, captions, before/after proof per the app repo's
+       `docs/screens.md` routes), promotional copy.
 6. [x] `docs/marketing/asa-plan.md` — exact-match campaign; ad groups: direct
-   (EN), variants, competitor, free-intent, Spanish (MX + ES); keywords +
-   negatives from the search-demand tiers; budget pacing to the measured
-   curve (Dec 26 – Mar 15 heavy, dark Oct–Nov); unlock-revenue gate rule;
-   naming convention.
+       (EN), variants, competitor, free-intent, Spanish (MX + ES); keywords +
+       negatives from the search-demand tiers; budget pacing to the measured
+       curve (Dec 26 – Mar 15 heavy, dark Oct–Nov); unlock-revenue gate rule;
+       naming convention.
 7. [x] `docs/marketing/paywall-copy.md` — D13 paywall: headline, body, price
-   framing, CTA, objection lines ("why pay to share?"), EN + ES. Written
-   to be lifted into `t()` keys by plan 008 unit B (app repo).
+       framing, CTA, objection lines ("why pay to share?"), EN + ES. Written
+       to be lifted into `t()` keys by plan 008 unit B (app repo).
 
 Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 
 8. [x] `site/` skeleton: `index.html` (EN) — positioning answer block first
-   ("Hardline is a 75 Hard tracker for iOS…"), features, proof, App Store
-   CTA; `site/es/index.html` (ES) same structure from the context doc's
-   translations. Hand-written static HTML + CSS, no framework, no build
-   step; the only JS is the calculator.
+       ("Hardline is a 75 Hard tracker for iOS…"), features, proof, App Store
+       CTA; `site/es/index.html` (ES) same structure from the context doc's
+       translations. Hand-written static HTML + CSS, no framework, no build
+       step; the only JS is the calculator.
 9. [x] `site/compare.html` — "Hardline vs the official 75 Hard app" with the
-   measured price table (75-day-run cost bars), factual references only.
+       measured price table (75-day-run cost bars), factual references only.
 10. [x] `site/llms.txt` + `site/pricing.txt` at the root; pricing.txt
-    machine-readable (free tracking; one-time unlock; price range;
-    trial: none — D13).
+        machine-readable (free tracking; one-time unlock; price range;
+        trial: none — D13).
 11. [x] `site/robots.txt` (one wildcard allow rule) + `site/sitemap.xml`.
 12. [x] JSON-LD on every page: `SoftwareApplication`, `Organization`,
-    `FAQPage` on index; dated "Last updated" on all pages.
+        `FAQPage` on index; dated "Last updated" on all pages.
 13. [x] Calculator page `site/calculator.html`: start date → 75-day finish
-    date + countdown, vanilla JS, `<noscript>` text explanation so agents
-    read the logic. Own page — linkable, cited, no conflict with `index`.
+        date + countdown, vanilla JS, `<noscript>` text explanation so agents
+        read the logic. Own page — linkable, cited, no conflict with `index`.
 14. [x] Accessibility + agent-readability pass: semantic landmarks, labelled
-    controls, no content baked into images, proof as selectable text.
+        controls, no content baked into images, proof as selectable text.
 15. [x] Local verification: link check, tidy/validator pass, an
-    agent-readability scan of `site/`; screenshot review in Plannotator
-    for the owner.
+        agent-readability scan of `site/`; screenshot review in Plannotator
+        for the owner.
 16. [x] `docs/marketing/hosting.md` — owner actions only: domain purchase
-    (buy list + 301 plan), DNS attach at Vercel, ASC privacy-policy URL.
+        (buy list + 301 plan), DNS attach at Vercel, ASC privacy-policy URL.
 17. Vercel ship (orchestrator, Vercel MCP): project `hardline-webpage`
     created from the repo, static deploy of `site/` live on a Vercel URL
     (placeholder domain until the owner buys `hardline75.com`).
@@ -146,11 +146,11 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 Phase 4 — close-out:
 
 18. [ ] Docs refresh, same commit as the work: strategy-map channel table
-    marks the landing shipped (Vercel URL until domain bought);
-    search-demand "Get real numbers" gains the GSC/Bing/Brave submission
-    steps; new-repo README lists layout; app-repo README pointer stays
-    accurate. `npm run check` passes in the app repo (docs-only change
-    there, still the gate).
+        marks the landing shipped (Vercel URL until domain bought);
+        search-demand "Get real numbers" gains the GSC/Bing/Brave submission
+        steps; new-repo README lists layout; app-repo README pointer stays
+        accurate. `npm run check` passes in the app repo (docs-only change
+        there, still the gate).
 
 ## Planned parallel split (after approval)
 
