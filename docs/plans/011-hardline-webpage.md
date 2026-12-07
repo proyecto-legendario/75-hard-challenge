@@ -116,7 +116,7 @@ Phase 2 — marketing foundation (plan 009 folded in, new repo):
 
 Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 
-8. `site/` skeleton: `index.html` (EN) — positioning answer block first
+8. [x] `site/` skeleton: `index.html` (EN) — positioning answer block first
    ("Hardline is a 75 Hard tracker for iOS…"), features, proof, App Store
    CTA; `site/es/index.html` (ES) same structure from the context doc's
    translations. Hand-written static HTML + CSS, no framework, no build
@@ -127,7 +127,7 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
     machine-readable (free tracking; one-time unlock; price range;
     trial: none — D13).
 11. `site/robots.txt` (one wildcard allow rule) + `site/sitemap.xml`.
-12. JSON-LD on every page: `SoftwareApplication`, `Organization`,
+12. [x] JSON-LD on every page: `SoftwareApplication`, `Organization`,
     `FAQPage` on index; dated "Last updated" on all pages.
 13. [x] Calculator page `site/calculator.html`: start date → 75-day finish
     date + countdown, vanilla JS, `<noscript>` text explanation so agents
