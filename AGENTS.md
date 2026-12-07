@@ -157,8 +157,10 @@ Push Notifications capabilities (see `docs/known-limitations.md` #24).
 ## Agent setup
 
 See [`.opencode/README.md`](./.opencode/README.md). One orchestrator (default
-primary) plans and delegates; `locator`, `builder` and `reviewer` subagents
-have narrow, deny-by-default write scopes. The orchestrator writes a numbered
+primary) plans and delegates; `locator`, `builder`, `reviewer` and `scout`
+subagents have narrow, deny-by-default write scopes. Cheap agents run free
+models with automatic paid fallback (the `model-fallback` plugin; see
+`.opencode/README.md`). The orchestrator writes a numbered
 plan under `docs/plans/` and stops for explicit approval before any
 implementation work.
 
