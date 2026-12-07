@@ -1,6 +1,6 @@
 ---
 plan: 011-hardline-webpage
-status: in-progress
+status: done
 created: 2026-12-06
 scope: new repo ../hardline-webpage (GitHub org proyecto-legendario, Vercel-hosted) — home for all marketing/landing efforts; folds in and supersedes plans 009 and 010
 reviewer: @Drakjoakas (Joaquín Sandoval)
@@ -140,12 +140,12 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 16. [x] `docs/marketing/hosting.md` — owner actions only: domain purchase
         (buy list + 301 plan), DNS attach at Vercel, ASC privacy-policy URL.
 17. [x] Vercel ship (orchestrator, Vercel MCP): project `hardline-webpage`
-    created from the repo, static deploy of `site/` live on a Vercel URL
-    (placeholder domain until the owner buys `hardline75.com`).
+        created from the repo, static deploy of `site/` live on a Vercel URL
+        (placeholder domain until the owner buys `hardline75.com`).
 
 Phase 4 — close-out:
 
-18. [ ] Docs refresh, same commit as the work: strategy-map channel table
+18. [x] Docs refresh, same commit as the work: strategy-map channel table
         marks the landing shipped (Vercel URL until domain bought);
         search-demand "Get real numbers" gains the GSC/Bing/Brave submission
         steps; new-repo README lists layout; app-repo README pointer stays
