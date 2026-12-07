@@ -137,7 +137,7 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 15. [x] Local verification: link check, tidy/validator pass, an
     agent-readability scan of `site/`; screenshot review in Plannotator
     for the owner.
-16. `docs/marketing/hosting.md` — owner actions only: domain purchase
+16. [x] `docs/marketing/hosting.md` — owner actions only: domain purchase
     (buy list + 301 plan), DNS attach at Vercel, ASC privacy-policy URL.
 17. Vercel ship (orchestrator, Vercel MCP): project `hardline-webpage`
     created from the repo, static deploy of `site/` live on a Vercel URL
