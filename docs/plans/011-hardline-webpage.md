@@ -129,7 +129,7 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 11. `site/robots.txt` (one wildcard allow rule) + `site/sitemap.xml`.
 12. JSON-LD on every page: `SoftwareApplication`, `Organization`,
     `FAQPage` on index; dated "Last updated" on all pages.
-13. Calculator page `site/calculator.html`: start date → 75-day finish
+13. [x] Calculator page `site/calculator.html`: start date → 75-day finish
     date + countdown, vanilla JS, `<noscript>` text explanation so agents
     read the logic. Own page — linkable, cited, no conflict with `index`.
 14. Accessibility + agent-readability pass: semantic landmarks, labelled
