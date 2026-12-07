@@ -132,9 +132,9 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
 13. [x] Calculator page `site/calculator.html`: start date → 75-day finish
     date + countdown, vanilla JS, `<noscript>` text explanation so agents
     read the logic. Own page — linkable, cited, no conflict with `index`.
-14. Accessibility + agent-readability pass: semantic landmarks, labelled
+14. [x] Accessibility + agent-readability pass: semantic landmarks, labelled
     controls, no content baked into images, proof as selectable text.
-15. Local verification: link check, tidy/validator pass, an
+15. [x] Local verification: link check, tidy/validator pass, an
     agent-readability scan of `site/`; screenshot review in Plannotator
     for the owner.
 16. `docs/marketing/hosting.md` — owner actions only: domain purchase
