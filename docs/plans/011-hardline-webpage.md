@@ -110,7 +110,7 @@ Phase 2 — marketing foundation (plan 009 folded in, new repo):
    negatives from the search-demand tiers; budget pacing to the measured
    curve (Dec 26 – Mar 15 heavy, dark Oct–Nov); unlock-revenue gate rule;
    naming convention.
-7. `docs/marketing/paywall-copy.md` — D13 paywall: headline, body, price
+7. [x] `docs/marketing/paywall-copy.md` — D13 paywall: headline, body, price
    framing, CTA, objection lines ("why pay to share?"), EN + ES. Written
    to be lifted into `t()` keys by plan 008 unit B (app repo).
 
