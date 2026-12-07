@@ -95,7 +95,7 @@ Phase 1 — repo scaffold and corpus move (lands in both repos):
 
 Phase 2 — marketing foundation (plan 009 folded in, new repo):
 
-4. `.agents/product-marketing.md` v1 — one-liner, audience, competitor
+4. [x] `.agents/product-marketing.md` v1 — one-liner, audience, competitor
    landscape (official, Reset75, BeHard, Her 75, Pure 75, Coty),
    differentiation (one-time unlock, on-device, bilingual, data-driven
    difficulty), customer language, brand voice, proof points, goals, Paid
