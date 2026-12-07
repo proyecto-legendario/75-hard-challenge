@@ -105,7 +105,7 @@ Phase 2 — marketing foundation (plan 009 folded in, new repo):
    subtitle options, 100-char keyword field, description, screenshot
    shot-list (order, captions, before/after proof per the app repo's
    `docs/screens.md` routes), promotional copy.
-6. `docs/marketing/asa-plan.md` — exact-match campaign; ad groups: direct
+6. [x] `docs/marketing/asa-plan.md` — exact-match campaign; ad groups: direct
    (EN), variants, competitor, free-intent, Spanish (MX + ES); keywords +
    negatives from the search-demand tiers; budget pacing to the measured
    curve (Dec 26 – Mar 15 heavy, dark Oct–Nov); unlock-revenue gate rule;
