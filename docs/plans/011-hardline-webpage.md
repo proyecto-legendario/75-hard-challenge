@@ -123,10 +123,10 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
    step; the only JS is the calculator.
 9. [x] `site/compare.html` — "Hardline vs the official 75 Hard app" with the
    measured price table (75-day-run cost bars), factual references only.
-10. `site/llms.txt` + `site/pricing.txt` at the root; pricing.txt
+10. [x] `site/llms.txt` + `site/pricing.txt` at the root; pricing.txt
     machine-readable (free tracking; one-time unlock; price range;
     trial: none — D13).
-11. `site/robots.txt` (one wildcard allow rule) + `site/sitemap.xml`.
+11. [x] `site/robots.txt` (one wildcard allow rule) + `site/sitemap.xml`.
 12. [x] JSON-LD on every page: `SoftwareApplication`, `Organization`,
     `FAQPage` on index; dated "Last updated" on all pages.
 13. [x] Calculator page `site/calculator.html`: start date → 75-day finish
