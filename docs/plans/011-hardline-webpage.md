@@ -121,7 +121,7 @@ Phase 3 — landing site (plan 010 folded in, new repo, `site/`):
    CTA; `site/es/index.html` (ES) same structure from the context doc's
    translations. Hand-written static HTML + CSS, no framework, no build
    step; the only JS is the calculator.
-9. `site/compare.html` — "Hardline vs the official 75 Hard app" with the
+9. [x] `site/compare.html` — "Hardline vs the official 75 Hard app" with the
    measured price table (75-day-run cost bars), factual references only.
 10. `site/llms.txt` + `site/pricing.txt` at the root; pricing.txt
     machine-readable (free tracking; one-time unlock; price range;
