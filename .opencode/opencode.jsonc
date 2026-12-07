@@ -59,6 +59,11 @@
         { "action": "edit", "resource": "src/**", "effect": "allow" },
         { "action": "edit", "resource": "docs/plans/**", "effect": "allow" },
         { "action": "edit", "resource": "e2e/**", "effect": "allow" },
+        // Plan 011: marketing repo hardline-webpage (site/ + docs/) is in builder
+        // scope while that plan runs. Both patterns cover it: relative parent
+        // resolution varies by engine.
+        { "action": "edit", "resource": "../hardline-webpage/**", "effect": "allow" },
+        { "action": "edit", "resource": "/Users/luisjimenez/Documents/Projects/hardline-webpage/**", "effect": "allow" },
         { "action": "shell", "resource": "git push *", "effect": "deny" },
         { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
         { "action": "shell", "resource": "sudo *", "effect": "deny" },
