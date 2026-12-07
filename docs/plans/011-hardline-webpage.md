@@ -101,7 +101,7 @@ Phase 2 — marketing foundation (plan 009 folded in, new repo):
    difficulty), customer language, brand voice, proof points, goals, Paid
    Ads section (ASA: $20–30/day, breakeven CPI gate from strategy-map;
    agent drafts, never touches the account). Changelog: v1 initial.
-5. `docs/marketing/aso-listing.md` — App Store package, EN + ES: name +
+5. [x] `docs/marketing/aso-listing.md` — App Store package, EN + ES: name +
    subtitle options, 100-char keyword field, description, screenshot
    shot-list (order, captions, before/after proof per the app repo's
    `docs/screens.md` routes), promotional copy.
