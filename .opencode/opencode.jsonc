@@ -30,7 +30,10 @@
     "locator": {
       "description": "Read-only code search: returns path:line citations and short explanations",
       "mode": "subagent",
-      "model": "opencode-go/glm-5.3-flash#high",
+      // Paid fallback: "opencode-go/glm-5.3-flash#high"
+      // Alt free: "opencode-go/beam-free"
+      // Tested 2026-11-22 in kuent (expandSpendCharges locate): hy4, beam both correct.
+      "model": "opencode-go/hy4-flash-free#high",
       "steps": 8,
       "color": "#5b8def",
       "system": "{file:prompts/locator.md}",
@@ -84,8 +87,40 @@
       ]
     },
 
+    // Mode toggle — free quota first (active), paid fallback commented.
+    // Trigger words in chat: "modo paga" → restore the paid line of each
+    // agent below and save; "modo gratis" → restore the free line.
+    // beam-free costs $0; it never burns credits. It may hit a usage quota or
+    // rate limit. When it fails: restore the paid line in each comment below,
+    // save (config hot-reloads), and start new sessions. For the current
+    // session's primary model use /models instead.
+    // Free-tier rotation (all $0). If one model hits its quota or rate limit,
+    // swap to another free line first; paid fallbacks commented per agent.
+    // Tested 2026-11-21 in kuent (cut_day lookup): deepseek, hy4, tidepool all correct.
+    "scout": {
+      // Paid fallback: "opencode-go/glm-5.3-flash#high"
+      // Alt free: "opencode/tidepool-alpha-free"
+      "description": "Read-only research: repo info search, MCP lookups (Vercel, PostHog status), web search. Cheap/free model.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "steps": 10,
+      "color": "#8ab4f8",
+      "system": "{file:prompts/scout.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "deny" }
+      ]
+    },
+
     "explore": {
-      "model": "opencode-go/qwen3.8-flash#low",
+      // Paid fallback: "opencode-go/glm-5.3-flash#low"
+      // (qwen3.8-flash broken via caveman proxy: "OpenCode Go requires an API key", 2026-11-22)
+      // Alt free: "opencode-go/beam-free"
+      "model": "opencode/tidepool-alpha-free",
       "permissions": [
         { "action": "read", "resource": "*.env", "effect": "deny" },
         { "action": "read", "resource": "*.env.*", "effect": "deny" },
@@ -95,7 +130,9 @@
     },
 
     "general": {
-      "model": "opencode-go/minimax-m3.1-flash#medium",
+      // Paid fallback: "opencode-go/minimax-m3.1-flash#medium"
+      // Alt free: "opencode-go/longcat-2.5-free"
+      "model": "opencode-go/hy4-flash-free",
       "permissions": [
         { "action": "read", "resource": "*.env", "effect": "deny" },
         { "action": "read", "resource": "*.env.*", "effect": "deny" },

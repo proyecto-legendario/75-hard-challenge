@@ -7,7 +7,9 @@ module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
-    ignores: ['dist/*', 'ios/*', 'android/*', 'targets/*', 'coverage/*', '.expo/*'],
+    // .opencode/* is opencode's own runtime config; its plugin imports
+    // '@opencode/plugin', injected by the opencode host, not by npm.
+    ignores: ['dist/*', 'ios/*', 'android/*', 'targets/*', 'coverage/*', '.expo/*', '.opencode/*'],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],
