@@ -158,7 +158,9 @@ and, when a later plan ships it, duo challenges ("do the challenge with
 someone else"). Tracking, history, widgets and export/import stay free.
 The gate mechanism survives from D12: everything locked goes only through
 `isUnlocked()`. Owner decision taken 2026-12-05 while reviewing the
-go-to-market plan (docs/marketing/strategy-map.md): the paywall sits at
+go-to-market plan (now in the
+[`hardline-webpage`](https://github.com/proyecto-legendario/hardline-webpage)
+repo, `docs/marketing/strategy-map.md`): the paywall sits at
 the moment of highest willingness to pay — showing off progress. The
 watermark-hybrid alternative (free watermarked sharing, paid clean cards)
 was considered and declined by the owner; free users therefore do not

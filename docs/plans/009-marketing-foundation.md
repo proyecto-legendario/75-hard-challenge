@@ -1,6 +1,6 @@
 ---
 plan: 009-marketing-foundation
-status: proposed
+status: superseded-by-011
 created: 2026-12-05
 scope: product-marketing context doc plus ASO, ASA and paywall copy packages — all doc deliverables, no app code
 reviewer: @Drakjoakas (Joaquín Sandoval)
