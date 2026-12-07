@@ -1,6 +1,6 @@
 ---
 plan: 010-landing-site
-status: proposed
+status: superseded-by-011
 created: 2026-12-05
 scope: agent-ready static landing site in site/ — llms.txt, pricing.txt, schema, calculator, compare page, EN + ES
 reviewer: @Drakjoakas (Joaquín Sandoval)

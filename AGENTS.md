@@ -5,11 +5,13 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plan:** [`006`](./docs/plans/006-human-context-docs.md)
-(human context docs and agent workflow rules), in progress on branch
-`feat/006-human-context-docs`. [`005`](./docs/plans/005-expo-ios-app.md)
+**Active plan:** [`011`](./docs/plans/011-hardline-webpage.md)
+(marketing repo `hardline-webpage` + landing site, superseding 009 and
+010). [`005`](./docs/plans/005-expo-ios-app.md)
 (the v1 app) is done; it superseded [`003`](./docs/plans/003-mvp.md). Plan
-[`004`](./docs/plans/004-doc-reinforcement.md) and plan
+[`006`](./docs/plans/006-human-context-docs.md) (human context docs and
+agent workflow rules) is in progress on branch `feat/006-human-context-docs`.
+Plan [`004`](./docs/plans/004-doc-reinforcement.md) and plan
 [`002`](./docs/plans/002-english-docs-and-product-baseline.md) await the
 owner's cerebro review to close their last checklist item.
 
