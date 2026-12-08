@@ -1,0 +1,22 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+
+[agents]
+max_threads = 4
+max_depth = 1
+
+[agents.locator]
+description = "Find relevant code using read-only repository search. Cite paths and lines."
+config_file = "agents/locator.toml"
+
+[agents.scout]
+description = "Research the assigned question using read-only repository, web, or connector lookups. Cite sources."
+config_file = "agents/scout.toml"
+
+[agents.builder]
+description = "Implement one approved unit in its plan worktree. Edit only src/, e2e/, and assigned plan checkboxes. Run focused checks."
+config_file = "agents/builder.toml"
+
+[agents.reviewer]
+description = "Inspect the scoped diff without editing. Report regressions and plan violations with path, line, impact, and suggested fix."
+config_file = "agents/reviewer.toml"
