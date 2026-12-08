@@ -228,4 +228,136 @@ describe('repositories', () => {
     expect(await repos.challenges.list()).toEqual([]);
     expect(await repos.settings.getAll()).toEqual({});
   });
+
+  it('creates, updates, and soft-deletes reading materials', async () => {
+    const { repos } = await setup();
+    await repos.challenges.save(hard, 'builtin');
+    const a = await repos.attempts.create({
+      challengeId: hard.id,
+      definition: hard,
+      difficulty: hard.difficulties[0]!,
+      startDayKey: '2027-01-01',
+    });
+
+    const m1 = await repos.materials.create({
+      attemptId: a.id,
+      dayKey: '2027-01-01',
+      taskId: 'reading',
+      name: 'Atomic Habits',
+      url: 'https://jamesclear.com',
+      pages: 12,
+      genre: 'Productivity',
+      summary: 'Small habits compound over time.',
+    });
+    const m2 = await repos.materials.create({
+      attemptId: a.id,
+      dayKey: '2027-01-01',
+      taskId: 'reading',
+      name: 'Deep Work',
+      url: null,
+      pages: null,
+      genre: null,
+    });
+
+    expect((await repos.materials.listAll()).map((m) => m.name)).toEqual([
+      'Atomic Habits',
+      'Deep Work',
+    ]);
+
+    await repos.materials.update(m1.id, {
+      name: 'Atomic Habits (2nd ed)',
+      url: null,
+      pages: 20,
+      genre: 'Habits',
+      summary: 'Revised notes.',
+    });
+    const afterUpdate = await repos.materials.listAll();
+    expect(afterUpdate.find((m) => m.id === m1.id)).toMatchObject({
+      name: 'Atomic Habits (2nd ed)',
+      url: null,
+      pages: 20,
+      genre: 'Habits',
+      summary: 'Revised notes.',
+    });
+
+    await repos.materials.remove(m2.id);
+    const afterRemove = await repos.materials.listAll();
+    expect(afterRemove.map((m) => m.id)).toEqual([m1.id]);
+
+    await repos.materials.update(m1.id, {
+      name: 'Atomic Habits (2nd ed)',
+      url: null,
+      pages: 20,
+      genre: 'Habits',
+      summary: null,
+    });
+    expect((await repos.materials.listAll()).find((m) => m.id === m1.id)?.summary).toBeNull();
+
+    await repos.wipeAll();
+    expect(await repos.materials.listAll()).toEqual([]);
+  });
+
+  it('upgrades a v1 database to v3 and preserves rows and nullable summaries', async () => {
+    const db = nodeDb();
+    await db.execAsync(MIGRATIONS[0]!.sql);
+    await db.execAsync('PRAGMA user_version = 1');
+
+    const reposV1 = createSqliteRepositories(db);
+    await reposV1.challenges.save(hard, 'builtin');
+    await reposV1.settings.set('dayEndMinutes', 120);
+    const a = await reposV1.attempts.create({
+      challengeId: hard.id,
+      definition: hard,
+      difficulty: hard.difficulties[0]!,
+      startDayKey: '2027-01-01',
+    });
+
+    await migrate(db);
+    const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    expect(version?.user_version).toBe(3);
+
+    const reposV3 = createSqliteRepositories(db);
+    expect((await reposV3.settings.getAll()).dayEndMinutes).toBe(120);
+    expect((await reposV3.attempts.getActive())?.id).toBe(a.id);
+
+    const created = await reposV3.materials.create({
+      attemptId: a.id,
+      dayKey: '2027-01-01',
+      taskId: 'reading',
+      name: 'Meditations',
+      url: null,
+      pages: 10,
+      genre: 'Philosophy',
+    });
+    expect((await reposV3.materials.listAll()).map((m) => m.id)).toEqual([created.id]);
+    expect((await reposV3.materials.listAll())[0]?.summary).toBeNull();
+  });
+
+  it('preserves reading rows while adding the summary column to v2', async () => {
+    const db = nodeDb();
+    await db.execAsync(MIGRATIONS[0]!.sql);
+    await db.execAsync(MIGRATIONS[1]!.sql);
+    await db.execAsync('PRAGMA user_version = 2');
+    const repos = createSqliteRepositories(db);
+    await repos.challenges.save(hard, 'builtin');
+    const attempt = await repos.attempts.create({
+      challengeId: hard.id,
+      definition: hard,
+      difficulty: hard.difficulties[0]!,
+      startDayKey: '2027-01-01',
+    });
+    const savedId = 'material-v2';
+    await db.runAsync(
+      `INSERT INTO reading_materials
+       (id, created_at, updated_at, deleted_at, attempt_id, day_key, task_id, name, url, pages, genre)
+       VALUES (?, 1, 1, NULL, ?, '2027-01-01', 'reading', 'Deep Work', NULL, 20, 'Focus')`,
+      savedId,
+      attempt.id,
+    );
+    await migrate(db);
+    expect((await repos.materials.listAll()).find((m) => m.id === savedId)).toMatchObject({
+      name: 'Deep Work',
+      summary: null,
+    });
+  });
 });

@@ -8,6 +8,7 @@ import type {
   ChallengeRecord,
   ChallengeSource,
   DayNoteRecord,
+  MaterialRecord,
   PhotoRecord,
   ReminderRecord,
   ReminderUpsert,
@@ -51,6 +52,7 @@ import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/pho
 import { planReminders } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
+import { normalizeGenre, normalizeMaterialUrl, READING_LIMITS } from '@/features/readingLog';
 import { buildTheme } from '@/theme/presets';
 
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings';
@@ -81,6 +83,7 @@ interface AppState {
   logs: TaskLogRecord[];
   notes: DayNoteRecord[];
   photos: PhotoRecord[];
+  materials: MaterialRecord[];
   reminders: ReminderRecord[];
   evaluation: AttemptEvaluation | null;
   now: number;
@@ -134,6 +137,17 @@ interface AppState {
     picked: { uri: string; width: number; height: number },
   ): Promise<ActionResult>;
   removePhoto(photoId: string): Promise<ActionResult>;
+  saveMaterial(input: {
+    id?: string;
+    dayKey: DayKey;
+    taskId: string;
+    name: string;
+    url: string;
+    pages: number | null;
+    genre: string;
+    summary: string;
+  }): Promise<ActionResult & { id?: string }>;
+  deleteMaterial(materialId: string): Promise<ActionResult>;
   saveChallenge(
     definition: ChallengeDefinition,
     source: Exclude<ChallengeSource, 'builtin'>,
@@ -202,17 +216,18 @@ export const useAppStore = create<AppState>((set, get) => {
   /** Reloads everything attempt-scoped from SQLite and recomputes. */
   const reload = async () => {
     const r = requireRepos();
-    const [challenges, attempts, attempt, photos, reminders] = await Promise.all([
+    const [challenges, attempts, attempt, photos, materials, reminders] = await Promise.all([
       r.challenges.list(),
       r.attempts.list(),
       r.attempts.getActive(),
       r.photos.listAll(),
+      r.materials.listAll(),
       r.reminders.list(),
     ]);
     const [logs, notes] = attempt
       ? await Promise.all([r.logs.listForAttempt(attempt.id), r.notes.listForAttempt(attempt.id)])
       : [[], []];
-    set({ challenges, attempts, attempt, photos, reminders, logs, notes });
+    set({ challenges, attempts, attempt, photos, materials, reminders, logs, notes });
     recompute();
   };
 
@@ -220,12 +235,13 @@ export const useAppStore = create<AppState>((set, get) => {
     const { attempt } = get();
     if (!attempt) return;
     const r = requireRepos();
-    const [logs, notes, photos] = await Promise.all([
+    const [logs, notes, photos, materials] = await Promise.all([
       r.logs.listForAttempt(attempt.id),
       r.notes.listForAttempt(attempt.id),
       r.photos.listAll(),
+      r.materials.listAll(),
     ]);
-    set({ logs, notes, photos });
+    set({ logs, notes, photos, materials });
     recompute();
   };
 
@@ -304,6 +320,7 @@ export const useAppStore = create<AppState>((set, get) => {
             startsIn: i18n.t('widget.startsIn'),
             finished: i18n.t('widget.finished'),
             restart: i18n.t('widget.restart'),
+            readingAdd: i18n.t('reading.widgetAdd'),
           },
           light: buildTheme(settings.themePreset, false).colors,
           dark: buildTheme(settings.themePreset, true).colors,
@@ -450,6 +467,7 @@ export const useAppStore = create<AppState>((set, get) => {
     logs: [],
     notes: [],
     photos: [],
+    materials: [],
     reminders: [],
     evaluation: null,
     now: Date.now(),
@@ -747,6 +765,89 @@ export const useAppStore = create<AppState>((set, get) => {
         });
       }
       await reload();
+      return OK;
+    },
+
+    async saveMaterial(input) {
+      const { attempt, entitlement, materials } = get();
+      if (!attempt) return { ok: false, reason: 'invalid' };
+      if (!isUnlocked(entitlement, 'checkIn')) return LOCKED;
+      if (!canWriteDay(input.dayKey)) return { ok: false, reason: 'invalid' };
+      if (!attempt.definition.tasks.some((task) => task.id === input.taskId && task.logMaterial)) {
+        return { ok: false, reason: 'invalid' };
+      }
+
+      const name = input.name.trim();
+      if (!name || name.length > READING_LIMITS.maxNameLength) {
+        return { ok: false, reason: 'invalid' };
+      }
+
+      const urlResult = normalizeMaterialUrl(input.url);
+      if (!urlResult.ok) return { ok: false, reason: 'invalid' };
+
+      const pages =
+        input.pages === null
+          ? null
+          : Number.isInteger(input.pages) && input.pages >= 0
+            ? input.pages
+            : undefined;
+      if (pages === undefined) return { ok: false, reason: 'invalid' };
+
+      const genre = normalizeGenre(input.genre);
+      const r = requireRepos();
+
+      if (input.id) {
+        const existing = materials.find((m) => m.id === input.id);
+        if (
+          !existing ||
+          existing.attemptId !== attempt.id ||
+          existing.dayKey !== input.dayKey ||
+          existing.taskId !== input.taskId
+        ) {
+          return { ok: false, reason: 'invalid' };
+        }
+        await r.materials.update(input.id, {
+          name,
+          url: urlResult.url,
+          pages,
+          genre,
+          summary: input.summary.trim() || null,
+        });
+        await reloadLogs();
+        return { ok: true, id: input.id };
+      }
+
+      const countForDay = materials.filter(
+        (m) => m.attemptId === attempt.id && m.dayKey === input.dayKey && m.taskId === input.taskId,
+      ).length;
+      if (countForDay >= READING_LIMITS.maxMaterialsPerTaskDay) {
+        return { ok: false, reason: 'invalid' };
+      }
+
+      const created = await r.materials.create({
+        attemptId: attempt.id,
+        dayKey: input.dayKey,
+        taskId: input.taskId,
+        name,
+        url: urlResult.url,
+        pages,
+        genre,
+        summary: input.summary.trim() || null,
+      });
+      await reloadLogs();
+      return { ok: true, id: created.id };
+    },
+
+    async deleteMaterial(materialId) {
+      const { attempt, entitlement, materials } = get();
+      if (!attempt) return { ok: false, reason: 'invalid' };
+      if (!isUnlocked(entitlement, 'checkIn')) return LOCKED;
+      const existing = materials.find((m) => m.id === materialId);
+      if (!existing || existing.attemptId !== attempt.id || !canWriteDay(existing.dayKey)) {
+        return { ok: false, reason: 'invalid' };
+      }
+      await requireRepos().materials.remove(materialId);
+      await reloadLogs();
       return OK;
     },
 

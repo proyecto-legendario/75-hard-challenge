@@ -29,6 +29,8 @@ export interface TaskDefinition {
   unit?: LocalizedText;
   /** Optional tasks never count against a day. */
   optional?: boolean;
+  /** Enables inline reading material logging under this task. */
+  logMaterial?: boolean;
   health?: HealthBinding;
 }
 

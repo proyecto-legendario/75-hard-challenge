@@ -30,6 +30,7 @@ export const es: Record<MessageKey, string> = {
   'tabs.today': 'Hoy',
   'tabs.progress': 'Progreso',
   'tabs.photos': 'Fotos',
+  'tabs.library': 'Lecturas',
   'tabs.settings': 'Ajustes',
 
   'onboarding.stepOf': 'Paso {step} de {total}',
@@ -233,6 +234,7 @@ export const es: Record<MessageKey, string> = {
   'share.finish': 'Terminado. Todos y cada uno de los días.',
   'share.gridTitle': '{done} de {total} días',
   'share.photoTitle': 'Día {day}',
+  'share.topGenres': 'Más leído',
 
   'attempts.title': 'Historial de intentos',
   'attempts.intro': 'Cada intento se guarda. Cada uno te enseñó algo.',
@@ -296,6 +298,8 @@ export const es: Record<MessageKey, string> = {
   'editor.minutes': 'Minutos',
   'editor.optional': 'Opcional',
   'editor.optionalBody': 'Suma, pero nunca hace fallar un día.',
+  'editor.logMaterial': 'Registrar lo que lees',
+  'editor.logMaterialBody': 'Guarda una lista de libros bajo esta tarea.',
   'editor.health': 'Completar con Apple Salud',
   'editor.healthBody': 'Un entreno registrado de {minutes}+ minutos la marca.',
   'editor.outdoor': 'Solo entrenos al aire libre',
@@ -415,7 +419,7 @@ export const es: Record<MessageKey, string> = {
   'privacy.heading': 'Tus datos se quedan en tu iPhone.',
   'privacy.p1': 'Sin cuenta, sin registro, sin servidores. Hardline no tiene backend.',
   'privacy.p2':
-    'Los registros, notas y ajustes se guardan en una base de datos en este iPhone. Las fotos se guardan como archivos en la carpeta privada de la app, sin datos de ubicación.',
+    'Los registros, notas, tu registro de lectura y ajustes se guardan en una base de datos en este iPhone. Las fotos se guardan como archivos en la carpeta privada de la app, sin datos de ubicación.',
   'privacy.p3':
     'Sin analíticas, sin anuncios, sin rastreo, sin SDK de terceros que recopilen datos.',
   'privacy.p4':
@@ -440,6 +444,35 @@ export const es: Record<MessageKey, string> = {
   'widget.startsIn': 'Empieza pronto',
   'widget.finished': 'Terminado',
   'widget.restart': 'Abre para reiniciar',
+
+  'reading.listLabel': '¿Qué leíste?',
+  'reading.seeAll': 'Ver todo',
+  'reading.add': 'Añadir',
+  'reading.name': 'Título o nombre',
+  'reading.nameHint': 'Añade un nombre para guardar esta entrada.',
+  'reading.link': 'Enlace (opcional)',
+  'reading.linkInvalid': 'Introduce una dirección web válida (http o https).',
+  'reading.pages': 'Páginas',
+  'reading.genre': 'Género o tema',
+  'reading.summary': 'Resumen (opcional)',
+  'reading.submit': 'Guardar',
+  'reading.widgetAdd': 'Añadir lectura',
+  'reading.unavailableNoAttempt': 'Inicia un reto antes de añadir lecturas.',
+  'reading.unavailableNoTask': 'Hoy no hay tareas que permitan registrar lecturas.',
+  'reading.unavailableDay': 'No se pueden añadir lecturas en este día del reto.',
+  'reading.unavailableLocked': 'Desbloquea los registros para guardar lecturas.',
+  'reading.saved': 'Lectura guardada.',
+  'reading.chooseTask': 'Elige una tarea',
+  'reading.openLink': 'Abrir enlace',
+  'reading.openFailed': 'No se pudo abrir este enlace.',
+  'reading.remove': 'Quitar',
+  'reading.removeTitle': '¿Quitar esta entrada?',
+  'reading.removeBody': 'Se quitará de tu registro de lectura.',
+
+  'library.emptyTitle': 'Aún no hay lecturas',
+  'library.emptyBody':
+    'Cuando registres páginas en tu tarea de lectura, podrás anotar cada libro justo debajo.',
+  'library.openHint': 'Se abre en Safari',
 
   'dev.title': 'Herramientas de desarrollo',
   'dev.disabled': 'Las herramientas de desarrollo no están disponibles en esta versión.',

@@ -12,8 +12,10 @@ for a 10-day trial, then a one-time purchase.
   day, no resets). Custom challenges set their own rules.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
   streaks, resets, reminders, widgets and the trial follow it.
-- Progress photos with before/after, shareable milestone and grid cards,
-  reminders, Apple Health workouts, home and lock screen widgets, challenge
+- Progress photos with before/after, book reading log with summaries and a
+  Reading tab, widget add shortcut, top-genres share card, shareable
+  milestone and grid cards, reminders,
+  Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.
 
 ## Quick start
@@ -26,7 +28,7 @@ build setup and troubleshooting:
 
 ```bash
 npm install
-npm run check          # typecheck + lint + format check + 202 unit tests
+npm run check          # typecheck + lint + format check + 219 unit tests
 npx expo run:ios       # prebuild, pod install, build and launch on a simulator
 npm start              # dev server for an installed dev build
 ```
@@ -146,7 +148,7 @@ the entitlement state machine — is in
 
 ## Tests
 
-`npm test` runs 202 tests:
+`npm test` runs 219 tests:
 
 - **Engine**: day keys across DST (spring gap, fall repeat), custom day end
   crossing midnight and 22:00 ends, every difficulty mode, grace/rollback/

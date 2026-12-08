@@ -230,6 +230,14 @@ struct MediumView: View {
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(model.palette.textMuted)
         }
+        if let s = model.summary {
+          Link(destination: URL(string: "hardline://reading/add")!) {
+            Label(s.labels.readingAdd, systemImage: "book.closed.fill")
+              .font(.system(size: 11, weight: .semibold))
+              .lineLimit(1)
+              .minimumScaleFactor(0.75)
+          }
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }

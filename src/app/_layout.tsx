@@ -67,6 +67,7 @@ function AppStack() {
         <Stack.Screen name="paywall" options={{ ...modal, title: '' }} />
         <Stack.Screen name="restart" options={{ ...modal, title: '' }} />
         <Stack.Screen name="note" options={{ ...modal, title: t('note.title') }} />
+        <Stack.Screen name="reading/add" options={{ ...modal, title: t('reading.widgetAdd') }} />
         <Stack.Screen name="share" options={{ ...modal, title: t('share.title') }} />
         <Stack.Screen name="day/[dayKey]" options={{ title: '' }} />
         <Stack.Screen name="photos/[id]" options={{ title: '' }} />

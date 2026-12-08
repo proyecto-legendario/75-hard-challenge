@@ -6,6 +6,7 @@ import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } fr
 import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
 import type { AttemptEvaluation } from '@/engine/types';
+import { materialsInEvaluationWindow, topGenres } from '@/features/readingLog';
 import { useI18n } from '@/i18n';
 import { photoUri } from '@/services/photos';
 import { shareView } from '@/services/share';
@@ -36,6 +37,7 @@ export default function Share() {
   const currentAttempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
   const photos = useAppStore((s) => s.photos);
+  const materials = useAppStore((s) => s.materials);
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [sharing, setSharing] = useState(false);
@@ -111,6 +113,10 @@ export default function Share() {
         stats,
       };
     }
+    const attemptId = params.attemptId ?? currentAttempt?.id;
+    const genres = attemptId
+      ? topGenres(materialsInEvaluationWindow(materials, attemptId, evaluation))
+      : [];
     return {
       kind: 'grid',
       eyebrow: name,
@@ -119,6 +125,9 @@ export default function Share() {
         total: evaluation.durationDays,
       }),
       cells: evaluation.timeline,
+      ...(genres.length > 0
+        ? { topGenres: { label: t('share.topGenres'), items: genres.map((g) => g.genre) } }
+        : {}),
       stats,
     };
   };

@@ -13,6 +13,8 @@ import type {
   DayNoteRecord,
   LogRepository,
   LogSource,
+  MaterialRecord,
+  MaterialRepository,
   NoteRepository,
   PhotoRecord,
   PhotoRepository,
@@ -80,6 +82,20 @@ interface PhotoRow {
   file_name: string;
   width: number;
   height: number;
+}
+
+interface MaterialRow {
+  id: string;
+  created_at: number;
+  updated_at: number;
+  attempt_id: string;
+  day_key: string;
+  task_id: string;
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary: string | null;
 }
 
 interface ReminderRow {
@@ -178,6 +194,20 @@ const toPhoto = (r: PhotoRow): PhotoRecord => ({
   fileName: r.file_name,
   width: r.width,
   height: r.height,
+});
+
+const toMaterial = (r: MaterialRow): MaterialRecord => ({
+  id: r.id,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+  attemptId: r.attempt_id,
+  dayKey: r.day_key,
+  taskId: r.task_id,
+  name: r.name,
+  url: r.url,
+  pages: r.pages,
+  genre: r.genre,
+  summary: r.summary,
 });
 
 const toReminder = (r: ReminderRow): ReminderRecord => ({
@@ -448,6 +478,60 @@ function photoRepo(db: SqlDatabase): PhotoRepository {
   };
 }
 
+function materialRepo(db: SqlDatabase): MaterialRepository {
+  return {
+    async listAll() {
+      const rows = await db.getAllAsync<MaterialRow>(
+        'SELECT * FROM reading_materials WHERE deleted_at IS NULL ORDER BY created_at ASC',
+      );
+      return rows.map(toMaterial);
+    },
+    async create(input) {
+      const t = now();
+      const id = newId();
+      await db.runAsync(
+        `INSERT INTO reading_materials (id, created_at, updated_at, attempt_id, day_key, task_id, name, url, pages, genre, summary)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id,
+        t,
+        t,
+        input.attemptId,
+        input.dayKey,
+        input.taskId,
+        input.name,
+        input.url,
+        input.pages,
+        input.genre,
+        input.summary ?? null,
+      );
+      return { id, createdAt: t, updatedAt: t, ...input, summary: input.summary ?? null };
+    },
+    async update(id, input) {
+      const t = now();
+      await db.runAsync(
+        `UPDATE reading_materials SET name = ?, url = ?, pages = ?, genre = ?, summary = ?, updated_at = ?
+         WHERE id = ? AND deleted_at IS NULL`,
+        input.name,
+        input.url,
+        input.pages,
+        input.genre,
+        input.summary ?? null,
+        t,
+        id,
+      );
+    },
+    async remove(id) {
+      const t = now();
+      await db.runAsync(
+        'UPDATE reading_materials SET deleted_at = ?, updated_at = ? WHERE id = ?',
+        t,
+        t,
+        id,
+      );
+    },
+  };
+}
+
 function reminderRepo(db: SqlDatabase): ReminderRepository {
   return {
     async list() {
@@ -485,10 +569,12 @@ export function createSqliteRepositories(db: SqlDatabase): Repositories {
     logs: logRepo(db),
     notes: noteRepo(db),
     photos: photoRepo(db),
+    materials: materialRepo(db),
     reminders: reminderRepo(db),
     async wipeAll() {
       await db.withTransactionAsync(async () => {
         for (const table of [
+          'reading_materials',
           'task_logs',
           'day_notes',
           'photos',

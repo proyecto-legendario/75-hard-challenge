@@ -20,7 +20,7 @@ described in the README.
    matching, reminder planning, widget summary) is unit tested.
 4. **Screens have no automated UI tests.** Engine, entitlement, schema,
    repositories (real SQL via `node:sqlite`), reminder planner, Health
-   matcher, widget summary and theme contrast are covered (202 tests).
+   matcher, widget summary, share-grid sizing and theme contrast are covered (219 tests).
 
 ## Product trade-offs (accepted for v1)
 
@@ -90,3 +90,9 @@ described in the README.
     `src/i18n` (D06). Accepted: language self-names are conventionally
     shown untranslated, and translating "Español" would mislabel the
     language. The rest of the row (label, captions) is localized.
+26. **Attempts started before the reading log keep their snapshot.** Existing
+    `attempts.definition` rows are never rewritten, so they do not carry
+    `logMaterial: true` on their reading task.
+27. **Genre is free text.** Normalization folds case and spacing, and chips
+    suggest existing labels, but spelling variants can still split the
+    top-genres ranking.

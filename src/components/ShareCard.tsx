@@ -1,5 +1,6 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { View, type LayoutChangeEvent } from 'react-native';
 
 import type { HeatmapCell } from '@/engine/types';
 import { useTheme } from '@/theme';
@@ -7,6 +8,7 @@ import { useTheme } from '@/theme';
 import { HeatmapGrid } from './HeatmapGrid';
 import { Text } from './Text';
 import { Thumbnail } from './Thumbnail';
+import { fitHeatmapCellSize } from './shareGridLayout';
 
 /**
  * Fixed 4:5 card rendered to PNG for the share sheet (≈1080×1350 at 3×).
@@ -27,6 +29,7 @@ export type ShareCardContent =
       eyebrow: string;
       title: string;
       cells: readonly HeatmapCell[];
+      topGenres?: { label: string; items: string[] };
       stats: { label: string; value: string }[];
     }
   | { kind: 'photo'; eyebrow: string; title: string; uri: string }
@@ -54,6 +57,7 @@ export function ShareCard({
   const height = theme.sizes.shareCardHeight;
   const pad = theme.space.xl;
   const inner = width - pad * 2;
+  const [gridHeight, setGridHeight] = useState(0);
 
   const footer = (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -133,14 +137,48 @@ export function ShareCard({
           <Text variant="title" maxFontSizeMultiplier={1}>
             {content.title}
           </Text>
-          <View style={{ flex: 1, justifyContent: 'center' }}>
+          <View
+            onLayout={(event: LayoutChangeEvent) => setGridHeight(event.nativeEvent.layout.height)}
+            style={{ flex: 1, minHeight: 0, justifyContent: 'center', alignItems: 'center' }}
+          >
             <HeatmapGrid
               cells={content.cells}
               columns={10}
-              cellSize={Math.floor((inner - 9 * theme.sizes.heatGap) / 10)}
+              cellSize={fitHeatmapCellSize(
+                gridHeight,
+                content.cells.length,
+                10,
+                theme.sizes.heatGap,
+              )}
               accessibilityLabel=""
             />
           </View>
+          {content.topGenres && content.topGenres.items.length > 0 ? (
+            <View style={{ gap: theme.space.xs }}>
+              <Text variant="caption" color="textMuted" maxFontSizeMultiplier={1}>
+                {content.topGenres.label}
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.xs }}>
+                {content.topGenres.items.map((genre) => (
+                  <View
+                    key={genre}
+                    style={{
+                      paddingHorizontal: theme.space.sm,
+                      paddingVertical: theme.space.xxs,
+                      borderRadius: theme.radii.pill,
+                      backgroundColor: theme.colors.surfaceRaised,
+                      borderWidth: theme.sizes.border,
+                      borderColor: theme.colors.border,
+                    }}
+                  >
+                    <Text variant="caption" maxFontSizeMultiplier={1}>
+                      {genre}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
           {stats(content.stats)}
         </>
       );
@@ -205,7 +243,7 @@ export function ShareCard({
         width,
         height,
         padding: pad,
-        gap: theme.space.md,
+        gap: content.kind === 'grid' ? theme.space.sm : theme.space.md,
         backgroundColor: theme.colors.background,
         borderRadius: theme.radii.lg,
         overflow: 'hidden',
