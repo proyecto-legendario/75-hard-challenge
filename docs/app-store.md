@@ -5,13 +5,13 @@
 Answer **"Data Not Collected"**. Apple defines "collect" as transmitting data
 off the device in a way the developer or partners can access. Hardline:
 
-| Data                                 | Where it lives                                                        | Leaves the device?                               |
-| ------------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------ |
-| Check-ins, notes, attempts, settings | SQLite in the app sandbox                                             | No                                               |
-| Progress photos                      | Files in the app sandbox, EXIF/GPS stripped                           | Only if the user shares them via the share sheet |
-| Apple Health workouts                | Read on demand, used to tick tasks; only the resulting tick is stored | No                                               |
-| Trial start date, purchase flag      | iOS Keychain                                                          | No                                               |
-| Purchase                             | Handled by Apple (StoreKit)                                           | Apple only                                       |
+| Data                                                              | Where it lives                                                        | Leaves the device?                               |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
+| Check-ins, notes, books and reading summaries, attempts, settings | SQLite in the app sandbox                                             | No                                               |
+| Progress photos                                                   | Files in the app sandbox, EXIF/GPS stripped                           | Only if the user shares them via the share sheet |
+| Apple Health workouts                                             | Read on demand, used to tick tasks; only the resulting tick is stored | No                                               |
+| Trial start date, purchase flag                                   | iOS Keychain                                                          | No                                               |
+| Purchase                                                          | Handled by Apple (StoreKit)                                           | Apple only                                       |
 
 - Tracking: **No**. No analytics, ads, crash reporting or third-party data SDKs.
 - `PrivacyInfo.xcprivacy` is generated from `ios.privacyManifests` in

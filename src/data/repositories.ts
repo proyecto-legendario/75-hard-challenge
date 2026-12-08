@@ -61,6 +61,17 @@ export interface PhotoRecord extends BaseRecord {
   height: number;
 }
 
+export interface MaterialRecord extends BaseRecord {
+  attemptId: string;
+  dayKey: DayKey;
+  taskId: string;
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary: string | null;
+}
+
 export type ReminderKind = 'task' | 'end_of_day';
 
 export interface ReminderRecord extends BaseRecord {
@@ -145,6 +156,32 @@ export interface PhotoRepository {
   remove(id: string): Promise<void>;
 }
 
+export interface NewMaterial {
+  attemptId: string;
+  dayKey: DayKey;
+  taskId: string;
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary?: string | null;
+}
+
+export interface MaterialUpdate {
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary?: string | null;
+}
+
+export interface MaterialRepository {
+  listAll(): Promise<MaterialRecord[]>;
+  create(input: NewMaterial): Promise<MaterialRecord>;
+  update(id: string, input: MaterialUpdate): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export interface ReminderUpsert {
   kind: ReminderKind;
   taskId: string | null;
@@ -165,6 +202,7 @@ export interface Repositories {
   logs: LogRepository;
   notes: NoteRepository;
   photos: PhotoRepository;
+  materials: MaterialRepository;
   reminders: ReminderRepository;
   /** Dev tools / reset: soft-deletes nothing, wipes everything. */
   wipeAll(): Promise<void>;

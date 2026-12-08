@@ -70,6 +70,7 @@ describe('buildWidgetSummary', () => {
         startsIn: 'Starts in',
         finished: 'Finished',
         restart: 'Restart',
+        readingAdd: 'Add reading material',
       },
       light: THEME_PRESETS.ember.light,
       dark: THEME_PRESETS.ember.dark,

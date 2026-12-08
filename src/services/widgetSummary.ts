@@ -6,7 +6,7 @@ import type { ColorTokens } from '@/theme/tokens';
  * widget never opens the database. Keep in sync with
  * targets/widget/Summary.swift (bump `v` on breaking changes).
  */
-export const WIDGET_SUMMARY_VERSION = 1;
+export const WIDGET_SUMMARY_VERSION = 2;
 export const WIDGET_GRID_CELLS = 28;
 export const WIDGET_MAX_TASKS = 5;
 
@@ -49,6 +49,7 @@ export interface WidgetSummary {
     startsIn: string;
     finished: string;
     restart: string;
+    readingAdd: string;
   };
   colors: { light: WidgetPalette; dark: WidgetPalette };
 }

@@ -33,6 +33,7 @@ export const en = {
   'tabs.today': 'Today',
   'tabs.progress': 'Progress',
   'tabs.photos': 'Photos',
+  'tabs.library': 'Reading',
   'tabs.settings': 'Settings',
 
   // Onboarding
@@ -246,6 +247,7 @@ export const en = {
   'share.finish': 'Finished. Every single day.',
   'share.gridTitle': '{done} of {total} days',
   'share.photoTitle': 'Day {day}',
+  'share.topGenres': 'Most read',
 
   // Attempts
   'attempts.title': 'Attempt history',
@@ -312,6 +314,8 @@ export const en = {
   'editor.minutes': 'Minutes',
   'editor.optional': 'Optional',
   'editor.optionalBody': 'Nice to do; never fails a day.',
+  'editor.logMaterial': 'Log what you read',
+  'editor.logMaterialBody': 'Keep a list of books under this task.',
   'editor.health': 'Complete from Apple Health',
   'editor.healthBody': 'A logged workout of {minutes}+ minutes checks this off.',
   'editor.outdoor': 'Outdoor workouts only',
@@ -429,7 +433,7 @@ export const en = {
   'privacy.heading': 'Your data stays on your iPhone.',
   'privacy.p1': 'No account, no sign-up, no servers. Hardline has no backend.',
   'privacy.p2':
-    'Check-ins, notes and settings are stored in a database on this iPhone. Photos are stored as files in the app’s private folder, with location data removed.',
+    'Check-ins, notes, your reading log and settings are stored in a database on this iPhone. Photos are stored as files in the app’s private folder, with location data removed.',
   'privacy.p3': 'No analytics, no ads, no tracking, no third-party SDKs that collect data.',
   'privacy.p4':
     'Apple Health is optional and read-only: workouts are read to tick tasks and are never stored elsewhere or sent anywhere.',
@@ -454,6 +458,37 @@ export const en = {
   'widget.startsIn': 'Starts soon',
   'widget.finished': 'Finished',
   'widget.restart': 'Open to restart',
+
+  // Reading log
+  'reading.listLabel': 'What did you read',
+  'reading.seeAll': 'See all',
+  'reading.add': 'Add',
+  'reading.name': 'Title or name',
+  'reading.nameHint': 'Add a name to save this entry.',
+  'reading.link': 'Link (optional)',
+  'reading.linkInvalid': 'Enter a valid web address (http or https).',
+  'reading.pages': 'Pages',
+  'reading.genre': 'Genre or topic',
+  'reading.summary': 'Summary (optional)',
+  'reading.submit': 'Submit',
+  'reading.widgetAdd': 'Add reading material',
+  'reading.unavailableNoAttempt': 'Start a challenge before adding reading material.',
+  'reading.unavailableNoTask': 'No task allows reading materials today.',
+  'reading.unavailableDay': 'Reading material cannot be added on this challenge day.',
+  'reading.unavailableLocked': 'Unlock check-ins to save reading material.',
+  'reading.saved': 'Reading material saved.',
+  'reading.chooseTask': 'Choose a task',
+  'reading.openLink': 'Open link',
+  'reading.openFailed': 'Could not open this link.',
+  'reading.remove': 'Remove',
+  'reading.removeTitle': 'Remove this entry?',
+  'reading.removeBody': 'It will be removed from your reading log.',
+
+  // Library tab
+  'library.emptyTitle': 'Nothing logged yet',
+  'library.emptyBody':
+    'When you log pages on your reading task, you can record each book right below it.',
+  'library.openHint': 'Opens in Safari',
 
   // Dev tools (dev builds only)
   'dev.title': 'Developer tools',

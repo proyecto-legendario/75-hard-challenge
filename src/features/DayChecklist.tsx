@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActionSheetIOS, Alert } from 'react-native';
+import { ActionSheetIOS, Alert, View } from 'react-native';
 
 import { ChecklistItem, Section } from '@/components';
 import type { TaskLogRecord } from '@/data/repositories';
@@ -12,7 +12,11 @@ import { nowMs } from '@/services/clock';
 import { photoUri, pickPhoto } from '@/services/photos';
 import { useAppStore, type ActionResult } from '@/state/appStore';
 
+import { MaterialList } from './MaterialList';
+import { useActionFeedback } from './useActionFeedback';
 import { useGate } from './useGate';
+
+export { useActionFeedback } from './useActionFeedback';
 
 function formatDuration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -53,17 +57,6 @@ export function taskDetail(
     case 'checkbox':
       return i18n.localize(task.description) || undefined;
   }
-}
-
-export function useActionFeedback() {
-  const { t } = useI18n();
-  return (result: ActionResult) => {
-    if (result.ok) return;
-    if (result.reason === 'locked')
-      router.push({ pathname: '/paywall', params: { reason: 'locked' } });
-    else if (result.reason === 'error')
-      Alert.alert(t('error.title'), result.message ?? t('error.generic'));
-  };
 }
 
 /** Opens camera/library for a photo task on `dayKey`. */
@@ -116,6 +109,8 @@ export function DayChecklist({
   const feedback = useActionFeedback();
   const capture = usePhotoCapture();
   const photos = useAppStore((s) => s.photos);
+  const attempt = useAppStore((s) => s.attempt);
+  const materials = useAppStore((s) => s.materials);
   const toggleTask = useAppStore((s) => s.toggleTask);
   const stepCounter = useAppStore((s) => s.stepCounter);
   const toggleTimer = useAppStore((s) => s.toggleTimer);
@@ -164,42 +159,60 @@ export function DayChecklist({
           run(() => toggleTask(task.id, dayKey));
         };
 
+        const hasMaterials =
+          Boolean(task.logMaterial) &&
+          Boolean(attempt) &&
+          materials.some(
+            (m) => m.attemptId === attempt!.id && m.dayKey === dayKey && m.taskId === task.id,
+          );
+        const showMaterials =
+          Boolean(task.logMaterial) && ((log?.value ?? 0) > 0 || done || hasMaterials);
+
         return (
-          <ChecklistItem
-            key={task.id}
-            type={task.type}
-            title={title}
-            detail={taskDetail(task, log, i18n, live)}
-            done={done}
-            progress={progress}
-            optional={task.optional}
-            optionalLabel={i18n.t('task.optional')}
-            badge={
-              log?.source === 'health' && done
-                ? { icon: 'heart.fill', label: i18n.t('task.fromHealth') }
-                : undefined
-            }
-            thumbnailUri={photo ? photoUri(photo.fileName) : null}
-            timerRunning={Boolean(log?.timerStartedAt)}
-            disabled={!editable}
-            labels={{
-              hint:
-                task.type === 'photo'
-                  ? i18n.t(done ? 'task.hintViewPhoto' : 'task.hintAddPhoto')
-                  : task.type === 'note'
-                    ? i18n.t('task.hintNote')
-                    : i18n.t(done ? 'task.hintUndo' : 'task.hintDone'),
-              increment: i18n.t('task.increment', { task: title }),
-              decrement: i18n.t('task.decrement', { task: title }),
-              timer: i18n.t(log?.timerStartedAt ? 'task.timerStop' : 'task.timerStart', {
-                task: title,
-              }),
-            }}
-            onPress={onPress}
-            onIncrement={() => run(() => stepCounter(task.id, dayKey, 1))}
-            onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
-            onTimer={() => run(() => toggleTimer(task.id, dayKey))}
-          />
+          <View key={task.id} style={{ gap: 8 }}>
+            <ChecklistItem
+              type={task.type}
+              title={title}
+              detail={taskDetail(task, log, i18n, live)}
+              done={done}
+              progress={progress}
+              optional={task.optional}
+              optionalLabel={i18n.t('task.optional')}
+              badge={
+                log?.source === 'health' && done
+                  ? { icon: 'heart.fill', label: i18n.t('task.fromHealth') }
+                  : undefined
+              }
+              thumbnailUri={photo ? photoUri(photo.fileName) : null}
+              timerRunning={Boolean(log?.timerStartedAt)}
+              disabled={!editable}
+              labels={{
+                hint:
+                  task.type === 'photo'
+                    ? i18n.t(done ? 'task.hintViewPhoto' : 'task.hintAddPhoto')
+                    : task.type === 'note'
+                      ? i18n.t('task.hintNote')
+                      : i18n.t(done ? 'task.hintUndo' : 'task.hintDone'),
+                increment: i18n.t('task.increment', { task: title }),
+                decrement: i18n.t('task.decrement', { task: title }),
+                timer: i18n.t(log?.timerStartedAt ? 'task.timerStop' : 'task.timerStart', {
+                  task: title,
+                }),
+              }}
+              onPress={onPress}
+              onIncrement={() => run(() => stepCounter(task.id, dayKey, 1))}
+              onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
+              onTimer={() => run(() => toggleTimer(task.id, dayKey))}
+            />
+            {showMaterials ? (
+              <MaterialList
+                key={`${dayKey}:${task.id}`}
+                dayKey={dayKey}
+                taskId={task.id}
+                editable={editable}
+              />
+            ) : null}
+          </View>
         );
       })}
     </Section>

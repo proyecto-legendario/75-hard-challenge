@@ -30,8 +30,10 @@ flowchart LR
 1. Header: challenge · attempt number, date, progress ring with day number,
    streak, tasks done, grace days left (when the rules allow misses).
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
-   photo opens camera or library; note opens `/note`. Check-ins and the
-   note are gated after trial expiry; nothing else on the screen is.
+   photo opens camera or library; note opens `/note`. Tasks with
+   `logMaterial: true` reveal an inline reading list once they have progress.
+   Check-ins, the note and saving materials are gated after trial expiry;
+   nothing else on the screen is.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
 4. Trial banner shows days left; inside the last 3 days the paywall opens
@@ -122,3 +124,33 @@ Never gated.
 Read-only list of every attempt (status: active, completed, failed,
 abandoned), each opening a detail with range, difficulty, heatmap, stats
 and a share-grid button. Always available, trial or not.
+
+## F12 — Log what you read (inline under reading task)
+
+1. Once a `logMaterial` task has progress today (value > 0 or done) or
+   already has entries, a collapsible inline list appears below it
+   (starting with one blank entry when empty).
+2. Enter a book title and optional link, pages, genre, and summary. Draft
+   fields stay local until Submit. Tapping `+ Add` appends another blank
+   entry on demand; tapping the list header collapses or expands the section.
+3. Invalid links or submitted entries without a title show an inline
+   hint/error and are not saved. Saved entries can be opened in Safari or
+   removed with confirmation.
+
+## F13 — Reading log (`/library`)
+
+1. Open the Reading tab (or tap "See all" in the inline list) to browse
+   books grouped by attempt (newest first) with day, date, genre, pages and
+   full summary.
+2. Use the separate source-link control to open a book reference in Safari.
+   Viewing is never gated.
+
+## F14 — Add a book from the widget
+
+1. Tap "Add reading material" in the medium widget to open Hardline's new
+   entry screen. Other widget families keep their Today shortcut.
+2. If several tasks allow material logging, choose one. Enter book details
+   and Submit; the app uses the current engine-resolved day and normal save
+   gate. Task progress does not change.
+3. If no active editable day, no eligible task, or check-ins are locked,
+   show the reason and do not save.

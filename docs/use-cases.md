@@ -59,9 +59,11 @@ flowchart LR
     UC9["UC-9 Clock or timezone change"]
   end
 
-  subgraph S_media["Photos and sharing"]
+  subgraph S_media["Photos, reading and sharing"]
     UC10["UC-10 Progress photo"]
     UC11["UC-11 Share"]
+    UC24["UC-24 Log what you read"]
+    UC25["UC-25 Reading log"]
   end
 
   subgraph S_custom["Customisation"]
@@ -88,6 +90,8 @@ flowchart LR
   UC1 --> ONB & CHALLENGES & START
   UC2 --> TODAY & DAY & NOTE
   UC3 --> TODAY & PROGRESS
+  UC24 --> TODAY & DAY
+  UC25 --> LIBRARY
   UC4 --> TODAY
   UC5 --> RESTART
   UC6 --> PROGRESS & ATTEMPTS & ATTEMPT
@@ -127,6 +131,12 @@ flowchart LR
   tomorrow, or to change challenge/difficulty. Attempts are never deleted.
 - **UC-6 Attempt history** — Every attempt with number, challenge,
   difficulty, dates, heatmap and stats. Read-only, always available.
+
+- **UC-24 Log what you read** — Under any task with `logMaterial: true`,
+  once it has progress today, record books (title, optional source link,
+  pages, genre and summary). Optional metadata; never affects the day.
+- **UC-25 Reading log** — Browse books grouped by attempt on the Reading tab
+  (`/library`), read summaries and open source links in Safari.
 
 ## Days and time
 

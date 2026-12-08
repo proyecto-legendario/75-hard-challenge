@@ -5,9 +5,8 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plan:** [`006`](./docs/plans/006-human-context-docs.md)
-(human context docs and agent workflow rules), in progress on branch
-`feat/006-human-context-docs`. Plan
+**Active plan:** [`011`](./docs/plans/011-reading-log.md)
+(reading log per task and day), in progress. Plan
 [`011`](./docs/plans/011-hardline-webpage.md) (marketing repo
 `hardline-webpage` + landing site, superseding 009 and 010) is done —
 the landing is live at

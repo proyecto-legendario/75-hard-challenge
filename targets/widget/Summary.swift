@@ -27,6 +27,7 @@ struct WidgetLabels: Codable {
   let startsIn: String
   let finished: String
   let restart: String
+  let readingAdd: String
 }
 
 struct WidgetTaskItem: Codable {
@@ -55,7 +56,7 @@ struct WidgetSummary: Codable {
   let labels: WidgetLabels
   let colors: WidgetColors
 
-  static let supportedVersion = 1
+  static let supportedVersion = 2
 
   /// After the logical day ends without the app being opened, show a fresh day
   /// instead of yesterday's ticks.

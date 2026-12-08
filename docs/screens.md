@@ -36,6 +36,7 @@ flowchart TB
     TODAY["/today"]
     PROGRESS["/progress"]
     PHOTOS["/photos"]
+    LIBRARY["/library"]
     SETTINGS["/settings"]
   end
 
@@ -140,7 +141,7 @@ Providers (theme, i18n) and the Stack registry.
 
 ### Tabs — `src/app/(tabs)/_layout.tsx`
 
-Bottom bar with four tabs: today, progress, photos, settings.
+Bottom bar with five tabs: today, progress, photos, library (Reading), settings.
 
 ## Onboarding
 
@@ -185,7 +186,8 @@ UC-11, UC-15, UC-18, UC-20.
   blur, draft reset per day).
 - Check-ins and the note are gated (`checkIn`); the trial banner shows
   days left (or the expired state) with an unlock button.
-- Out: `/share` (grid, milestone), `/challenges`, `/restart`, `/paywall`.
+- Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
+  `/challenges`, `/restart`, `/paywall`.
 
 ### `/progress` — `src/app/(tabs)/progress.tsx`
 
@@ -211,6 +213,21 @@ Progress photo timeline, grouped by attempt. Serves UC-10.
 - Empty state when no photos; otherwise a 3-column thumbnail grid with
   day labels and accessibility labels.
 - Out: `/photos/compare`, `/photos/[id]`.
+
+### `/library` — `src/app/(tabs)/library.tsx`
+
+Reading log across all attempts, grouped by attempt (newest first). Serves
+UC-25.
+
+- Lists every logged book with day, date, genre, page count and full summary.
+- A separate source-link control opens the book reference via `expo-linking`.
+- Empty state when no materials have been logged yet; never gated.
+
+### `/reading/add` — `src/app/reading/add.tsx`
+
+Widget destination for adding a book to today's eligible task. Selects a task
+when several tasks opt in, uses the engine-resolved day key and existing
+check-in gate, and never changes task progress.
 
 ### `/settings` — `src/app/(tabs)/settings.tsx`
 
