@@ -28,7 +28,7 @@ details.
 **Analytics and ads:** none. No tracking, no third-party analytics or
 advertising SDKs.
 
-**Deleting your data:** delete the app. This removes all app data; the trial
-date may remain in the iOS Keychain until you reset your device.
+**Deleting your data:** delete the app. This removes all app data; your
+purchase record may remain in the iOS Keychain until you reset your device.
 
 **Contact:** _add a support email before publishing._

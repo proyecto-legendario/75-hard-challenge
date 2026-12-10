@@ -62,7 +62,7 @@ check-ins and challenges in `src/app/(tabs)/today.tsx`,
 
 ## Commit checklist
 
-1. `docs/decisions.md`: append D14 (free core, grid-share-only unlock;
+1. [x] `docs/decisions.md`: append D14 (free core, grid-share-only unlock;
        supersedes D13; index row + entry). Mark plan 008
        `status: superseded-by-013`.
 2. [x] `src/entitlement/`: state machine becomes `free | purchased`; drop
@@ -90,7 +90,7 @@ check-ins and challenges in `src/app/(tabs)/today.tsx`,
    `npm run check` green (typecheck + lint + prettier + jest).
 9. StoreKit sanity: non-consumable purchase path works with
    `EXPO_PUBLIC_MOCK_STORE=1`; widget summary unaffected.
-10. Docs refresh in the same commit as the work: `AGENTS.md` product
+10. [x] Docs refresh in the same commit as the work: `AGENTS.md` product
     invariant line (D12 wording → D14); `README.md` pricing blurb;
     `docs/app-store.md`; `docs/use-cases.md`; `docs/user-flows.md`;
     `docs/screens.md`; `docs/known-limitations.md` (trial items).

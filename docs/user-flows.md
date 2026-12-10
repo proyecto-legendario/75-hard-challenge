@@ -21,8 +21,7 @@ flowchart LR
     S2 --> S3["3 · start day + day end"]
     S3 --> S4["4 · reminders"]
   end
-  S4 -->|unlocked| TODAY["/today — Day 1"]
-  S4 -.trial expired.-> PAYWALL["/paywall (reason: locked)"]
+  S4 -->|always| TODAY["/today — Day 1"]
 ```
 
 ## F2 — Daily check-in (`/today`)
@@ -32,12 +31,10 @@ flowchart LR
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
    photo opens camera or library; note opens `/note`. Tasks with
    `logMaterial: true` reveal an inline reading list once they have progress.
-   Check-ins, the note and saving materials are gated after trial expiry;
-   nothing else on the screen is.
+   Everything on the screen is free.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
-4. Trial banner shows days left; inside the last 3 days the paywall opens
-   once a day (dismissible). A warning banner appears when the device
+4. A warning banner appears when the device
    clock moved; a failed attempt shows the restart card instead.
 
 ## F3 — Missed day and restart (`/restart`)
@@ -55,7 +52,6 @@ flowchart LR
   RESTART -->|backfill| DAY["/day/[dayKey]"]
   RESTART -->|adjust| CHALLENGES["/challenges"]
   RESTART -->|Day 1 today or tomorrow| AGAIN["/today — new attempt"]
-  RESTART -.gate: startAttempt.-> PAYWALL["/paywall (reason: locked)"]
 ```
 
 ## F4 — Progress (`/progress`)
@@ -83,28 +79,25 @@ Import → document picker → validated → added.
 
 ```mermaid
 flowchart LR
-  LIB["/challenges"] -->|Start, gate: startAttempt| START["/challenges/start (modal)"]
-  LIB -->|create, edit, duplicate, gate: createChallenge| EDIT["/challenges/edit (modal)"]
+  LIB["/challenges"] -->|Start| START["/challenges/start (modal)"]
+  LIB -->|create, edit, duplicate| EDIT["/challenges/edit (modal)"]
   START -->|success| TODAY["/today (stack popped)"]
   START -->|active attempt| WARN["Banner: it will be archived"]
-  LIB -.locked.-> PAYWALL["/paywall (reason: locked)"]
 ```
 
 ## F8 — Paywall (`/paywall`)
 
-Opened from the trial banner, the once-a-day notice, Settings, or any gated
-action. Shows the StoreKit price, a plain one-time-purchase explanation,
+Opened from the grid-share button (free users), or Settings. Shows the
+StoreKit price, a plain one-time-purchase explanation,
 Restore, and "Not now". After purchase: thank-you state.
 
 ```mermaid
 flowchart LR
-  BANNER["Trial banner (/today)"]
-  NOTICE["Once-a-day notice (root layout)"]
-  GATED["A locked action (any screen)"]
+  SHAREGRID["Share progress grid (free user)"]
   SETTINGSROW["Settings purchase row"]
-  BANNER & NOTICE & GATED & SETTINGSROW --> PAYWALL["/paywall (modal)"]
+  SHAREGRID & SETTINGSROW --> PAYWALL["/paywall (modal)"]
   PAYWALL -->|purchased| DONE["Thank-you, Done"]
-  PAYWALL -->|Not now| BACK["Back — everything read stays"]
+  PAYWALL -->|Not now| BACK["Back"]
 ```
 
 ## F9 — Settings (`/settings`)
@@ -123,7 +116,7 @@ Never gated.
 
 Read-only list of every attempt (status: active, completed, failed,
 abandoned), each opening a detail with range, difficulty, heatmap, stats
-and a share-grid button. Always available, trial or not.
+and a share-grid button (gated for free users). Always available.
 
 ## F12 — Log what you read (inline under reading task)
 
@@ -143,7 +136,7 @@ and a share-grid button. Always available, trial or not.
    books grouped by attempt (newest first) with day, date, genre, pages and
    full summary.
 2. Use the separate source-link control to open a book reference in Safari.
-   Viewing is never gated.
+   Everything is free.
 
 ## F14 — Add a book from the widget
 
@@ -151,6 +144,6 @@ and a share-grid button. Always available, trial or not.
    entry screen. Other widget families keep their Today shortcut.
 2. If several tasks allow material logging, choose one. Enter book details
    and Submit; the app uses the current engine-resolved day and normal save
-   gate. Task progress does not change.
-3. If no active editable day, no eligible task, or check-ins are locked,
+   rules. Task progress does not change.
+3. If no active editable day or no eligible task,
    show the reason and do not save.

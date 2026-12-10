@@ -10,7 +10,7 @@ off the device in a way the developer or partners can access. Hardline:
 | Check-ins, notes, books and reading summaries, attempts, settings | SQLite in the app sandbox                                             | No                                               |
 | Progress photos                                                   | Files in the app sandbox, EXIF/GPS stripped                           | Only if the user shares them via the share sheet |
 | Apple Health workouts                                             | Read on demand, used to tick tasks; only the resulting tick is stored | No                                               |
-| Trial start date, purchase flag                                   | iOS Keychain                                                          | No                                               |
+| Purchase flag                                                     | iOS Keychain                                                          | No                                               |
 | Purchase                                                          | Handled by Apple (StoreKit)                                           | Apple only                                       |
 
 - Tracking: **No**. No analytics, ads, crash reporting or third-party data SDKs.
@@ -55,14 +55,14 @@ let it sync capabilities.
 
 ## Review notes (paste into App Review Information)
 
-> Hardline is fully offline: no account, no server. The app is free for 10
-> days from first launch (an in-app trial, since non-consumables cannot have
-> App Store trials), then a one-time non-consumable purchase unlocks new
-> check-ins and challenges. After the trial, all existing data remains
-> readable. Restore Purchases is in Settings and on the paywall. Apple Health
+> Hardline is fully offline: no account, no server. The app is free
+> forever; every feature works without purchase except sharing the
+> progress grid to social media, which a one-time non-consumable
+> purchase unlocks. Restore Purchases is in Settings and on the paywall.
+> Apple Health
 > is optional (Settings → Apple Health) and only reads workouts to
-> auto-complete workout tasks. To review past the trial quickly, the trial
-> length is the `trialDays` value in the build configuration.
+> auto-complete workout tasks. The gated share button opens the paywall
+> immediately, so the purchase flow is easy to review.
 
 ## Guideline checklist
 

@@ -5,7 +5,10 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plan:** [`011`](./docs/plans/011-reading-log.md)
+**Active plan:** [`013`](./docs/plans/013-grid-share-paywall.md)
+(grid-share-only paywall per D14, superseding proposed 008), in
+progress. Plan
+[`011`](./docs/plans/011-reading-log.md)
 (reading log per task and day), in progress. Plan
 [`011`](./docs/plans/011-hardline-webpage.md) (marketing repo
 `hardline-webpage` + landing site, superseding 009 and 010) is done —
@@ -28,8 +31,9 @@ owner's cerebro review to close their last checklist item.
   StoreKit, no analytics. UUID keys, timestamps and `deleted_at` everywhere.
 - **Day boundary** is the user's custom day end, 21:00–06:00, default
   midnight (D11). Only the engine maps instants to day keys.
-- **Trial then one-time purchase** (D12): gating goes only through
-  `isUnlocked()`; expiry never deletes or hides data.
+- **Free core, grid-share unlock** (D14): the app is free forever; a
+  one-time purchase gates only sharing the progress grid to social
+  media. Gating goes only through `isUnlocked()`.
 - **Built-in 75 Hard** tasks: strict diet, two 45-minute workouts (one
   outdoors), one gallon of water, ten pages of nonfiction, one progress
   photo — all required under Hard.
@@ -189,7 +193,7 @@ See README "Architecture" and plan 005 for the full record. Rules:
   changes are new entries in `src/data/migrations.ts`, never edits.
 - Routes in `src/app/` use only `src/components/`, `useTheme()` tokens and
   `t()`; no raw colors or font sizes outside `src/theme/` (see THEMING.md).
-- Product values (bundle id, app group, trial days, product id) live in
+- Product values (bundle id, app group, product id) live in
   `src/config/product.json`.
 - The widget (`targets/widget/`) reads only the App Group summary written by
   `src/services/widget.ts`; keep `WidgetSummary` in sync on both sides.
