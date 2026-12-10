@@ -6,7 +6,6 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Button, Card, Icon, IconButton, Row, Text, TextField } from '@/components';
 import type { MaterialRecord } from '@/data/repositories';
 import type { DayKey } from '@/engine/dayKey';
-import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { hapticTap } from '@/services/haptics';
 import { useAppStore } from '@/state/appStore';
@@ -62,11 +61,10 @@ export function MaterialList({
   const feedback = useActionFeedback();
   const attempt = useAppStore((s) => s.attempt);
   const materials = useAppStore((s) => s.materials);
-  const entitlement = useAppStore((s) => s.entitlement);
   const saveMaterial = useAppStore((s) => s.saveMaterial);
   const deleteMaterial = useAppStore((s) => s.deleteMaterial);
 
-  const canEdit = editable && isUnlocked(entitlement, 'checkIn');
+  const canEdit = editable;
 
   const dayMaterials = useMemo(
     () =>

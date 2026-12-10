@@ -62,7 +62,6 @@ export const en = {
   'onboarding.permissionNote':
     'iOS will ask for notification permission when you continue. Reminders are scheduled on your iPhone; nothing is sent anywhere.',
   'onboarding.begin': 'Start Day 1',
-  'onboarding.trialNote': 'Free for {days} days. No account, no sign-up.',
 
   // Today
   'today.eyebrow': '{name} · Attempt {number}',
@@ -194,22 +193,13 @@ export const en = {
   'restart.startTomorrow': 'Start Day 1 tomorrow',
   'restart.nothingTitle': 'Your attempt is still going.',
 
-  // Trial & paywall
-  'trial.daysLeft_one': '1 day left in your free trial',
-  'trial.daysLeft_other': '{count} days left in your free trial',
-  'trial.bannerBody': 'Everything is unlocked during the trial.',
-  'trial.unlock': 'Unlock',
-  'trial.expiredTitle': 'Your free trial has ended',
-  'trial.expiredBody': 'Your history and photos are all still here. Unlock to keep checking in.',
-  'paywall.trialHeadline_one': '1 day left in your trial',
-  'paywall.trialHeadline_other': '{count} days left in your trial',
-  'paywall.expiredHeadline': 'Your trial has ended',
+  // Paywall
+  'paywall.headline': 'Share your progress grid',
   'paywall.title': 'Unlock Hardline for life',
   'paywall.body': 'One purchase. No subscription, no renewals, no account.',
-  'paywall.bodyExpired': 'Pick up exactly where you left off. One purchase, no subscription.',
-  'paywall.feature1': 'Unlimited check-ins and attempts',
-  'paywall.feature2': 'Create, import and share custom challenges',
-  'paywall.feature3': 'Reminders, widgets and Apple Health',
+  'paywall.feature1': 'Share your progress grid to social media',
+  'paywall.feature2': 'A polished, day-by-day card of your whole attempt',
+  'paywall.feature3': 'Tracking, history and widgets stay free forever',
   'paywall.feature4': 'Every future update to this version',
   'paywall.priceCaption': 'One-time purchase · not a subscription',
   'paywall.priceLoading': 'Loading price…',
@@ -221,8 +211,6 @@ export const en = {
   'paywall.notNow': 'Not now',
   'paywall.terms':
     'A one-time payment of {price} is charged to your Apple ID when you confirm. It does not renew. The unlock is restored on any device signed in with the same Apple ID through “Restore purchase”. Apple’s standard Licensed Application End User License Agreement applies.',
-  'paywall.keepData':
-    'Your data is never deleted when a trial ends: history, photos and progress stay readable. Only new check-ins and new challenges need the unlock.',
   'paywall.thanksTitle': 'Unlocked. Thank you.',
   'paywall.thanksBody': 'Everything is yours now. Go finish the list.',
   'paywall.pendingTitle': 'Waiting for approval',
@@ -352,7 +340,7 @@ export const en = {
   'settings.purchase': 'Purchase',
   'settings.lifetime': 'Lifetime unlock',
   'settings.unlocked': 'Unlocked',
-  'settings.trialEnded': 'Trial ended',
+  'settings.free': 'Free',
   'settings.challenge': 'Challenge',
   'settings.challenges': 'Challenges',
   'settings.endAttempt': 'End current attempt',
@@ -439,10 +427,10 @@ export const en = {
     'Apple Health is optional and read-only: workouts are read to tick tasks and are never stored elsewhere or sent anywhere.',
   'privacy.p5': 'The only network connection is to the App Store, for the purchase.',
   'privacy.p6':
-    'Anything leaves your iPhone only when you share it yourself through the share sheet. Deleting the app deletes your data; the trial start date stays in the iOS Keychain.',
+    'Anything leaves your iPhone only when you share it yourself through the share sheet. Deleting the app deletes your data; your purchase record stays in the iOS Keychain.',
   'privacy.termsTitle': 'Purchase terms',
   'privacy.terms':
-    'Hardline is free for a trial period from first launch, then a single one-time purchase unlocks it permanently. There is no subscription. When the trial ends nothing is deleted: you keep reading your history, photos and progress; new check-ins and new challenges need the unlock. Payment is handled by Apple. Restore your purchase on any device with the same Apple ID.',
+    'Hardline is free forever: tracking, history, photos and widgets never cost anything. A single one-time purchase unlocks sharing the progress grid to social media. There is no subscription. Payment is handled by Apple. Restore your purchase on any device with the same Apple ID.',
 
   'clock.warningTitle': 'Your iPhone’s clock changed',
   'clock.warningBody':
@@ -475,7 +463,6 @@ export const en = {
   'reading.unavailableNoAttempt': 'Start a challenge before adding reading material.',
   'reading.unavailableNoTask': 'No task allows reading materials today.',
   'reading.unavailableDay': 'Reading material cannot be added on this challenge day.',
-  'reading.unavailableLocked': 'Unlock check-ins to save reading material.',
   'reading.saved': 'Reading material saved.',
   'reading.chooseTask': 'Choose a task',
   'reading.openLink': 'Open link',
@@ -493,13 +480,10 @@ export const en = {
   // Dev tools (dev builds only)
   'dev.title': 'Developer tools',
   'dev.disabled': 'Developer tools are not available in this build.',
-  'dev.warning': 'DEV BUILD ONLY. These tools change the clock, the trial and your data.',
+  'dev.warning': 'DEV BUILD ONLY. These tools change the clock and your data.',
   'dev.clock': 'Clock',
   'dev.state': 'Today {today} · attempt {status} · {entitlement}',
   'dev.resetClock': 'Real time',
-  'dev.trial': 'Trial',
-  'dev.expireTrial': 'Simulate trial expiry',
-  'dev.resetTrial': 'Restart trial now',
   'dev.data': 'Data',
   'dev.seed': 'Seed 20 days of demo history',
   'dev.resetAll': 'Reset all data',

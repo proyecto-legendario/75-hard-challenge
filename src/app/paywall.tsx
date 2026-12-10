@@ -1,18 +1,16 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 
 import { Button, Card, Icon, PaywallCard, Screen, Text } from '@/components';
-import { APP_CONFIG } from '@/config/app';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 export default function Paywall() {
   const i18n = useI18n();
-  const { t, tp } = i18n;
+  const { t } = i18n;
   const theme = useTheme();
-  const { reason } = useLocalSearchParams<{ reason?: string }>();
   const entitlement = useAppStore((s) => s.entitlement);
   const product = useAppStore((s) => s.product);
   const productStatus = useAppStore((s) => s.productStatus);
@@ -63,20 +61,15 @@ export default function Paywall() {
     if (!owned) Alert.alert(t('paywall.notFoundTitle'), t('paywall.notFoundBody'));
   };
 
-  const headline =
-    entitlement.kind === 'trial_expired'
-      ? t('paywall.expiredHeadline')
-      : tp('paywall.trialHeadline', entitlement.daysLeft);
-
   const price = product?.displayPrice;
   return (
     <Screen>
-      <Text variant="label" color={reason === 'locked' ? 'danger' : 'textMuted'}>
-        {headline}
+      <Text variant="label" color="textMuted">
+        {t('paywall.headline')}
       </Text>
       <PaywallCard
         title={t('paywall.title')}
-        body={entitlement.kind === 'trial_expired' ? t('paywall.bodyExpired') : t('paywall.body')}
+        body={t('paywall.body')}
         features={[
           t('paywall.feature1'),
           t('paywall.feature2'),
@@ -113,9 +106,6 @@ export default function Paywall() {
           {t('paywall.terms', { price: price ?? t('paywall.priceShownAbove') })}
         </Text>
       </Card>
-      <Text variant="caption" color="textMuted" align="center">
-        {t('paywall.keepData', { days: APP_CONFIG.entitlement.trialDays })}
-      </Text>
       <Button label={t('paywall.notNow')} variant="ghost" onPress={() => router.back()} block />
     </Screen>
   );

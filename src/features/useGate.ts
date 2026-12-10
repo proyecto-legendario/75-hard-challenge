@@ -14,7 +14,7 @@ export function useGate() {
   return useCallback(
     (feature: GatedFeature, action: () => void) => {
       if (isUnlocked(entitlement, feature)) action();
-      else router.push({ pathname: '/paywall', params: { reason: 'locked' } });
+      else router.push({ pathname: '/paywall', params: { reason: 'share' } });
     },
     [entitlement],
   );

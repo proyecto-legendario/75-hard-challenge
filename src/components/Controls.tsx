@@ -255,7 +255,7 @@ export function Stat({
   );
 }
 
-/** Calm, non-blocking notice (trial days left, clock warnings, locked state). */
+/** Calm, non-blocking notice (clock warnings, purchase state). */
 export function Banner({
   icon,
   title,

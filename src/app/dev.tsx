@@ -18,8 +18,6 @@ export default function DevTools() {
   const entitlement = useAppStore((s) => s.entitlement);
   const evaluation = useAppStore((s) => s.evaluation);
   const devSetTimeOffset = useAppStore((s) => s.devSetTimeOffset);
-  const devExpireTrial = useAppStore((s) => s.devExpireTrial);
-  const devResetTrial = useAppStore((s) => s.devResetTrial);
   const devResetAll = useAppStore((s) => s.devResetAll);
   const devSeedDemo = useAppStore((s) => s.devSeedDemo);
 
@@ -64,20 +62,6 @@ export default function DevTools() {
             </Row>
           </View>
         </Card>
-      </Section>
-      <Section title={t('dev.trial')}>
-        <Button
-          label={t('dev.expireTrial')}
-          variant="secondary"
-          onPress={() => void devExpireTrial()}
-          block
-        />
-        <Button
-          label={t('dev.resetTrial')}
-          variant="secondary"
-          onPress={() => void devResetTrial()}
-          block
-        />
       </Section>
       <Section title={t('dev.data')}>
         <Button

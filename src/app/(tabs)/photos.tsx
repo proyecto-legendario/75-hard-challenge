@@ -14,7 +14,6 @@ import {
 } from '@/components';
 import { diffDays } from '@/engine/dayKey';
 import { usePhotoCapture } from '@/features/DayChecklist';
-import { useGate } from '@/features/useGate';
 import { useI18n } from '@/i18n';
 import { photoUri } from '@/services/photos';
 import { useAppStore } from '@/state/appStore';
@@ -26,7 +25,6 @@ export default function Photos() {
   const i18n = useI18n();
   const { t } = i18n;
   const theme = useTheme();
-  const gate = useGate();
   const capture = usePhotoCapture();
   const photos = useAppStore((s) => s.photos);
   const attempts = useAppStore((s) => s.attempts);
@@ -66,7 +64,7 @@ export default function Photos() {
           label={t('photos.addToday')}
           icon="camera.fill"
           block
-          onPress={() => gate('checkIn', () => capture(evaluation.todayKey, photoTaskId))}
+          onPress={() => capture(evaluation.todayKey, photoTaskId)}
         />
       ) : null}
       {groups.length === 0 ? (

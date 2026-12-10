@@ -35,13 +35,12 @@ import type {
   TaskLog,
 } from '@/engine/types';
 import {
-  isUnlocked,
+  evaluateEntitlement,
   type EntitlementSnapshot,
   type EntitlementState,
-  type GatedFeature,
 } from '@/entitlement/machine';
 import type { ProductInfo, PurchaseOutcome } from '@/entitlement/providers/types';
-import { computeEntitlement, entitlementService } from '@/entitlement/service';
+import { entitlementService } from '@/entitlement/service';
 import { createTranslator, deviceLocale, type Locale } from '@/i18n';
 import { nowMs, setDevTimeOffset } from '@/services/clock';
 import { hapticCelebrate, hapticSuccess, hapticTap, setHapticsEnabled } from '@/services/haptics';
@@ -65,12 +64,11 @@ import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings';
  */
 
 export type ActionResult =
-  { ok: true } | { ok: false; reason: 'locked' | 'invalid' | 'error'; message?: string };
+  { ok: true } | { ok: false; reason: 'invalid' | 'error'; message?: string };
 
 const OK: ActionResult = { ok: true };
 /** Synthetic reminder target for the daily check-in (task reminder with no task id). */
 export const CHECKIN_REMINDER_ID = '__checkin';
-const LOCKED: ActionResult = { ok: false, reason: 'locked' };
 
 interface AppState {
   status: 'booting' | 'ready' | 'error';
@@ -91,8 +89,6 @@ interface AppState {
   entitlement: EntitlementState;
   product: ProductInfo | null;
   productStatus: 'idle' | 'loading' | 'ready' | 'unavailable';
-  /** Set when the gentle trial-ending notice should open (once per logical day). */
-  paywallNoticeDue: boolean;
   healthSyncing: boolean;
 
   boot(): Promise<void>;
@@ -158,10 +154,7 @@ interface AppState {
   loadProduct(): Promise<void>;
   purchase(): Promise<PurchaseOutcome>;
   restorePurchases(): Promise<boolean>;
-  acknowledgePaywallNotice(): Promise<void>;
   devSetTimeOffset(ms: number): Promise<void>;
-  devExpireTrial(): Promise<void>;
-  devResetTrial(): Promise<void>;
   devResetAll(): Promise<void>;
   devSeedDemo(): Promise<void>;
 }
@@ -250,14 +243,8 @@ export const useAppStore = create<AppState>((set, get) => {
     const { attempt, logs, settings, entitlementSnapshot } = get();
     const now = nowMs();
     const evaluation = computeEvaluation(attempt, logs, settings, now);
-    const entitlement = computeEntitlement(entitlementSnapshot, now, settings.dayEndMinutes);
-    const todayKey = todayKeyFor(settings, now);
-    const paywallNoticeDue =
-      settings.onboardingComplete &&
-      entitlement.kind === 'trial_active' &&
-      entitlement.showNotice &&
-      settings.lastPaywallNoticeDay !== todayKey;
-    set({ evaluation, entitlement, now, paywallNoticeDue });
+    const entitlement = evaluateEntitlement(entitlementSnapshot);
+    set({ evaluation, entitlement, now });
     scheduleSideEffects();
   };
 
@@ -335,8 +322,7 @@ export const useAppStore = create<AppState>((set, get) => {
         attempt &&
         evaluation &&
         (evaluation.status === 'active' || evaluation.status === 'scheduled');
-      const locked = !isUnlocked(get().entitlement, 'checkIn');
-      if (!active || locked) {
+      if (!active) {
         await cancelAllReminders();
         return;
       }
@@ -396,8 +382,8 @@ export const useAppStore = create<AppState>((set, get) => {
 
   /** Shared guard for anything that records new check-in data. */
   const canWriteDay = (dayKey: DayKey): boolean => {
-    const { attempt, evaluation, entitlement } = get();
-    if (!attempt || !evaluation || !isUnlocked(entitlement, 'checkIn')) return false;
+    const { attempt, evaluation } = get();
+    if (!attempt || !evaluation) return false;
     if (compareDayKeys(dayKey, attempt.startDayKey) < 0) return false;
     return compareDayKeys(dayKey, evaluation.todayKey) <= 0;
   };
@@ -411,7 +397,6 @@ export const useAppStore = create<AppState>((set, get) => {
   ): Promise<ActionResult> => {
     const { attempt, evaluation } = get();
     if (!attempt) return { ok: false, reason: 'invalid' };
-    if (!isUnlocked(get().entitlement, 'checkIn')) return LOCKED;
     if (!canWriteDay(dayKey)) return { ok: false, reason: 'invalid' };
     const wasPassed = evaluation?.days.find((d) => d.dayKey === dayKey)?.passed ?? false;
     await requireRepos().logs.upsert({
@@ -436,7 +421,6 @@ export const useAppStore = create<AppState>((set, get) => {
     difficulty: DifficultyRules,
     startDayKey: DayKey,
   ): Promise<ActionResult> => {
-    if (!isUnlocked(get().entitlement, 'startAttempt')) return LOCKED;
     const r = requireRepos();
     const todayKey = todayKeyFor(get().settings, nowMs());
     if (compareDayKeys(startDayKey, todayKey) < 0) return { ok: false, reason: 'invalid' };
@@ -471,16 +455,10 @@ export const useAppStore = create<AppState>((set, get) => {
     reminders: [],
     evaluation: null,
     now: Date.now(),
-    entitlementSnapshot: { firstLaunchAt: null, purchased: false, lastSeenAt: null },
-    entitlement: {
-      kind: 'trial_active',
-      daysLeft: APP_CONFIG.entitlement.trialDays,
-      endsAt: 0,
-      showNotice: false,
-    },
+    entitlementSnapshot: { purchased: false },
+    entitlement: { kind: 'free' },
     product: null,
     productStatus: 'idle',
-    paywallNoticeDue: false,
     healthSyncing: false,
 
     async boot() {
@@ -492,7 +470,7 @@ export const useAppStore = create<AppState>((set, get) => {
         const settings = parseSettings(await repos.settings.getAll());
         setDevTimeOffset(settings.devTimeOffsetMs);
         setHapticsEnabled(settings.hapticsEnabled);
-        const entitlementSnapshot = await entitlementService.load(nowMs());
+        const entitlementSnapshot = await entitlementService.load();
         set({ settings, entitlementSnapshot });
         await reload();
         set({ status: 'ready' });
@@ -525,9 +503,6 @@ export const useAppStore = create<AppState>((set, get) => {
 
     async onForeground() {
       if (get().status !== 'ready') return;
-      const entitlementSnapshot = await entitlementService.observe(nowMs());
-      set({ entitlementSnapshot });
-      recompute();
       await get().syncHealth();
     },
 
@@ -611,7 +586,6 @@ export const useAppStore = create<AppState>((set, get) => {
     async startNow() {
       const { attempt, evaluation, settings } = get();
       if (!attempt || evaluation?.status !== 'scheduled') return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(get().entitlement, 'startAttempt')) return LOCKED;
       await requireRepos().attempts.updateStart(attempt.id, todayKeyFor(settings, nowMs()));
       await reload();
       return OK;
@@ -706,7 +680,6 @@ export const useAppStore = create<AppState>((set, get) => {
     async saveDayNote(dayKey, text) {
       const { attempt } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(get().entitlement, 'checkIn')) return LOCKED;
       if (!canWriteDay(dayKey)) return { ok: false, reason: 'invalid' };
       await requireRepos().notes.upsert(attempt.id, dayKey, text.slice(0, 2000));
       await reloadLogs();
@@ -716,7 +689,6 @@ export const useAppStore = create<AppState>((set, get) => {
     async addPhoto(dayKey, taskId, picked) {
       const { attempt } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(get().entitlement, 'checkIn')) return LOCKED;
       if (!canWriteDay(dayKey)) return { ok: false, reason: 'invalid' };
       try {
         const stored = await storePhoto(picked.uri, picked.width, picked.height);
@@ -769,9 +741,8 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     async saveMaterial(input) {
-      const { attempt, entitlement, materials } = get();
+      const { attempt, materials } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(entitlement, 'checkIn')) return LOCKED;
       if (!canWriteDay(input.dayKey)) return { ok: false, reason: 'invalid' };
       if (!attempt.definition.tasks.some((task) => task.id === input.taskId && task.logMaterial)) {
         return { ok: false, reason: 'invalid' };
@@ -839,9 +810,8 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     async deleteMaterial(materialId) {
-      const { attempt, entitlement, materials } = get();
+      const { attempt, materials } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(entitlement, 'checkIn')) return LOCKED;
       const existing = materials.find((m) => m.id === materialId);
       if (!existing || existing.attemptId !== attempt.id || !canWriteDay(existing.dayKey)) {
         return { ok: false, reason: 'invalid' };
@@ -852,8 +822,6 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     async saveChallenge(definition, source) {
-      const feature: GatedFeature = source === 'imported' ? 'importChallenge' : 'createChallenge';
-      if (!isUnlocked(get().entitlement, feature)) return LOCKED;
       const r = requireRepos();
       // Imports always get a fresh id so they never overwrite an existing challenge.
       const id = source === 'imported' || !definition.id ? newId() : definition.id;
@@ -878,7 +846,6 @@ export const useAppStore = create<AppState>((set, get) => {
       const { settings, attempt, evaluation, logs, healthSyncing } = get();
       if (!settings.healthEnabled || !attempt || !evaluation || healthSyncing) return;
       if (evaluation.status !== 'active') return;
-      if (!isUnlocked(get().entitlement, 'checkIn')) return;
       const bound = attempt.definition.tasks.filter((t) => t.health);
       if (bound.length === 0) return;
       set({ healthSyncing: true });
@@ -958,33 +925,9 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    async acknowledgePaywallNotice() {
-      const todayKey = todayKeyFor(get().settings, nowMs());
-      await get().updateSettings({ lastPaywallNoticeDay: todayKey });
-    },
-
     async devSetTimeOffset(ms) {
       if (!__DEV__) return;
       await get().updateSettings({ devTimeOffsetMs: ms });
-    },
-
-    async devExpireTrial() {
-      if (!__DEV__) return;
-      const s = await entitlementService.devSet(entitlementService.devExpiredSnapshot(nowMs()));
-      set({ entitlementSnapshot: s });
-      recompute();
-    },
-
-    async devResetTrial() {
-      if (!__DEV__) return;
-      const now = nowMs();
-      const s = await entitlementService.devSet({
-        firstLaunchAt: now,
-        purchased: false,
-        lastSeenAt: now,
-      });
-      set({ entitlementSnapshot: s });
-      recompute();
     },
 
     async devResetAll() {
@@ -996,7 +939,6 @@ export const useAppStore = create<AppState>((set, get) => {
       setDevTimeOffset(0);
       repos = null;
       await deleteAppDatabase().catch(() => {});
-      await get().devResetTrial();
       set({ settings: DEFAULT_SETTINGS });
       await get().boot();
     },
@@ -1033,10 +975,5 @@ export const useAppStore = create<AppState>((set, get) => {
     },
   };
 });
-
-/** The single feature gate for UI code. */
-export function useUnlocked(feature: GatedFeature): boolean {
-  return useAppStore((s) => isUnlocked(s.entitlement, feature));
-}
 
 export { formatDayEnd };

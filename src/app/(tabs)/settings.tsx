@@ -10,19 +10,14 @@ import { useAppStore } from '@/state/appStore';
 
 export default function Settings() {
   const i18n = useI18n();
-  const { t, tp } = i18n;
+  const { t } = i18n;
   const entitlement = useAppStore((s) => s.entitlement);
   const attempt = useAppStore((s) => s.attempt);
   const settings = useAppStore((s) => s.settings);
   const restore = useAppStore((s) => s.restorePurchases);
   const abandonAttempt = useAppStore((s) => s.abandonAttempt);
 
-  const status =
-    entitlement.kind === 'purchased'
-      ? t('settings.unlocked')
-      : entitlement.kind === 'trial_active'
-        ? tp('trial.daysLeft', entitlement.daysLeft)
-        : t('settings.trialEnded');
+  const status = entitlement.kind === 'purchased' ? t('settings.unlocked') : t('settings.free');
 
   const onRestore = async () => {
     const owned = await restore();
