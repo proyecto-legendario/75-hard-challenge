@@ -13,7 +13,6 @@ import {
   Text,
   TextField,
 } from '@/components';
-import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { normalizeMaterialUrl } from '@/features/readingLog';
 import { useAppStore } from '@/state/appStore';
@@ -24,7 +23,6 @@ export default function AddReadingMaterial() {
   const theme = useTheme();
   const attempt = useAppStore((s) => s.attempt);
   const evaluation = useAppStore((s) => s.evaluation);
-  const entitlement = useAppStore((s) => s.entitlement);
   const saveMaterial = useAppStore((s) => s.saveMaterial);
   const tasks = useMemo(
     () => attempt?.definition.tasks.filter((task) => task.logMaterial) ?? [],
@@ -38,17 +36,14 @@ export default function AddReadingMaterial() {
   const [summary, setSummary] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const locked = !isUnlocked(entitlement, 'checkIn');
   const dayKey = evaluation?.todayKey;
   const unavailable = !attempt
     ? t('reading.unavailableNoAttempt')
-    : locked
-      ? t('reading.unavailableLocked')
-      : evaluation?.status !== 'active' || !dayKey
-        ? t('reading.unavailableDay')
-        : tasks.length === 0
-          ? t('reading.unavailableNoTask')
-          : '';
+    : evaluation?.status !== 'active' || !dayKey
+      ? t('reading.unavailableDay')
+      : tasks.length === 0
+        ? t('reading.unavailableNoTask')
+        : '';
   const invalidUrl = url.trim().length > 0 && !normalizeMaterialUrl(url).ok;
 
   const submit = async () => {
@@ -64,10 +59,7 @@ export default function AddReadingMaterial() {
       summary,
     });
     if (!result.ok) {
-      Alert.alert(
-        t('error.title'),
-        result.reason === 'locked' ? t('reading.unavailableLocked') : t('reading.unavailableDay'),
-      );
+      Alert.alert(t('error.title'), t('reading.unavailableDay'));
       return;
     }
     router.back();

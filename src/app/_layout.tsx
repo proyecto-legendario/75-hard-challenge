@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -20,20 +20,10 @@ function AppStack() {
   const status = useAppStore((s) => s.status);
   const bootError = useAppStore((s) => s.bootError);
   const boot = useAppStore((s) => s.boot);
-  const paywallNoticeDue = useAppStore((s) => s.paywallNoticeDue);
-  const acknowledge = useAppStore((s) => s.acknowledgePaywallNotice);
 
   useEffect(() => {
     if (status !== 'booting') void SplashScreen.hideAsync().catch(() => {});
   }, [status]);
-
-  // Gentle trial-ending notice: at most once per logical day, always dismissible.
-  useEffect(() => {
-    if (status !== 'ready' || !paywallNoticeDue) return;
-    void acknowledge().then(() =>
-      router.push({ pathname: '/paywall', params: { reason: 'notice' } }),
-    );
-  }, [status, paywallNoticeDue, acknowledge]);
 
   if (status === 'booting') return <LoadingState label={t('boot.loading')} />;
   if (status === 'error') {

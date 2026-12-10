@@ -58,7 +58,6 @@ export const es: Record<MessageKey, string> = {
   'onboarding.permissionNote':
     'iOS pedirá permiso para notificaciones al continuar. Los recordatorios se programan en tu iPhone; no se envía nada a ningún lado.',
   'onboarding.begin': 'Empezar el Día 1',
-  'onboarding.trialNote': 'Gratis durante {days} días. Sin cuenta ni registro.',
 
   'today.eyebrow': '{name} · Intento {number}',
   'today.day': 'Día',
@@ -183,21 +182,12 @@ export const es: Record<MessageKey, string> = {
   'restart.startTomorrow': 'Empezar el Día 1 mañana',
   'restart.nothingTitle': 'Tu intento sigue en marcha.',
 
-  'trial.daysLeft_one': 'Queda 1 día de prueba gratis',
-  'trial.daysLeft_other': 'Quedan {count} días de prueba gratis',
-  'trial.bannerBody': 'Todo está desbloqueado durante la prueba.',
-  'trial.unlock': 'Desbloquear',
-  'trial.expiredTitle': 'Tu prueba gratis terminó',
-  'trial.expiredBody': 'Tu historial y tus fotos siguen aquí. Desbloquea para seguir registrando.',
-  'paywall.trialHeadline_one': 'Queda 1 día de prueba',
-  'paywall.trialHeadline_other': 'Quedan {count} días de prueba',
-  'paywall.expiredHeadline': 'Tu prueba terminó',
+  'paywall.headline': 'Comparte tu cuadrícula de progreso',
   'paywall.title': 'Desbloquea Hardline para siempre',
   'paywall.body': 'Un solo pago. Sin suscripción, sin renovaciones, sin cuenta.',
-  'paywall.bodyExpired': 'Sigue justo donde lo dejaste. Un solo pago, sin suscripción.',
-  'paywall.feature1': 'Registros e intentos ilimitados',
-  'paywall.feature2': 'Crea, importa y comparte retos propios',
-  'paywall.feature3': 'Recordatorios, widgets y Apple Salud',
+  'paywall.feature1': 'Comparte tu cuadrícula de progreso en redes sociales',
+  'paywall.feature2': 'Una tarjeta pulida de todo tu intento, día a día',
+  'paywall.feature3': 'Registro, historial y widgets gratis para siempre',
   'paywall.feature4': 'Todas las actualizaciones de esta versión',
   'paywall.priceCaption': 'Pago único · no es una suscripción',
   'paywall.priceLoading': 'Cargando precio…',
@@ -209,8 +199,6 @@ export const es: Record<MessageKey, string> = {
   'paywall.notNow': 'Ahora no',
   'paywall.terms':
     'Al confirmar se cobra un pago único de {price} a tu Apple ID. No se renueva. El desbloqueo se restaura en cualquier dispositivo con el mismo Apple ID mediante “Restaurar compra”. Se aplica el Contrato de Licencia de Usuario Final estándar de Apple.',
-  'paywall.keepData':
-    'Tus datos nunca se borran al terminar la prueba: el historial, las fotos y el progreso siguen visibles. Solo los nuevos registros y retos necesitan el desbloqueo.',
   'paywall.thanksTitle': 'Desbloqueado. Gracias.',
   'paywall.thanksBody': 'Ahora todo es tuyo. Ve a terminar la lista.',
   'paywall.pendingTitle': 'Esperando aprobación',
@@ -336,7 +324,7 @@ export const es: Record<MessageKey, string> = {
   'settings.purchase': 'Compra',
   'settings.lifetime': 'Desbloqueo de por vida',
   'settings.unlocked': 'Desbloqueado',
-  'settings.trialEnded': 'Prueba terminada',
+  'settings.free': 'Gratis',
   'settings.challenge': 'Reto',
   'settings.challenges': 'Retos',
   'settings.endAttempt': 'Terminar intento actual',
@@ -426,10 +414,10 @@ export const es: Record<MessageKey, string> = {
     'Apple Salud es opcional y de solo lectura: los entrenos se leen para marcar tareas y nunca se guardan en otro sitio ni se envían.',
   'privacy.p5': 'La única conexión de red es con la App Store, para la compra.',
   'privacy.p6':
-    'Algo sale de tu iPhone solo cuando tú lo compartes con el menú de compartir. Borrar la app borra tus datos; la fecha de inicio de la prueba se queda en el Llavero de iOS.',
+    'Algo sale de tu iPhone solo cuando tú lo compartes con el menú de compartir. Borrar la app borra tus datos; tu compra se queda en el Llavero de iOS.',
   'privacy.termsTitle': 'Condiciones de compra',
   'privacy.terms':
-    'Hardline es gratis durante un periodo de prueba desde el primer uso; después, un único pago lo desbloquea para siempre. No hay suscripción. Al terminar la prueba no se borra nada: puedes seguir viendo tu historial, fotos y progreso; los nuevos registros y retos necesitan el desbloqueo. Apple gestiona el pago. Restaura tu compra en cualquier dispositivo con el mismo Apple ID.',
+    'Hardline es gratis para siempre: registrar, historial, fotos y widgets nunca cuestan nada. Un único pago desbloquea compartir la cuadrícula de progreso en redes sociales. No hay suscripción. Apple gestiona el pago. Restaura tu compra en cualquier dispositivo con el mismo Apple ID.',
 
   'clock.warningTitle': 'El reloj de tu iPhone cambió',
   'clock.warningBody':
@@ -460,7 +448,6 @@ export const es: Record<MessageKey, string> = {
   'reading.unavailableNoAttempt': 'Inicia un reto antes de añadir lecturas.',
   'reading.unavailableNoTask': 'Hoy no hay tareas que permitan registrar lecturas.',
   'reading.unavailableDay': 'No se pueden añadir lecturas en este día del reto.',
-  'reading.unavailableLocked': 'Desbloquea los registros para guardar lecturas.',
   'reading.saved': 'Lectura guardada.',
   'reading.chooseTask': 'Elige una tarea',
   'reading.openLink': 'Abrir enlace',
@@ -476,13 +463,10 @@ export const es: Record<MessageKey, string> = {
 
   'dev.title': 'Herramientas de desarrollo',
   'dev.disabled': 'Las herramientas de desarrollo no están disponibles en esta versión.',
-  'dev.warning': 'SOLO EN DESARROLLO. Estas herramientas cambian el reloj, la prueba y tus datos.',
+  'dev.warning': 'SOLO EN DESARROLLO. Estas herramientas cambian el reloj y tus datos.',
   'dev.clock': 'Reloj',
   'dev.state': 'Hoy {today} · intento {status} · {entitlement}',
   'dev.resetClock': 'Hora real',
-  'dev.trial': 'Prueba',
-  'dev.expireTrial': 'Simular fin de la prueba',
-  'dev.resetTrial': 'Reiniciar la prueba ahora',
   'dev.data': 'Datos',
   'dev.seed': 'Generar 20 días de historial de demo',
   'dev.resetAll': 'Borrar todos los datos',

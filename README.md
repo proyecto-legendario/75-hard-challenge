@@ -3,7 +3,7 @@
 A fully local iPhone app for the [75 Hard](https://75hard.com) challenge and
 challenges like it. Pick a challenge and a difficulty, tick off a daily
 checklist, and keep the streak. No account, no server, no tracking. Free
-for a 10-day trial, then a one-time purchase.
+forever; a one-time purchase unlocks sharing your progress grid.
 
 - **Built-in challenges:** 75 Hard, 75 Medium, 75 Soft — plain JSON data in
   `src/challenges/templates/`, run by the same engine as custom challenges.
@@ -11,7 +11,7 @@ for a 10-day trial, then a one-time purchase.
   (3 forgiven misses, then a 7-day setback), Soft (80 % of tasks counts the
   day, no resets). Custom challenges set their own rules.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
-  streaks, resets, reminders, widgets and the trial follow it.
+  streaks, resets, reminders and widgets follow it.
 - Progress photos with before/after, book reading log with summaries and a
   Reading tab, widget add shortcut, top-genres share card, shareable
   milestone and grid cards, reminders,
@@ -28,7 +28,7 @@ build setup and troubleshooting:
 
 ```bash
 npm install
-npm run check          # typecheck + lint + format check + 219 unit tests
+npm run check          # typecheck + lint + format check + 207 unit tests
 npx expo run:ios       # prebuild, pod install, build and launch on a simulator
 npm start              # dev server for an installed dev build
 ```
@@ -60,7 +60,7 @@ HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
    `npx eas-cli@latest build --profile development --platform ios`.
 4. Start the dev server with `npm start` and open the app.
 
-To change bundle id, app group, name, trial length or product id, edit
+To change bundle id, app group, name or product id, edit
 **`src/config/product.json`** — both `app.config.ts` and the app read it. The
 widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
 
@@ -74,7 +74,7 @@ dev build you can bypass the store with `EXPO_PUBLIC_MOCK_STORE=1 npm start`.
 ### Dev tools
 
 In dev builds, Settings → Developer tools can shift the app clock (±hours,
-±days), simulate trial expiry, restart the trial, seed 20 days of demo
+±days), seed 20 days of demo
 history, and wipe all data. The screen and every action are disabled when
 `__DEV__` is false (production builds).
 
@@ -130,10 +130,10 @@ dayEndMinutes})` returns day states, streaks, reset events, attempt status
   Apple Health (`HealthProvider` interface + pure matcher), photos, share
   images, export/import, widget summary, clock (dev offset), haptics.
 - **Entitlement** (`src/entitlement/`): pure state machine
-  (`trial_active` / `trial_expired` / `purchased`), Keychain storage,
+  (`free` / `purchased`), Keychain storage,
   `PurchaseProvider` interface with a StoreKit (expo-iap) implementation.
   `isUnlocked(feature)` (via `useUnlocked` / `useGate`) is the only gate;
-  history, sharing and export are never gated.
+  it gates only the grid share — everything else is free.
 - **State** (`src/state/appStore.ts`): Zustand store hydrated from
   repositories. Every write: repository → reload → engine → side effects
   (widget summary, reminder schedule, completion archiving).
@@ -148,15 +148,15 @@ the entitlement state machine — is in
 
 ## Tests
 
-`npm test` runs 219 tests:
+`npm test` runs 207 tests:
 
 - **Engine**: day keys across DST (spring gap, fall repeat), custom day end
   crossing midnight and 22:00 ends, every difficulty mode, grace/rollback/
   restart, backfill, opening the app after several days, clock set ahead
   and back, timezone moves west and across the date line, completion and
   final-day states.
-- **Entitlement**: trial countdown, notice window, exact expiry, day-boundary
-  alignment, purchase, clock rollback, reinstall.
+- **Entitlement**: free by default, purchase persists, reinstall,
+  grid-share gate on/off.
 - **Schema**: templates, validation errors, newer-version rejection,
   round-trip export.
 - **Data**: real migrations and repository SQL against `node:sqlite`.
@@ -176,7 +176,7 @@ answer: **Data Not Collected**. Details and the privacy policy to host:
 See [`docs/known-limitations.md`](./docs/known-limitations.md). In short:
 the app builds with Xcode 26 and launches on the iOS simulator; StoreKit,
 HealthKit, notifications and widgets still need a device pass, and a few
-product trade-offs (date-line travel, trial expiry during a Hard attempt,
+product trade-offs (date-line travel,
 on-device purchase trust) are documented with their mitigations.
 
 ## Documentation layout

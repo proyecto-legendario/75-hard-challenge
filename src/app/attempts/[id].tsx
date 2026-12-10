@@ -5,13 +5,15 @@ import { Button, EmptyState, LoadingState, Screen, Text } from '@/components';
 import type { AttemptRecord } from '@/data/repositories';
 import type { AttemptEvaluation } from '@/engine/types';
 import { AttemptOverview } from '@/features/AttemptOverview';
+import { useGate } from '@/features/useGate';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 
-/** Read-only view of any attempt. Always available, trial or not. */
+/** Read-only view of any attempt. Always available. */
 export default function AttemptDetail() {
   const i18n = useI18n();
   const { t } = i18n;
+  const gate = useGate();
   const { id } = useLocalSearchParams<{ id: string }>();
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const [state, setState] = useState<
@@ -72,7 +74,9 @@ export default function AttemptDetail() {
           variant="secondary"
           block
           onPress={() =>
-            router.push({ pathname: '/share', params: { kind: 'grid', attemptId: attempt.id } })
+            gate('share', () =>
+              router.push({ pathname: '/share', params: { kind: 'grid', attemptId: attempt.id } }),
+            )
           }
         />
       </Screen>

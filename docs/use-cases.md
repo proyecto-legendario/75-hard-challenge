@@ -11,7 +11,7 @@ ends at a user-chosen time (D11).
 ## Coverage map
 
 Which use case each screen serves. UC-16 is the home screen widget (not a
-route); UC-20 spans every gate, so only its visible homes are drawn.
+route); UC-20 spans every share entry, so only its visible homes are drawn.
 
 ```mermaid
 flowchart LR
@@ -76,9 +76,9 @@ flowchart LR
   end
 
   subgraph S_buy["Purchase"]
-    UC18["UC-18 Trial"]
+    UC18["UC-18 Free core"]
     UC19["UC-19 Unlock"]
-    UC20["UC-20 Expired trial"]
+    UC20["UC-20 Share gate"]
   end
 
   subgraph S_shell["Shell, privacy and tools"]
@@ -141,7 +141,7 @@ flowchart LR
 ## Days and time
 
 - **UC-7 Custom day end** — The day can end between 21:00 and 06:00. Streaks,
-  resets, reminders, widgets and the trial end all follow it.
+  resets, reminders and widgets all follow it.
 - **UC-8 Backfill** — Any closed day of the active attempt can be edited to
   record what was actually done (forgot to log). The engine re-evaluates.
 - **UC-9 Clock or timezone change** — Logs keep the day they were written
@@ -173,22 +173,23 @@ flowchart LR
 
 ## Purchase
 
-- **UC-18 Trial** — Everything is free for 10 days (config) from first launch;
-  the trial survives reinstalls (Keychain) and ends at a day boundary.
+- **UC-18 Free core** — Every feature is free forever: tracking, history,
+  photos, widgets, export. No trial, no countdown.
 - **UC-19 Unlock** — One non-consumable purchase; restore on any device.
-- **UC-20 Expired trial** — History, photos, progress, sharing and export
-  stay available; new check-ins and new challenges need the unlock.
+  It gates only sharing the progress grid to social media.
+- **UC-20 Share gate** — A free user tapping "Share progress grid" sees the
+  paywall; a purchased user opens the share card. Photo share and milestone
+  cards are always free.
 
 ## Shell, privacy and tools
 
 - **UC-21 App shell** — The root layout boots with a held splash (retry
   on failure), re-evaluates the day every 30 seconds and on foreground
-  (D11), registers all screens and modals, and offers the paywall once
-  per logical day in the last 3 trial days (dismissible). `/` routes to
+  (D11) and registers all screens and modals. `/` routes to
   onboarding or today.
 - **UC-22 Privacy and terms** — Settings → Privacy shows the on-device
   promises and the purchase terms as plain cards.
 - **UC-23 Developer tools** — In dev builds only: shift the app clock,
-  simulate trial expiry, restart the trial, seed demo history, wipe all
+  seed demo history, wipe all
   data. In production builds the settings row is hidden, the route shows
   a locked empty state, and every action no-ops.

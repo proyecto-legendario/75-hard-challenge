@@ -6,8 +6,6 @@
   "appGroup": "group.com.legendario.hardline",
   "version": "1.0.0",
   "entitlement": {
-    "trialDays": 10,
-    "paywallNoticeDays": 3,
     "keychainService": "com.legendario.hardline.entitlement"
   },
   "iap": {

@@ -76,8 +76,6 @@ export default function Onboarding() {
         morningReminderTime: morningReminder ? formatTime(morningMinutes) : null,
       });
       if (result.ok) router.replace('/today');
-      else if (result.reason === 'locked')
-        router.push({ pathname: '/paywall', params: { reason: 'locked' } });
     } finally {
       setBusy(false);
     }
@@ -97,11 +95,6 @@ export default function Onboarding() {
             loading={busy}
             block
           />
-          {step === STEPS - 1 ? (
-            <Text variant="caption" color="textMuted" align="center">
-              {t('onboarding.trialNote', { days: APP_CONFIG.entitlement.trialDays })}
-            </Text>
-          ) : null}
         </>
       }
     >

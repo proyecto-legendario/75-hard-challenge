@@ -19,14 +19,13 @@ import { DayChecklist, useActionFeedback } from '@/features/DayChecklist';
 import { MILESTONES } from '@/features/milestones';
 import { useGate } from '@/features/useGate';
 import { useI18n } from '@/i18n';
-import { useAppStore, useUnlocked } from '@/state/appStore';
+import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 function DayNote({ dayKey }: { dayKey: string }) {
   const { t } = useI18n();
   const note = useAppStore((s) => s.notes.find((n) => n.dayKey === dayKey)?.text ?? '');
   const saveDayNote = useAppStore((s) => s.saveDayNote);
-  const unlocked = useUnlocked('checkIn');
   const feedback = useActionFeedback();
   const [draft, setDraft] = useState(note);
   return (
@@ -35,7 +34,6 @@ function DayNote({ dayKey }: { dayKey: string }) {
       placeholder={t('today.notePlaceholder')}
       value={draft}
       onChangeText={setDraft}
-      editable={unlocked}
       multiline
       maxLength={2000}
       onBlur={() => {
@@ -56,7 +54,6 @@ export default function Today() {
   const evaluation = useAppStore((s) => s.evaluation);
   const logs = useAppStore((s) => s.logs);
   const settings = useAppStore((s) => s.settings);
-  const entitlement = useAppStore((s) => s.entitlement);
   const healthSyncing = useAppStore((s) => s.healthSyncing);
   const syncHealth = useAppStore((s) => s.syncHealth);
   const startNow = useAppStore((s) => s.startNow);
@@ -91,7 +88,12 @@ export default function Today() {
                 label={t('today.shareFinish')}
                 icon="square.and.arrow.up"
                 onPress={() =>
-                  router.push({ pathname: '/share', params: { kind: 'grid', attemptId: last.id } })
+                  gate('share', () =>
+                    router.push({
+                      pathname: '/share',
+                      params: { kind: 'grid', attemptId: last.id },
+                    }),
+                  )
                 }
               />
             </View>
@@ -124,27 +126,6 @@ export default function Today() {
   const today = evaluation.today;
   const dayEndLabel = i18n.formatMinutes(settings.dayEndMinutes);
 
-  const trialBanner =
-    entitlement.kind === 'trial_active' ? (
-      <Banner
-        icon="clock"
-        title={tp('trial.daysLeft', entitlement.daysLeft)}
-        body={t('trial.bannerBody')}
-        actionLabel={t('trial.unlock')}
-        onAction={() => router.push({ pathname: '/paywall', params: { reason: 'banner' } })}
-        tone={entitlement.showNotice ? 'accent' : 'neutral'}
-      />
-    ) : entitlement.kind === 'trial_expired' ? (
-      <Banner
-        icon="lock.fill"
-        title={t('trial.expiredTitle')}
-        body={t('trial.expiredBody')}
-        actionLabel={t('trial.unlock')}
-        onAction={() => router.push({ pathname: '/paywall', params: { reason: 'locked' } })}
-        tone="accent"
-      />
-    ) : null;
-
   const clockBanner =
     evaluation.clockWarnings.length > 0 ? (
       <Banner
@@ -159,16 +140,12 @@ export default function Today() {
     return (
       <Screen edgeTop>
         <ScreenTitle eyebrow={eyebrow} title={tp('today.startsIn', evaluation.daysUntilStart)} />
-        {trialBanner}
         <Card>
           <View style={{ gap: theme.space.md }}>
             <Text variant="body">
               {t('today.scheduledBody', { date: i18n.formatDay(evaluation.startDayKey, 'long') })}
             </Text>
-            <Button
-              label={t('today.startNow')}
-              onPress={() => gate('startAttempt', () => void startNow().then(feedback))}
-            />
+            <Button label={t('today.startNow')} onPress={() => void startNow().then(feedback)} />
           </View>
         </Card>
       </Screen>
@@ -206,7 +183,6 @@ export default function Today() {
       onRefresh={settings.healthEnabled ? () => void syncHealth() : undefined}
     >
       <ScreenTitle eyebrow={eyebrow} title={i18n.formatDay(evaluation.todayKey, 'long')} />
-      {trialBanner}
       {clockBanner}
 
       <Card>

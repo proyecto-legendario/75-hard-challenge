@@ -14,7 +14,6 @@ import { useAppStore, type ActionResult } from '@/state/appStore';
 
 import { MaterialList } from './MaterialList';
 import { useActionFeedback } from './useActionFeedback';
-import { useGate } from './useGate';
 
 export { useActionFeedback } from './useActionFeedback';
 
@@ -105,7 +104,6 @@ export function DayChecklist({
   editable: boolean;
 }) {
   const i18n = useI18n();
-  const gate = useGate();
   const feedback = useActionFeedback();
   const capture = usePhotoCapture();
   const photos = useAppStore((s) => s.photos);
@@ -141,19 +139,16 @@ export function DayChecklist({
               ? (log?.value ?? 0) / (taskTarget(task) * 60)
               : undefined;
         const title = i18n.localize(task.title);
-        const run = (fn: () => Promise<ActionResult>) =>
-          gate('checkIn', () => void fn().then(feedback));
+        const run = (fn: () => Promise<ActionResult>) => void fn().then(feedback);
 
         const onPress = () => {
           if (task.type === 'photo') {
             if (done && photo) router.push({ pathname: '/photos/[id]', params: { id: photo.id } });
-            else gate('checkIn', () => capture(dayKey, task.id));
+            else capture(dayKey, task.id);
             return;
           }
           if (task.type === 'note') {
-            gate('checkIn', () =>
-              router.push({ pathname: '/note', params: { dayKey, taskId: task.id } }),
-            );
+            router.push({ pathname: '/note', params: { dayKey, taskId: task.id } });
             return;
           }
           run(() => toggleTask(task.id, dayKey));

@@ -1,14 +1,15 @@
 # Screens
 
 Living doc. One section per route under `src/app/` (Expo Router). Each
-section: purpose, what it presents, trial gating, navigation, and the use
+section: purpose, what it presents, gating, navigation, and the use
 cases (`docs/use-cases.md`) it serves. Keep current with the product.
 
 Conventions:
 
-- Trial gating goes only through `useGate()` / `useUnlocked()` →
-  `isUnlocked()` (D12). Screens that gate say so; screens without a gate
-  never lock. `/paywall` is the gate's target, never the gate itself.
+- Gating goes only through `useGate()` →
+  `isUnlocked()` (D14). The only gated feature is the grid share; screens
+  without a gate never lock. `/paywall` is the gate's target, never the
+  gate itself.
 - All UI strings go through `t()` / `tp()` / `i18n.localize` (D06); all
   styling through theme tokens (see THEMING.md).
 - Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
@@ -21,8 +22,8 @@ Conventions:
 
 Every route and its navigation edges. Solid arrows are normal pushes;
 dashed arrows are gated actions that land on `/paywall` when locked
-(`useGate` → `isUnlocked()`, D12). Back navigation (`router.back()`) is
-not drawn.
+(`useGate` → `isUnlocked()`, D14 — grid share only). Back navigation
+(`router.back()`) is not drawn.
 
 ```mermaid
 flowchart TB
@@ -72,16 +73,13 @@ flowchart TB
 
   ROOT -->|onboarded| TODAY
   ROOT -->|first run| ONB
-  LAYOUT -->|trial notice| PAYWALL
-  ONB -->|start locked| PAYWALL
   ONB -->|done| TODAY
 
   TODAY -->|finish, milestone, grid| SHARE
   TODAY -->|no attempt or start another| CHALLENGES
-  TODAY -->|trial banner| PAYWALL
   TODAY -->|day slipped| RESTART
   TODAY -->|note task| NOTE
-  TODAY -.gate: startAttempt.-> PAYWALL
+  TODAY -.grid share not purchased.-> PAYWALL
 
   PROGRESS -->|history| ATTEMPTS
   PROGRESS -->|milestone or grid| SHARE
@@ -89,7 +87,6 @@ flowchart TB
 
   PHOTOS -->|compare| COMPARE
   PHOTOS -->|thumbnail| PHOTO
-  PHOTOS -.gate: checkIn.-> PAYWALL
 
   SETTINGS -->|not purchased| PAYWALL
   SETTINGS --> CHALLENGES
@@ -106,14 +103,12 @@ flowchart TB
   RESTART -->|backfill| DAY
   RESTART -->|adjust| CHALLENGES
   RESTART -->|started| TODAY
-  RESTART -.gate: startAttempt.-> PAYWALL
 
   ATTEMPTS --> ATTEMPT
   ATTEMPT -->|grid| SHARE
 
   CHALLENGES -->|start| START
   CHALLENGES -->|create, edit, duplicate| EDIT
-  CHALLENGES -.gates: start, create, import.-> PAYWALL
   START -->|success| TODAY
 
   PHOTO -->|share| SHARE
@@ -136,8 +131,6 @@ Providers (theme, i18n) and the Stack registry.
 - Boot: splash held while loading; a boot error shows a retry state.
 - Re-evaluates the day every 30 seconds and on foregrounding (custom day
   end, D11).
-- Once per logical day in the last 3 trial days, offers the paywall
-  (reason `notice`) after acknowledgment; always dismissible.
 
 ### Tabs — `src/app/(tabs)/_layout.tsx`
 
@@ -151,7 +144,7 @@ First-run setup, four steps, designed to finish in under a minute.
 Serves UC-1, UC-7, UC-14, UC-18.
 
 - Step dots with accessibility labels; back button after step 1;
-  continue / begin button with loading state; a trial-days footnote.
+  continue / begin button with loading state.
 - Step 1 challenge: choice cards from the built-in templates (75 Hard
   preselected), with a "custom later" note.
 - Step 2 difficulty: choice cards from the challenge's difficulties, the
@@ -160,8 +153,7 @@ Serves UC-1, UC-7, UC-14, UC-18.
   a day-end segmented control (midnight, +1h, +2h, +3h offsets).
 - Step 4 reminders: end-of-day and morning check-in toggles, both on by
   default; the morning time field appears when on; a permission note.
-- A locked start redirects to `/paywall` (reason `locked`); success
-  replaces the stack with `/today`.
+- Success replaces the stack with `/today`.
 
 ## Tab screens
 
@@ -174,7 +166,7 @@ UC-11, UC-15, UC-18, UC-20.
 - Completed attempt → congratulations card (duration), share-finish grid
   button, start-another button.
 - Scheduled attempt (starts tomorrow) → "starts in N days" card with a
-  start-now button, gated (`startAttempt`).
+  start-now button.
 - Failed attempt → failure card (day and date) with a restart button,
   plus a clock-warning banner when the device clock moved.
 - Active attempt: pull-to-refresh syncs Health when enabled; eyebrow with
@@ -184,10 +176,11 @@ UC-11, UC-15, UC-18, UC-20.
   milestone share button on milestone days, or a "day ends at" caption;
   the day checklist (editable); the day note (2000 chars, saved on
   blur, draft reset per day).
-- Check-ins and the note are gated (`checkIn`); the trial banner shows
-  days left (or the expired state) with an unlock button.
+- Check-ins, the note and everything else on the screen are free
+  (UC-18).
 - Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
-  `/challenges`, `/restart`, `/paywall`.
+  `/challenges`, `/restart`; the completed-state grid share is gated
+  (UC-20).
 
 ### `/progress` — `src/app/(tabs)/progress.tsx`
 
@@ -198,7 +191,7 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
   buttons (reached primary, upcoming secondary, locked disabled), a
   share-grid button, the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
-- No gate: sharing and history stay available after trial expiry.
+- Milestone share is free; the share-grid button is gated (UC-20).
 - Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,
   grid).
 
@@ -208,8 +201,7 @@ Progress photo timeline, grouped by attempt. Serves UC-10.
 
 - Title row shows a Compare button once two photos exist.
 - "Add today's photo" appears when the attempt is active and today is
-  open; it is gated (`checkIn`) — capturing a new photo needs the unlock,
-  browsing does not.
+  open; capturing a new photo is free, like browsing.
 - Empty state when no photos; otherwise a 3-column thumbnail grid with
   day labels and accessibility labels.
 - Out: `/photos/compare`, `/photos/[id]`.
@@ -226,16 +218,16 @@ UC-25.
 ### `/reading/add` — `src/app/reading/add.tsx`
 
 Widget destination for adding a book to today's eligible task. Selects a task
-when several tasks opt in, uses the engine-resolved day key and existing
-check-in gate, and never changes task progress.
+when several tasks opt in, uses the engine-resolved day key, and never
+changes task progress.
 
 ### `/settings` — `src/app/(tabs)/settings.tsx`
 
 Four list sections: purchase, challenges, day, app. Serves UC-7,
 UC-14, UC-15, UC-17 – UC-20.
 
-- Purchase: lifetime-unlock status row (unpurchased opens `/paywall`
-  with reason `settings`), restore with an alert result.
+- Purchase: lifetime-unlock status row (free opens `/paywall`),
+  restore with an alert result.
 - Challenges: challenges list, attempt history, "end attempt" (only with
   an active attempt; confirmation alert).
 - Day: day end, reminders, Apple Health rows with their current values.
@@ -253,7 +245,7 @@ A single day of the active attempt, editable for backfill. Serves UC-8
 - Status card: day number, passed / open / not passed, tasks done.
 - A backfill banner appears on any past day before today.
 - Day checklist in editable mode; note card when a note exists.
-- No gate: backfill and viewing never lock (UC-20).
+- No gate: backfill and viewing are free (UC-18).
 - In: from `/progress` (recent days), `/restart` (backfill button).
 
 ### `/note` — `src/app/note.tsx` (modal)
@@ -263,7 +255,7 @@ Editor for a note task of one day. Serves UC-2.
 - Missing task or dayKey → not-found empty state.
 - Day name, task title and description (localized), multiline text field
   (2000 chars, autofocus), save button with loading; success pops back.
-- No gate of its own: the checklist action that opens it is the gate.
+- No gate: opening and saving are free.
 
 ### `/restart` — `src/app/restart.tsx` (modal)
 
@@ -274,7 +266,7 @@ Serves UC-5, UC-8.
 - Eyebrow, title, progress copy ("N days done"), a backfill card
   (log the forgotten day → `/day/[dayKey]`), an adjust card (`/challenges`),
   footer buttons to start Day 1 today or tomorrow.
-- Starting a new attempt is gated (`startAttempt`).
+- No gate: restarting is free (UC-18).
 - In: from `/today` when a day slipped.
 
 ### `/attempts` — `src/app/attempts/index.tsx`
@@ -284,7 +276,7 @@ Attempt history. Serves UC-6.
 - Empty state when no attempts; otherwise an intro line and one row per
   attempt: number + challenge name, difficulty + start date, status
   (active / completed / failed / abandoned).
-- No gate (UC-20). Out: `/attempts/[id]`.
+- No gate (UC-18). Out: `/attempts/[id]`.
 
 ### `/attempts/[id]` — `src/app/attempts/[id].tsx`
 
@@ -294,13 +286,13 @@ One attempt, read-only, always available. Serves UC-6, UC-11.
   name).
 - Range (start date → end date, or "ongoing") and difficulty, the
   attempt overview (heatmap and stats), and a share-grid button →
-  `/share?kind=grid`.
+  `/share?kind=grid`, gated (UC-20).
 
 ## Challenges
 
 ### `/challenges` — `src/app/challenges/index.tsx`
 
-Challenge library. Serves UC-1, UC-12, UC-13, UC-20.
+Challenge library. Serves UC-1, UC-12, UC-13.
 
 - Two sections: built-in templates, and "yours" (empty state when no
   custom challenges).
@@ -310,9 +302,7 @@ Challenge library. Serves UC-1, UC-12, UC-13, UC-20.
   (custom / built-in respectively), delete (confirmation).
 - Footer: create, import (document picker; validated on read with
   errors surfaced as alerts).
-- Gates: start (`startAttempt`), create/edit/duplicate (`createChallenge`),
-  import (`importChallenge`); locked actions open `/paywall` with
-  reason `locked`.
+- No gate: starting, creating, editing and importing are free (UC-18).
 
 ### `/challenges/start` — `src/app/challenges/start.tsx` (modal)
 
@@ -323,8 +313,7 @@ Start flow. Serves UC-1.
   attempt will be archived.
 - Difficulty choice cards when the challenge has more than one; start
   today or tomorrow (long-form dates); start button with loading.
-- Gate is upstream (`startAttempt` on `/challenges`); success pops the
-  stack to `/today`.
+- Success pops the stack to `/today`.
 
 ### `/challenges/edit` — `src/app/challenges/edit.tsx` (modal)
 
@@ -341,7 +330,7 @@ Serves UC-12, UC-13.
   with a rollback-days stepper when rollback is chosen.
 - Validation failures alert with a list of errors; save button with
   loading; success pops back.
-- Gate is upstream (`createChallenge`).
+- No gate: editing and saving are free.
 
 ## Photos and sharing
 
@@ -354,7 +343,7 @@ One progress photo. Serves UC-10, UC-11.
 - Share (→ `/share` with `kind: 'photo'`) and delete (confirmation
   alert) actions.
 - Missing photo or attempt → not-found empty state.
-- No gate (UC-20).
+- No gate: photo sharing is free (UC-18).
 
 ### `/photos/compare` — `src/app/photos/compare.tsx`
 
@@ -365,7 +354,7 @@ Before/after comparison. Serves UC-10, UC-11.
   defaults to the first and latest photo.
 - Share → `/share` with `kind: 'compare'`.
 - Fewer than two photos or a missing pick → empty state.
-- No gate (UC-20).
+- No gate: compare sharing is free (UC-18).
 
 ### `/share` — `src/app/share.tsx` (modal)
 
@@ -376,21 +365,21 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
   streak).
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
-- No gate (UC-20): sharing never locks.
+- The grid kind is reached only through `useGate` (UC-20); the modal
+  itself has no gate.
 
 ## Purchase and settings
 
 ### `/paywall` — `src/app/paywall.tsx` (modal)
 
-Trial and unlock. Serves UC-18 – UC-20.
+Grid-share unlock. Serves UC-19, UC-20.
 
-- A `reason` param tunes the headline: `notice` (the once-a-day notice),
-  `banner` (trial banner on today), `locked` (a gated action), `settings`.
+- Opened by `useGate('share')` from a grid-share button, or from the
+  Settings purchase row.
 - Purchased → thank-you state with a done button.
-- Otherwise: card with feature list, StoreKit price (loading /
-  unavailable / retry states), buy button (pending and error alerts),
-  restore (not-found alert), terms, a "your data stays" note with the
-  trial length, and "Not now" (back).
+- Otherwise: card with a grid-sharing feature list, StoreKit price
+  (loading / unavailable / retry states), buy button (pending and error
+  alerts), restore (not-found alert), terms, and "Not now" (back).
 
 ### `/settings/day-end` — `src/app/settings/day-end.tsx`
 
@@ -435,11 +424,11 @@ Privacy promises and purchase terms, as plain cards. Serves UC-22.
 
 Developer tools, dev builds only. Serves UC-23.
 
-- In dev builds only: shift the app clock, simulate trial expiry, restart
-  the trial, seed demo history, wipe all data. In production builds the
+- In dev builds only: shift the app clock, seed demo history, wipe all
+  data. In production builds the
   settings row is hidden, the route shows a locked empty state, and every
   action no-ops (`DEV_TOOLS_ENABLED = __DEV__` in `src/services/clock.ts`).
 - Warning card, clock section (simulated time, app state, offset
-  buttons), trial section (expire / reset trial), data section (seed
+  buttons), data section (seed
   demo history, wipe all data with a confirmation alert; wiping returns
   to `/`).

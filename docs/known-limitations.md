@@ -20,7 +20,7 @@ described in the README.
    matching, reminder planning, widget summary) is unit tested.
 4. **Screens have no automated UI tests.** Engine, entitlement, schema,
    repositories (real SQL via `node:sqlite`), reminder planner, Health
-   matcher, widget summary, share-grid sizing and theme contrast are covered (219 tests).
+   matcher, widget summary, share-grid sizing and theme contrast are covered (207 tests).
 
 ## Product trade-offs (accepted for v1)
 
@@ -31,10 +31,9 @@ described in the README.
 6. **Changing the day end moves "today" immediately.** Check-ins already
    logged keep their day; if the new setting puts "now" on the previous
    day, logs for the later day wait until it comes back around.
-7. **Trial expiry can end a Hard streak.** After the trial, check-ins are
-   gated, so an unpaid Hard attempt fails the next day. Mitigations: the
-   trial ends at a day boundary (never mid-day), a gentle paywall shows
-   once a day in the last 3 days, and history is never touched.
+7. **Removed by plan 013.** The trial no longer exists (D14): the app is
+   free forever and only the grid share is paid, so no expiry can end
+   a streak. Kept as a placeholder to keep numbering stable.
 8. **Purchases are trusted on device.** StoreKit 2 verifies transactions
    locally; there is no server receipt validation (no backend by design). A
    refunded purchase is not revoked automatically (the cached Keychain flag
@@ -42,7 +41,7 @@ described in the README.
 9. **Keychain persistence across reinstall is iOS behaviour, not a
    guarantee.** Apple has kept Keychain items after app deletion for years
    but does not document it as permanent. A user who resets their device
-   gets a new trial.
+   loses the purchase record; Restore Purchases recovers it.
 10. **Reminders are scheduled 7 days ahead** (iOS allows 64 pending). If the
     app is not opened for a week, reminders stop until the next launch.
 11. **Widgets refresh when the app writes a new summary** and at the day
