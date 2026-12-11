@@ -130,7 +130,8 @@ Providers (theme, i18n) and the Stack registry.
 
 ### Tabs — `src/app/(tabs)/_layout.tsx`
 
-Bottom bar with five tabs: today, progress, photos, library (Reading), settings.
+The bottom bar shows five icons for Today, Progress, Photos, Reading, and
+Settings. VoiceOver uses the localized tab names.
 
 ## Onboarding
 
