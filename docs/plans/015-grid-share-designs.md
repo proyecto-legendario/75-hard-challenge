@@ -7,7 +7,10 @@ created: 2026-12-10
 # 015 — Progress grid share designs
 
 Add four portrait designs to the progress-grid share preview for the selected
-attempt. Classic is selected initially. The lifetime unlock from plan 014
+attempt. Browse the full-card previews by swiping left or right in the
+carousel. Classic opens first, and four pagination dots show the active page.
+The page indicator exposes the current design name and previous/next actions
+to VoiceOver. The lifetime unlock from plan 014
 covers every design. The same attempt insights are visible in Progress without
 an unlock.
 
@@ -33,7 +36,7 @@ uses a checkerboard that stays outside the capture. Offer an optional local
 photo in the preview and export the combined image when a photo is selected.
 Keep the photo and its crop local to the share composer. Use a subtle text
 outline or shadow for legibility on light, dark, and busy photos. Keep the
-design picker, preview controls, and purchase controls outside the capture.
+carousel indicators, preview controls, and purchase controls outside the capture.
 
 ## Attempt insights
 
@@ -83,7 +86,7 @@ flowchart LR
     I --> P["Progress or archived attempt detail"]
     P --> S["Share grid preview"]
     I --> S
-    S --> D{"Choose design"}
+    S --> D{"Swipe through designs"}
     D -->|Classic or Recap| R["Solid preview"]
     D -->|Either transparent variant| O{"Add a photo?"}
     O -->|Skip| T["Transparent preview"]
@@ -119,7 +122,7 @@ flowchart LR
    purchase. This requires no Apple ID and makes no charge. Tap **Done** on
    the confirmation screen if it appears. The mock flag enables the store
    and tapping the button records the purchase in the simulator Keychain.
-3. Open **Progress → Share progress grid**. In the plan 015 preview, select
+3. Open **Progress → Share progress grid**. In the plan 015 preview, swipe to
    each design and tap **Share**, then verify that the iOS share sheet opens
    and the exported PNG matches the preview. Test each transparent design with a clear background and a local photo. Save the PNG to Files
    and check the transparent version over a light and a dark image.
@@ -137,7 +140,7 @@ flowchart LR
 - [ ] Build the three portrait layouts, including the transparent Overlay and
       optional local photo composition. Check phone-size legibility on long and
       custom attempts.
-- [x] Add an accessible bilingual picker with Classic selected initially.
+- [x] Add an accessible carousel with four page indicators and Classic first.
       Preserve the selected design, attempt, and optional photo through the share
       and purchase flows.
 - [ ] Export the selected design as a portrait PNG through the existing iOS

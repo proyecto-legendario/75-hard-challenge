@@ -1,16 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, View, useWindowDimensions } from 'react-native';
+import { createRef, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Alert, ScrollView, View, useWindowDimensions } from 'react-native';
 
-import {
-  Button,
-  EmptyState,
-  Screen,
-  SegmentedControl,
-  ShareCard,
-  Text,
-  type ShareCardContent,
-} from '@/components';
+import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } from '@/components';
 import {
   ShareTransparencyPreview,
   isGridOverlay,
@@ -22,9 +14,11 @@ import { isUnlocked } from '@/entitlement/machine';
 import { calculateAttemptInsights } from '@/features/attemptInsights';
 import { useI18n } from '@/i18n';
 import { photoUri, pickPhoto } from '@/services/photos';
-import { shareView } from '@/services/share';
+import { shareView, type ShareableRef } from '@/services/share';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
+
+const GRID_DESIGNS = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
 
 type Params = {
   /** milestone | grid | photo | compare */
@@ -55,10 +49,22 @@ export default function Share() {
   const materials = useAppStore((s) => s.materials);
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const ref = useRef<ComponentRef<typeof View>>(null);
+  const carousel = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [gridRefs] = useState<Record<GridShareDesignId, ShareableRef>>(() => ({
+    classic: createRef<ComponentRef<typeof View>>(),
+    recap: createRef<ComponentRef<typeof View>>(),
+    overlayWhite: createRef<ComponentRef<typeof View>>(),
+    overlayBlack: createRef<ComponentRef<typeof View>>(),
+  }));
   const [sharing, setSharing] = useState(false);
-  const [design, setDesign] = useState<GridShareDesignId>('classic');
+  const [page, setPage] = useState(0);
+  const design = GRID_DESIGNS[page];
+  const pageWidth = width - theme.space.lg * 2;
   const [backgroundPhoto, setBackgroundPhoto] = useState<string>();
-  const [loadedBackground, setLoadedBackground] = useState<string>();
+  const backgroundPhotoRef = useRef<string>(undefined);
+  const [loadedBackgrounds, setLoadedBackgrounds] = useState<
+    Partial<Record<GridShareDesignId, string>>
+  >({});
   const [pickingPhoto, setPickingPhoto] = useState(false);
   const [gridAttemptId] = useState(() => params.attemptId ?? currentAttempt?.id);
   const [archived, setArchived] = useState<Awaited<ReturnType<typeof loadAttemptDetail>>>(null);
@@ -179,7 +185,6 @@ export default function Share() {
             },
           }
         : {}),
-      photoUri: isGridOverlay(design) ? backgroundPhoto : undefined,
     };
   };
 
@@ -192,7 +197,8 @@ export default function Share() {
     );
   }
 
-  const scale = Math.min(1, (width - theme.space.lg * 2) / theme.sizes.shareCardWidth);
+  const scale = Math.min(1, pageWidth / theme.sizes.shareCardWidth);
+  const previewHeight = theme.sizes.shareCardHeight * scale;
   const isGrid = content.kind === 'grid';
   const isOverlay = isGrid && isGridOverlay(content.design);
   const transparent = isOverlay && !backgroundPhoto;
@@ -203,7 +209,7 @@ export default function Share() {
     }
     setSharing(true);
     try {
-      await shareView(ref, t('share.title'), transparent);
+      await shareView(isGrid ? gridRefs[design] : ref, t('share.title'), transparent);
     } catch {
       Alert.alert(t('error.title'), t('share.failed'));
     } finally {
@@ -212,7 +218,8 @@ export default function Share() {
   };
 
   const setPhoto = (uri?: string) => {
-    setLoadedBackground(undefined);
+    backgroundPhotoRef.current = uri;
+    setLoadedBackgrounds({});
     setBackgroundPhoto(uri);
   };
 
@@ -228,6 +235,52 @@ export default function Share() {
     }
   };
 
+  const designNames = [
+    t('share.designClassic'),
+    t('share.designRecap'),
+    t('share.designOverlayWhite'),
+    t('share.designOverlayBlack'),
+  ];
+  const moveToPage = (index: number) => {
+    const next = Math.min(GRID_DESIGNS.length - 1, Math.max(0, index));
+    setPage(next);
+    carousel.current?.scrollTo({ x: next * pageWidth, animated: false });
+  };
+  const renderPreview = (card: ShareCardContent) => (
+    <View style={{ width: pageWidth, alignItems: 'center', height: previewHeight }}>
+      <View style={{ transform: [{ scale }], transformOrigin: 'top' }}>
+        {card.kind === 'grid' && isGridOverlay(card.design) && !card.photoUri ? (
+          <ShareTransparencyPreview />
+        ) : null}
+        <ShareCard
+          ref={card.kind === 'grid' ? gridRefs[card.design] : ref}
+          content={card}
+          brand={APP_CONFIG.displayName}
+          accessibilityLabel={t('share.previewLabel')}
+          onBackgroundLoad={() => {
+            if (
+              card.kind === 'grid' &&
+              card.photoUri &&
+              card.photoUri === backgroundPhotoRef.current
+            ) {
+              setLoadedBackgrounds((previous) => ({ ...previous, [card.design]: card.photoUri }));
+            }
+          }}
+          onBackgroundError={() => {
+            if (
+              card.kind !== 'grid' ||
+              !card.photoUri ||
+              card.photoUri !== backgroundPhotoRef.current
+            )
+              return;
+            setPhoto();
+            Alert.alert(t('error.title'), t('share.failed'));
+          }}
+        />
+      </View>
+    </View>
+  );
+
   return (
     <Screen
       footer={
@@ -235,46 +288,83 @@ export default function Share() {
           label={t(isGrid && !gridUnlocked ? 'progress.unlockGridShare' : 'share.action')}
           icon="square.and.arrow.up"
           loading={sharing}
-          disabled={pickingPhoto || (isOverlay && backgroundPhoto !== loadedBackground)}
+          disabled={pickingPhoto || (isOverlay && backgroundPhoto !== loadedBackgrounds[design])}
           onPress={() => void onShare()}
           block
         />
       }
     >
-      {isGrid ? (
-        <SegmentedControl
-          accessibilityLabel={t('share.designLabel')}
-          options={[
-            { value: 'classic', label: t('share.designClassic') },
-            { value: 'recap', label: t('share.designRecap') },
-            { value: 'overlayWhite', label: t('share.designOverlayWhite') },
-            { value: 'overlayBlack', label: t('share.designOverlayBlack') },
-          ]}
-          wrap
-          value={design}
-          onChange={(next) => {
-            if (next === design || sharing || pickingPhoto) return;
-            setLoadedBackground(undefined);
-            setDesign(next);
-          }}
-        />
-      ) : null}
-      <View style={{ alignItems: 'center', height: theme.sizes.shareCardHeight * scale }}>
-        <View style={{ transform: [{ scale }], transformOrigin: 'top' }}>
-          {transparent ? <ShareTransparencyPreview /> : null}
-          <ShareCard
-            ref={ref}
-            content={content}
-            brand={APP_CONFIG.displayName}
-            accessibilityLabel={t('share.previewLabel')}
-            onBackgroundLoad={() => setLoadedBackground(backgroundPhoto)}
-            onBackgroundError={() => {
-              setPhoto();
-              Alert.alert(t('error.title'), t('share.failed'));
+      {content.kind === 'grid' ? (
+        <View style={{ gap: theme.space.sm }}>
+          <ScrollView
+            ref={carousel}
+            horizontal
+            pagingEnabled
+            directionalLockEnabled
+            contentInsetAdjustmentBehavior="never"
+            showsHorizontalScrollIndicator={false}
+            scrollEnabled={!sharing && !pickingPhoto}
+            scrollEventThrottle={16}
+            onScroll={({ nativeEvent }) => {
+              const index = Math.round(nativeEvent.contentOffset.x / pageWidth);
+              setPage(Math.min(GRID_DESIGNS.length - 1, Math.max(0, index)));
             }}
-          />
+            style={{ width: pageWidth, height: previewHeight }}
+          >
+            {GRID_DESIGNS.map((option) => (
+              <View
+                key={option}
+                accessibilityElementsHidden={option !== design}
+                importantForAccessibility={option === design ? 'auto' : 'no-hide-descendants'}
+              >
+                {renderPreview({
+                  ...content,
+                  design: option,
+                  photoUri: isGridOverlay(option) ? backgroundPhoto : undefined,
+                })}
+              </View>
+            ))}
+          </ScrollView>
+          <View
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel={t('share.designLabel')}
+            accessibilityValue={{
+              min: 1,
+              max: GRID_DESIGNS.length,
+              now: page + 1,
+              text: designNames[page],
+            }}
+            accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+            onAccessibilityAction={({ nativeEvent }) => {
+              if (sharing || pickingPhoto) return;
+              moveToPage(page + (nativeEvent.actionName === 'increment' ? 1 : -1));
+            }}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: theme.space.sm,
+              minHeight: theme.space.xl,
+            }}
+          >
+            {GRID_DESIGNS.map((option) => (
+              <View
+                key={option}
+                style={{
+                  width: option === design ? theme.space.lg : theme.space.sm,
+                  height: theme.space.sm,
+                  borderRadius: theme.radii.pill,
+                  backgroundColor:
+                    option === design ? theme.colors.accent : theme.colors.borderStrong,
+                }}
+              />
+            ))}
+          </View>
         </View>
-      </View>
+      ) : (
+        renderPreview(content)
+      )}
       {isOverlay ? (
         <View style={{ gap: theme.space.sm }}>
           {!backgroundPhoto ? (

@@ -73,7 +73,8 @@ delete); "Compare" → `/photos/compare` (pick before/after → share).
 Preview the card (milestone, grid, photo or compare), then open the iOS
 share sheet. Grid sharing offers Classic, black-background Recap, and two
 transparent designs with white or black text. Both export a transparent
-portrait PNG or a composite with a photo chosen on the device.
+portrait PNG or a composite with a photo chosen on the device. Swipe the
+preview to change designs and tap Share to export the current card.
 
 ## F7 — Challenges (`/challenges`)
 
