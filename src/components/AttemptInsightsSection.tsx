@@ -51,7 +51,7 @@ export function AttemptInsightsSection({ insights }: { insights: AttemptInsights
             ))}
             {topGenres.length > 0 && totalPages !== null ? (
               <Text variant="callout">
-                {t('insights.totalPages', { pages: formatNumber(totalPages) })}
+                {t('insights.totalPages')}: {formatNumber(totalPages)}
               </Text>
             ) : null}
             {topGenres.length === 0 ? (

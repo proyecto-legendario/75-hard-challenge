@@ -160,7 +160,10 @@ export default function Share() {
       water:
         averageWaterLiters === null
           ? undefined
-          : t('insights.waterValue', { liters: i18n.formatNumber(averageWaterLiters) }),
+          : {
+              label: t('insights.waterAverage'),
+              value: t('insights.waterValue', { liters: i18n.formatNumber(averageWaterLiters) }),
+            },
       ...(topGenres.length > 0
         ? {
             topGenres: {
@@ -169,7 +172,7 @@ export default function Share() {
               pages:
                 totalPages === null
                   ? undefined
-                  : t('insights.totalPages', { pages: i18n.formatNumber(totalPages) }),
+                  : { label: t('insights.totalPages'), value: i18n.formatNumber(totalPages) },
             },
           }
         : {}),

@@ -154,7 +154,7 @@ export const en = {
   'insights.waterValue': '{liters} L/day',
   'insights.waterDays': 'Days with water logs: {count}',
   'insights.noWater': 'No water logged yet.',
-  'insights.totalPages': 'Total pages: {pages}',
+  'insights.totalPages': 'Total pages',
   'insights.topGenres': 'Top reads',
   'insights.genreCount': 'Entries: {count}',
   'insights.noReading': 'No reading categories logged yet.',

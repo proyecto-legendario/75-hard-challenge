@@ -54,7 +54,14 @@ export function ShareCard({
   const overlayInk = theme.isDark ? 'text' : 'surface';
 
   const footer = (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: content.kind === 'grid' && !overlay ? 'auto' : undefined,
+      }}
+    >
       <Text
         variant="label"
         color={overlay ? overlayInk : 'textMuted'}

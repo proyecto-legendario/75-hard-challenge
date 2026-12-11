@@ -10,6 +10,11 @@ import { fitShareGrid } from './shareGridLayout';
 
 export type GridShareDesignId = 'classic' | 'recap' | 'overlay';
 
+interface GridMetric {
+  label: string;
+  value: string;
+}
+
 export interface GridShareContent {
   kind: 'grid';
   design: GridShareDesignId;
@@ -18,9 +23,9 @@ export interface GridShareContent {
   goal: string;
   headline?: string;
   cells: readonly HeatmapCell[];
-  streak: { label: string; value: string };
-  water?: string;
-  topGenres?: { label: string; items: string[]; pages?: string };
+  streak: GridMetric;
+  water?: GridMetric;
+  topGenres?: { label: string; items: string[]; pages?: GridMetric };
   photoUri?: string;
 }
 
@@ -38,13 +43,34 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         textShadowOffset: { width: 0, height: theme.space.xxs },
       }
     : undefined;
+  const longAttempt = content.cells.length > 150;
+  const columns = classic ? (longAttempt ? 18 : 10) : longAttempt ? 22 : overlay ? 15 : 12;
+  const gap = classic ? theme.sizes.heatGap : theme.space.xxs;
+  const cellSize = classic ? theme.space.xl : overlay ? theme.space.md : theme.space.lg;
+  const rows = Math.ceil(content.cells.length / columns);
+  const gridHeight = Math.min(
+    rows * (cellSize + gap) - gap,
+    theme.sizes.shareCardHeight / (overlay ? 5 : 2.8),
+  );
   const grid = fitShareGrid(
     gridFrame.width,
     gridFrame.height,
     content.cells.length,
-    classic ? (content.cells.length > 150 ? 18 : 10) : content.cells.length > 150 ? 22 : 15,
-    classic ? theme.sizes.heatGap : theme.space.xxs,
-    classic ? theme.space.xl : theme.space.md,
+    columns,
+    gap,
+    cellSize,
+  );
+  const valueStyle = [shadow, { fontWeight: theme.type.heading.fontWeight }];
+  const labelStyle = overlay ? [shadow, { opacity: 0.85 }] : undefined;
+  const metric = ({ label, value }: GridMetric) => (
+    <View key={label}>
+      <Text variant="caption" color={muted} style={labelStyle} maxFontSizeMultiplier={1}>
+        {label}
+      </Text>
+      <Text variant="bodyStrong" color={ink} style={valueStyle} maxFontSizeMultiplier={1}>
+        {value}
+      </Text>
+    </View>
   );
 
   return (
@@ -80,7 +106,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           >
             {content.completed}
           </Text>
-          <Text variant="bodyStrong" color={muted} style={shadow} maxFontSizeMultiplier={1}>
+          <Text variant="caption" color={muted} style={labelStyle} maxFontSizeMultiplier={1}>
             {content.goal}
           </Text>
         </View>
@@ -90,11 +116,9 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           setGridFrame({ width: layout.width, height: layout.height });
         }}
         style={{
-          flex: overlay ? undefined : 1,
-          height: overlay ? theme.sizes.shareCardHeight / 4 : undefined,
-          minHeight: 0,
-          justifyContent: 'center',
-          alignItems: classic ? 'center' : 'flex-start',
+          height: Math.max(0, gridHeight),
+          flexShrink: 1,
+          alignItems: 'flex-start',
         }}
       >
         {gridFrame.height > 0 ? (
@@ -108,29 +132,19 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         ) : null}
       </View>
       <View style={{ gap: theme.space.sm }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm }}>
-          <Text variant="bodyStrong" color={ink} style={shadow} maxFontSizeMultiplier={1}>
-            {content.streak.value} · {content.streak.label}
-          </Text>
-          {content.water ? (
-            <Text variant="callout" color={ink} style={shadow} maxFontSizeMultiplier={1}>
-              {content.water}
-            </Text>
-          ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
+          {metric(content.streak)}
+          {content.water ? metric(content.water) : null}
         </View>
         {content.topGenres ? (
           <View style={{ gap: theme.space.xxs }}>
-            <Text variant="caption" color={muted} style={shadow} maxFontSizeMultiplier={1}>
+            <Text variant="caption" color={muted} style={labelStyle} maxFontSizeMultiplier={1}>
               {content.topGenres.label}
             </Text>
-            <Text variant="caption" color={ink} style={shadow} maxFontSizeMultiplier={1}>
+            <Text variant="bodyStrong" color={ink} style={valueStyle} maxFontSizeMultiplier={1}>
               {content.topGenres.items.join(' · ')}
             </Text>
-            {content.topGenres.pages ? (
-              <Text variant="caption" color={muted} style={shadow} maxFontSizeMultiplier={1}>
-                {content.topGenres.pages}
-              </Text>
-            ) : null}
+            {content.topGenres.pages ? metric(content.topGenres.pages) : null}
           </View>
         ) : null}
       </View>

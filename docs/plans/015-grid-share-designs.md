@@ -21,10 +21,13 @@ Make the completed-day count the largest number on each card and place it
 next to the goal for context. Follow it with the grid as visual evidence
 of the work, then close with the streak, hydration, and reading highlights.
 Recap adds a milestone line at halfway or completion using actual attempt
-data. Keep the accent focused on the grid and milestone, with enough space
-around the insights for a quick read on a phone. Classic gives the grid
-more room. Recap and Overlay use compact cells while preserving all days.
-Check both languages, including long challenge names and genre labels.
+data. Keep the headline, grid, and insights close together. Size the grid
+area to its rows within the portrait layout so it does not introduce a
+large gap above or below the cells. Use bold values for streak, water
+average, reading categories, and page count. Keep their labels smaller and
+muted, with enough contrast over photos. Classic gives the grid more room.
+Recap and Overlay use compact cells while preserving all days. Check both
+languages, including long challenge names and genres.
 
 Overlay exports with real alpha around the content. The transparent preview
 uses a checkerboard that stays outside the capture. Offer an optional local
@@ -54,21 +57,21 @@ edits to reading or water logs produce the same figures on both surfaces.
 
 ## Screen layouts
 
-Examples are schematic. The dashed region represents transparent output.
+Examples are schematic. Values use bold type in the card. The dotted region represents transparent output.
 
 ```text
 PROGRESS                   CLASSIC / RECAP           OVERLAY PNG
 Challenge · 32 of 75       Challenge                 . . . . . . . . . .
-[Full progress grid]       32  of 75 days completed  .   open photo    .
-                           [Full or compact grid]    .   area          .
-Attempt insights                                     .                 .
-Water avg. 3.1 L/day       12-day streak · 3.1 L/day . 32 of 75 days   .
-24 days with water logs    Top reads                 . [Compact grid]  .
-Top reads                  History · Science         . 12-day streak   .
-History        8 entries   · Biography               . 3.1 L/day       .
-Science        5 entries   Total pages: 240          . Top reads       .
-Biography      3 entries                             . History · ...   .
-Total pages: 240                                     . Total pages: 240.
+[Full progress grid]       32  of 75 days completed  .  open photo     .
+                           [Full or compact grid]    .  area           .
+Attempt insights           Best streak  Average water.                 .
+Water avg. 3.1 L/day       12           3.1 L/day    .  32 of 75 days  .
+24 days with water logs    Top reads                 .  [Compact grid] .
+Top reads                  History · Science         .  12 · 3.1 L/day .
+History        8 entries   · Biography               .  Top reads      .
+Science        5 entries   Total pages               .  History · ...  .
+Biography      3 entries   240                       .  Total pages    .
+Total pages: 240                                     .  240            .
                                                      . . . . . . . . . .
 ```
 
