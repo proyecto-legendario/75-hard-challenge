@@ -17,7 +17,7 @@ export default function TabsLayout() {
           backgroundColor: theme.colors.background,
           borderTopColor: theme.colors.border,
         },
-        tabBarLabelStyle: theme.type.caption,
+        tabBarShowLabel: false,
       }}
     >
       <Tabs.Screen
