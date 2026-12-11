@@ -59,6 +59,9 @@ flowchart LR
 Heatmap of the attempt (complete / partial / missed / upcoming, with shapes
 as well as colors), stats, milestone and grid share buttons, the last seven
 days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
+Progress and attempt detail show the top three logged reading categories,
+average water per day with a water entry, and total pages below the category
+list when both are available.
 
 ## F5 — Photos (`/photos`)
 
@@ -67,8 +70,11 @@ delete); "Compare" → `/photos/compare` (pick before/after → share).
 
 ## F6 — Share (`/share`)
 
-Preview of the exact card (milestone, grid, photo or compare), then the iOS
-share sheet. Nothing leaves the device otherwise.
+Preview the card (milestone, grid, photo or compare), then open the iOS
+share sheet. Grid sharing offers Classic, black-background Recap, and two
+transparent designs with white or black text. Both export a transparent
+portrait PNG or a composite with a photo chosen on the device. Swipe the
+preview to change designs and tap Share to export the current card.
 
 ## F7 — Challenges (`/challenges`)
 
@@ -87,16 +93,16 @@ flowchart LR
 
 ## F8 — Paywall (`/paywall`)
 
-The grid composer shows the paywall in place for free users. Purchasing
-or restoring reveals the grid for the selected attempt. “Not now” returns
-to the screen that opened the composer. Settings opens the standalone
-paywall and shows a thank-you state after purchase.
+Free users can choose a design in the grid composer. The unlock button
+opens the purchase form. Return from the form to the selected attempt,
+design, and photo, then tap Share once unlocked. Settings can also open
+the paywall.
 
 ```mermaid
 flowchart LR
-  SHAREGRID["Unlock grid sharing"] --> FORM["Purchase form in share composer"]
-  FORM -->|Purchase or restore| PREVIEW["Selected attempt grid preview"]
-  FORM -->|Not now| BACK["Original screen"]
+  PREVIEW["Grid preview and design picker"] -->|Unlock grid sharing| FORM["/paywall"]
+  FORM -->|Purchase or restore| READY["Same preview with Share enabled"]
+  FORM -->|Cancel| PREVIEW
   SETTINGSROW["Settings purchase row"] --> PAYWALL["/paywall"]
   PAYWALL -->|Purchase or restore| DONE["Thank-you, Done"]
 ```

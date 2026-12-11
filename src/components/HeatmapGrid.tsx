@@ -22,16 +22,18 @@ export function HeatmapGrid({
   cells,
   columns = 15,
   cellSize,
+  cellGap,
   accessibilityLabel,
 }: {
   cells: readonly HeatmapCell[];
   columns?: number;
   /** Fixed size (share cards). Otherwise cells fill the available width. */
   cellSize?: number;
+  cellGap?: number;
   accessibilityLabel: string;
 }) {
   const theme = useTheme();
-  const gap = theme.sizes.heatGap;
+  const gap = cellGap ?? theme.sizes.heatGap;
   const [width, setWidth] = useState(0);
   const size =
     cellSize ??

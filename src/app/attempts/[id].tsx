@@ -2,8 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { Button, EmptyState, LoadingState, Screen, Text } from '@/components';
-import type { AttemptRecord } from '@/data/repositories';
-import type { AttemptEvaluation } from '@/engine/types';
+import { AttemptInsightsSection } from '@/components/AttemptInsightsSection';
+import { calculateAttemptInsights } from '@/features/attemptInsights';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
@@ -16,24 +16,17 @@ export default function AttemptDetail() {
   const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const { id } = useLocalSearchParams<{ id: string }>();
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
+  const materials = useAppStore((s) => s.materials);
   const [state, setState] = useState<
     | { kind: 'loading' }
     | { kind: 'missing' }
-    | { kind: 'ready'; attempt: AttemptRecord; evaluation: AttemptEvaluation }
+    | { kind: 'ready'; detail: NonNullable<Awaited<ReturnType<typeof loadAttemptDetail>>> }
   >({ kind: 'loading' });
 
   useEffect(() => {
     let alive = true;
     loadAttemptDetail(id)
-      .then(
-        (d) =>
-          alive &&
-          setState(
-            d
-              ? { kind: 'ready', attempt: d.attempt, evaluation: d.evaluation }
-              : { kind: 'missing' },
-          ),
-      )
+      .then((d) => alive && setState(d ? { kind: 'ready', detail: d } : { kind: 'missing' }))
       .catch(() => alive && setState({ kind: 'missing' }));
     return () => {
       alive = false;
@@ -48,7 +41,7 @@ export default function AttemptDetail() {
       </Screen>
     );
   }
-  const { attempt, evaluation } = state;
+  const { attempt, evaluation, logs } = state.detail;
   const end = attempt.endedDayKey
     ? i18n.formatDay(attempt.endedDayKey, 'full')
     : t('attempts.ongoing');
@@ -68,6 +61,9 @@ export default function AttemptDetail() {
           {i18n.localize(attempt.difficulty.name)}
         </Text>
         <AttemptOverview evaluation={evaluation} />
+        <AttemptInsightsSection
+          insights={calculateAttemptInsights(attempt, evaluation, logs, materials)}
+        />
         <Button
           label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
           icon="square.and.arrow.up"

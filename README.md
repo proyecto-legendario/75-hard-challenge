@@ -13,8 +13,11 @@ forever; a one-time purchase unlocks sharing your progress grid.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
   streaks, resets, reminders and widgets follow it.
 - Progress photos with before/after, book reading log with summaries and a
-  Reading tab, widget add shortcut, top-genres share card, shareable
-  milestone and grid cards, reminders,
+  Reading tab and widget add shortcut. Progress and attempt history show
+  reading categories, pages logged, and water averages. Share milestone cards
+  or choose Classic, black-background Recap, or a transparent grid with
+  white or black text for grid sharing.
+- Reminders,
   Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.
 
@@ -69,7 +72,9 @@ widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
 The unlock is a **non-consumable** product created in App Store Connect with
 the id in `src/config/product.json` (`iap.productId`). Full steps, sandbox
 testing and review notes: [`docs/app-store.md`](./docs/app-store.md). In a
-dev build you can bypass the store with `EXPO_PUBLIC_MOCK_STORE=1 npm start`.
+dev build, run `EXPO_PUBLIC_MOCK_STORE=1 npm start` and select the
+purchase marked `(dev)` to unlock grid sharing without a charge. See the
+[simulator steps](docs/plans/015-grid-share-designs.md#test-grid-sharing-on-the-ios-simulator).
 
 ### Dev tools
 

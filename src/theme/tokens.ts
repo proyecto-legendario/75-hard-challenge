@@ -55,6 +55,11 @@ export type TypeVariant =
 
 export type Typography = Record<TypeVariant, TextStyle>;
 
+export const shareMonochrome = {
+  black: '#000000',
+  white: '#FFFFFF',
+} as const;
+
 export const spacing = {
   none: 0,
   xxs: 2,

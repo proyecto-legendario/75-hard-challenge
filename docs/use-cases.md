@@ -154,6 +154,8 @@ flowchart LR
   stripped. Timeline per attempt; before/after comparison.
 - **UC-11 Share** — Milestone cards (Day 1, 25, 50, 75), the progress grid,
   a single photo or a before/after pair, rendered to PNG for the share sheet.
+  Grid designs include Classic, black-background Recap, and transparent
+  variants with white or black text and an optional local photo.
 
 ## Customisation
 
@@ -178,9 +180,11 @@ flowchart LR
 - **UC-19 Unlock** — One non-consumable purchase; restore on any device.
   It gates only sharing the progress grid to social media.
 - **UC-20 Share gate** — Today, Progress, and attempt details all open the
-  same grid composer. Free users see “Unlock grid sharing” and can preview
-  the selected attempt after purchase or restore. Photo and milestone cards
-  are free. The full attempt timeline is included in the grid card.
+  same grid composer. Free users can preview the selected attempt and use
+  “Unlock grid sharing” to purchase or restore before exporting. Photo and milestone cards
+  are free. Grid cards include the full timeline and available attempt
+  insights. Reading and hydration insights are free on Progress and attempt
+  history detail.
 
 ## Shell, privacy and tools
 
