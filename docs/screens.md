@@ -6,10 +6,8 @@ cases (`docs/use-cases.md`) it serves. Keep current with the product.
 
 Conventions:
 
-- Gating goes only through `useGate()` →
-  `isUnlocked()` (D14). The only gated feature is the grid share; screens
-  without a gate never lock. `/paywall` is the gate's target, never the
-  gate itself.
+- The grid share composer uses `isUnlocked()` (D14) before rendering
+  an exportable grid. It shows the purchase form in place when locked.
 - All UI strings go through `t()` / `tp()` / `i18n.localize` (D06); all
   styling through theme tokens (see THEMING.md).
 - Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
@@ -20,10 +18,8 @@ Conventions:
 
 ## Navigation graph
 
-Every route and its navigation edges. Solid arrows are normal pushes;
-dashed arrows are gated actions that land on `/paywall` when locked
-(`useGate` → `isUnlocked()`, D14 — grid share only). Back navigation
-(`router.back()`) is not drawn.
+Every route and its navigation edges. The grid unlock form is rendered
+in `/share` for locked grid requests. Back navigation is omitted.
 
 ```mermaid
 flowchart TB
@@ -79,7 +75,6 @@ flowchart TB
   TODAY -->|no attempt or start another| CHALLENGES
   TODAY -->|day slipped| RESTART
   TODAY -->|note task| NOTE
-  TODAY -.grid share not purchased.-> PAYWALL
 
   PROGRESS -->|history| ATTEMPTS
   PROGRESS -->|milestone or grid| SHARE
@@ -365,8 +360,10 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
   streak).
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
-- The grid kind is reached only through `useGate` (UC-20); the modal
-  itself has no gate.
+- Locked grid requests show the purchase form in the modal (UC-20).
+  Purchase or restore reveals the preview for the same attempt. Milestone
+  cards show the milestone and stats with the full timeline reserved for
+  the grid card.
 
 ## Purchase and settings
 
@@ -374,8 +371,8 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 Grid-share unlock. Serves UC-19, UC-20.
 
-- Opened by `useGate('share')` from a grid-share button, or from the
-  Settings purchase row.
+- Opened from the Settings purchase row. The share composer uses the same
+  purchase form for locked grid requests.
 - Purchased → thank-you state with a done button.
 - Otherwise: card with a grid-sharing feature list, StoreKit price
   (loading / unavailable / retry states), buy button (pending and error

@@ -21,7 +21,6 @@ export type ShareCardContent =
       dayNumber: number;
       ofLabel: string;
       headline: string;
-      cells: readonly HeatmapCell[];
       stats: { label: string; value: string }[];
     }
   | {
@@ -118,12 +117,6 @@ export function ShareCard({
             {content.headline}
           </Text>
           <View style={{ flex: 1 }} />
-          <HeatmapGrid
-            cells={content.cells}
-            columns={15}
-            cellSize={Math.floor((inner - 14 * theme.sizes.heatGap) / 15)}
-            accessibilityLabel=""
-          />
           {stats(content.stats)}
         </>
       );

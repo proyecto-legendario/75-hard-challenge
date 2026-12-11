@@ -16,7 +16,7 @@ import {
 import type { DayEvaluation } from '@/engine/types';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { MILESTONES } from '@/features/milestones';
-import { useGate } from '@/features/useGate';
+import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
@@ -27,7 +27,7 @@ export default function Progress() {
   const i18n = useI18n();
   const { t } = i18n;
   const theme = useTheme();
-  const gate = useGate();
+  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const attempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
   const evaluation = useAppStore((s) => s.evaluation);
@@ -94,13 +94,11 @@ export default function Progress() {
               ))}
             </Row>
             <Button
-              label={t('progress.shareGrid')}
+              label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
               icon="square.and.arrow.up"
               variant="secondary"
               block
-              onPress={() =>
-                gate('share', () => router.push({ pathname: '/share', params: { kind: 'grid' } }))
-              }
+              onPress={() => router.push({ pathname: '/share', params: { kind: 'grid' } })}
             />
           </View>
         </Card>
