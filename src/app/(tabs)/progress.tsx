@@ -13,7 +13,9 @@ import {
   Section,
   Text,
 } from '@/components';
+import { AttemptInsightsSection } from '@/components/AttemptInsightsSection';
 import type { DayEvaluation } from '@/engine/types';
+import { calculateAttemptInsights } from '@/features/attemptInsights';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { MILESTONES } from '@/features/milestones';
 import { isUnlocked } from '@/entitlement/machine';
@@ -31,6 +33,8 @@ export default function Progress() {
   const attempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
   const evaluation = useAppStore((s) => s.evaluation);
+  const logs = useAppStore((s) => s.logs);
+  const materials = useAppStore((s) => s.materials);
 
   if (!attempt || !evaluation) {
     return (
@@ -69,6 +73,9 @@ export default function Progress() {
         title={t('tabs.progress')}
       />
       <AttemptOverview evaluation={evaluation} />
+      <AttemptInsightsSection
+        insights={calculateAttemptInsights(attempt, evaluation, logs, materials)}
+      />
 
       <Section title={t('progress.share')}>
         <Card>

@@ -6,8 +6,8 @@ cases (`docs/use-cases.md`) it serves. Keep current with the product.
 
 Conventions:
 
-- The grid share composer uses `isUnlocked()` (D14) before rendering
-  an exportable grid. It shows the purchase form in place when locked.
+- The grid share composer uses `isUnlocked()` (D14) before exporting
+  a grid. The preview opens the purchase form when sharing is locked.
 - All UI strings go through `t()` / `tp()` / `i18n.localize` (D06); all
   styling through theme tokens (see THEMING.md).
 - Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
@@ -18,8 +18,8 @@ Conventions:
 
 ## Navigation graph
 
-Every route and its navigation edges. The grid unlock form is rendered
-in `/share` for locked grid requests. Back navigation is omitted.
+Every route and its navigation edges. The grid preview can open the
+unlock form in `/paywall`. Back navigation is omitted.
 
 ```mermaid
 flowchart TB
@@ -108,6 +108,7 @@ flowchart TB
 
   PHOTO -->|share| SHARE
   COMPARE -->|share| SHARE
+  SHARE -->|unlock grid sharing| PAYWALL
 
   DEV -->|after wipe| ROOT
 ```
@@ -184,7 +185,8 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
 - No attempt → empty state with a link to attempt history.
 - With an attempt: title with eyebrow, attempt overview, milestone
   buttons (reached primary, upcoming secondary, locked disabled), a
-  share-grid button, the last seven closed days (rows open `/day/[dayKey]`;
+  share-grid button, free attempt insights (water average, pages logged,
+  and top reading categories), the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
 - Milestone share is free; the share-grid button is gated (UC-20).
 - Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,
@@ -280,7 +282,7 @@ One attempt, read-only, always available. Serves UC-6, UC-11.
 - Loading and not-found states; runtime header title (attempt number +
   name).
 - Range (start date → end date, or "ongoing") and difficulty, the
-  attempt overview (heatmap and stats), and a share-grid button →
+  attempt overview (heatmap and stats), attempt insights, and a share-grid button →
   `/share?kind=grid`, gated (UC-20).
 
 ## Challenges
@@ -356,12 +358,13 @@ Before/after comparison. Serves UC-10, UC-11.
 Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
-  or milestone headline), grid (progress with days done and best
-  streak).
+  or milestone headline), and grid (attempt progress and available insights).
+- Grid designs are Classic, Recap, and Overlay. Overlay can export with
+  transparency or with a photo selected locally in the composer.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
-- Locked grid requests show the purchase form in the modal (UC-20).
-  Purchase or restore reveals the preview for the same attempt. Milestone
+- Locked grid previews open `/paywall` (UC-20). Returning from purchase
+  or restore preserves the selected attempt, design, and photo. Milestone
   cards show the milestone and stats with the full timeline reserved for
   the grid card.
 
