@@ -49,12 +49,12 @@ export function AttemptInsightsSection({ insights }: { insights: AttemptInsights
                 </Text>
               </Row>
             ))}
-            {totalPages !== null ? (
+            {topGenres.length > 0 && totalPages !== null ? (
               <Text variant="callout">
                 {t('insights.totalPages', { pages: formatNumber(totalPages) })}
               </Text>
             ) : null}
-            {topGenres.length === 0 && totalPages === null ? (
+            {topGenres.length === 0 ? (
               <Text variant="callout" color="textMuted">
                 {t('insights.noReading')}
               </Text>

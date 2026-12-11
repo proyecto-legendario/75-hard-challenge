@@ -17,12 +17,14 @@ an unlock.
 | Recap   | Completed days as the headline, best streak, a compact grid, and the insights footer. Show a halfway message once credited days reach half the duration, and a completion headline only when the attempt is complete. |
 | Overlay | A transparent portrait PNG for layering over a photo, inspired by Strava's sharing format. Use original Hardline typography, a compact grid, and the same insights in a small block with open space around it.        |
 
-Use one headline, one accent color, and clear spacing between the grid and the
-stats. Place the hydration average on one line and keep up to three genre names
-together. Allow names to wrap. For long attempts, give the grid more room in
-Classic and use smaller cells in Recap and Overlay while preserving all days.
-Check the cards at phone size in both languages, including long challenge names
-and genre labels.
+Make the completed-day count the largest number on each card and place it
+next to the goal for context. Follow it with the grid as visual evidence
+of the work, then close with the streak, hydration, and reading highlights.
+Recap adds a milestone line at halfway or completion using actual attempt
+data. Keep the accent focused on the grid and milestone, with enough space
+around the insights for a quick read on a phone. Classic gives the grid
+more room. Recap and Overlay use compact cells while preserving all days.
+Check both languages, including long challenge names and genre labels.
 
 Overlay exports with real alpha around the content. The transparent preview
 uses a checkerboard that stays outside the capture. Offer an optional local
@@ -44,7 +46,7 @@ archived attempt detail as well, using that attempt's own data.
 | Average water per logged day | Sum recorded hydration volume by day and divide by the number of days with a water entry. Include partial days and explicit zero entries, and exclude days without an entry. Show the logged-day count in Progress. Convert the built-in Hard steps from 16 US fl oz and the Medium and Soft steps from 0.5 L. Format the result for the selected language. For custom attempts, use water tasks only when their identity and volume unit are known. |
 | Total pages logged           | Sum the page counts on reading log entries within the window. Omit the metric when no entry has a page count.                                                                                                                                                                                                                                                                                                                                        |
 
-Use active records only and omit unavailable metrics from the exported card.
+Use “Top reads” and “Total pages” in English and “Top lecturas” and “Total paginas” in Spanish on Progress and the share cards. Use active records only and omit unavailable metrics from the exported card.
 Progress explains missing hydration or reading data with a short localized empty
 state. Keep the grid and streak metrics available even when the insights are
 empty. Use a single shared calculation for Progress and the share composer so
@@ -57,16 +59,16 @@ Examples are schematic. The dashed region represents transparent output.
 ```text
 PROGRESS                   CLASSIC / RECAP           OVERLAY PNG
 Challenge · 32 of 75       Challenge                 . . . . . . . . . .
-[Full progress grid]       32 of 75 · 12-day streak   .   open photo    .
+[Full progress grid]       32  of 75 days completed  .   open photo    .
                            [Full or compact grid]    .   area          .
 Attempt insights                                     .                 .
-Water avg. 3.1 L/day       3.1 L/day · 240 pages     . 32 of 75        .
-24 days with water logs    Top reading categories    . [Compact grid]  .
-240 pages logged           History · Science         . 3.1 L/day       .
-Top reading categories     · Biography               . 240 pages       .
-History        8 entries                             . History         .
-Science        5 entries                             . Science         .
-Biography      3 entries                             . Biography       .
+Water avg. 3.1 L/day       12-day streak · 3.1 L/day . 32 of 75 days   .
+24 days with water logs    Top reads                 . [Compact grid]  .
+Top reads                  History · Science         . 12-day streak   .
+History        8 entries   · Biography               . 3.1 L/day       .
+Science        5 entries   Total pages: 240          . Top reads       .
+Biography      3 entries                             . History · ...   .
+Total pages: 240                                     . Total pages: 240.
                                                      . . . . . . . . . .
 ```
 

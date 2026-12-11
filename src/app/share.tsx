@@ -145,33 +145,31 @@ export default function Share() {
           ? t('share.recapHalfway')
           : undefined;
     const streak = design === 'recap' ? evaluation.bestStreak : evaluation.currentStreak;
-    const metrics = [];
-    if (averageWaterLiters !== null) {
-      metrics.push(t('insights.waterValue', { liters: i18n.formatNumber(averageWaterLiters) }));
-    }
-    if (totalPages !== null) {
-      metrics.push(t('insights.totalPages', { pages: i18n.formatNumber(totalPages) }));
-    }
     return {
       kind: 'grid',
       design,
       eyebrow: name,
-      title: t('share.gridTitle', {
-        done: evaluation.creditedDays,
-        total: evaluation.durationDays,
-      }),
+      completed: i18n.formatNumber(evaluation.creditedDays),
+      goal: t('share.gridGoal', { total: i18n.formatNumber(evaluation.durationDays) }),
       headline: design === 'recap' ? recapHeadline : undefined,
       cells: evaluation.timeline,
       streak: {
         label: t(design === 'recap' ? 'progress.bestStreak' : 'progress.currentStreak'),
         value: i18n.formatNumber(streak),
       },
-      metrics,
+      water:
+        averageWaterLiters === null
+          ? undefined
+          : t('insights.waterValue', { liters: i18n.formatNumber(averageWaterLiters) }),
       ...(topGenres.length > 0
         ? {
             topGenres: {
               label: t('insights.topGenres'),
               items: topGenres.map(({ genre }) => genre),
+              pages:
+                totalPages === null
+                  ? undefined
+                  : t('insights.totalPages', { pages: i18n.formatNumber(totalPages) }),
             },
           }
         : {}),

@@ -14,12 +14,13 @@ export interface GridShareContent {
   kind: 'grid';
   design: GridShareDesignId;
   eyebrow: string;
-  title: string;
+  completed: string;
+  goal: string;
   headline?: string;
   cells: readonly HeatmapCell[];
   streak: { label: string; value: string };
-  metrics: string[];
-  topGenres?: { label: string; items: string[] };
+  water?: string;
+  topGenres?: { label: string; items: string[]; pages?: string };
   photoUri?: string;
 }
 
@@ -58,19 +59,31 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         >
           {content.eyebrow}
         </Text>
-        <Text
-          variant={classic || overlay ? 'title' : 'display'}
-          color={ink}
-          style={shadow}
-          maxFontSizeMultiplier={1}
-        >
-          {content.title}
-        </Text>
         {content.headline ? (
-          <Text variant="callout" color="accent" maxFontSizeMultiplier={1}>
+          <Text variant="bodyStrong" color="accent" maxFontSizeMultiplier={1}>
             {content.headline}
           </Text>
         ) : null}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            columnGap: theme.space.sm,
+          }}
+        >
+          <Text
+            variant={overlay ? 'title' : 'display'}
+            color={ink}
+            style={shadow}
+            maxFontSizeMultiplier={1}
+          >
+            {content.completed}
+          </Text>
+          <Text variant="bodyStrong" color={muted} style={shadow} maxFontSizeMultiplier={1}>
+            {content.goal}
+          </Text>
+        </View>
       </View>
       <View
         onLayout={({ nativeEvent: { layout } }) => {
@@ -94,15 +107,17 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           />
         ) : null}
       </View>
-      <View style={{ gap: theme.space.xs }}>
-        <Text variant="bodyStrong" color={ink} style={shadow} maxFontSizeMultiplier={1}>
-          {content.streak.label} · {content.streak.value}
-        </Text>
-        {content.metrics.map((metric) => (
-          <Text key={metric} variant="caption" color={ink} style={shadow} maxFontSizeMultiplier={1}>
-            {metric}
+      <View style={{ gap: theme.space.sm }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm }}>
+          <Text variant="bodyStrong" color={ink} style={shadow} maxFontSizeMultiplier={1}>
+            {content.streak.value} · {content.streak.label}
           </Text>
-        ))}
+          {content.water ? (
+            <Text variant="callout" color={ink} style={shadow} maxFontSizeMultiplier={1}>
+              {content.water}
+            </Text>
+          ) : null}
+        </View>
         {content.topGenres ? (
           <View style={{ gap: theme.space.xxs }}>
             <Text variant="caption" color={muted} style={shadow} maxFontSizeMultiplier={1}>
@@ -111,6 +126,11 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
             <Text variant="caption" color={ink} style={shadow} maxFontSizeMultiplier={1}>
               {content.topGenres.items.join(' · ')}
             </Text>
+            {content.topGenres.pages ? (
+              <Text variant="caption" color={muted} style={shadow} maxFontSizeMultiplier={1}>
+                {content.topGenres.pages}
+              </Text>
+            ) : null}
           </View>
         ) : null}
       </View>

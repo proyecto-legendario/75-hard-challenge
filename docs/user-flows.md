@@ -60,7 +60,8 @@ Heatmap of the attempt (complete / partial / missed / upcoming, with shapes
 as well as colors), stats, milestone and grid share buttons, the last seven
 days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
 Progress and attempt detail show the top three logged reading categories,
-pages logged, and average water per day with a water entry.
+average water per day with a water entry, and total pages below the category
+list when both are available.
 
 ## F5 — Photos (`/photos`)
 

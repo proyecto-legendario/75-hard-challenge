@@ -185,8 +185,8 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
 - No attempt → empty state with a link to attempt history.
 - With an attempt: title with eyebrow, attempt overview, milestone
   buttons (reached primary, upcoming secondary, locked disabled), a
-  share-grid button, free attempt insights (water average, pages logged,
-  and top reading categories), the last seven closed days (rows open `/day/[dayKey]`;
+  share-grid button, free attempt insights (water average, top reads, and
+  total pages below the genre list when available), the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
 - Milestone share is free; the share-grid button is gated (UC-20).
 - Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,
@@ -359,7 +359,8 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
-- Grid designs are Classic, Recap, and Overlay. Overlay can export with
+- Grid designs are Classic, Recap, and Overlay. The completed-day count leads the card, followed by the grid and supporting
+  insights. Overlay can export with
   transparency or with a photo selected locally in the composer.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
