@@ -5,7 +5,7 @@ import { Button, EmptyState, LoadingState, Screen, Text } from '@/components';
 import type { AttemptRecord } from '@/data/repositories';
 import type { AttemptEvaluation } from '@/engine/types';
 import { AttemptOverview } from '@/features/AttemptOverview';
-import { useGate } from '@/features/useGate';
+import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 
@@ -13,7 +13,7 @@ import { useAppStore } from '@/state/appStore';
 export default function AttemptDetail() {
   const i18n = useI18n();
   const { t } = i18n;
-  const gate = useGate();
+  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const { id } = useLocalSearchParams<{ id: string }>();
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const [state, setState] = useState<
@@ -69,14 +69,12 @@ export default function AttemptDetail() {
         </Text>
         <AttemptOverview evaluation={evaluation} />
         <Button
-          label={t('progress.shareGrid')}
+          label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
           icon="square.and.arrow.up"
           variant="secondary"
           block
           onPress={() =>
-            gate('share', () =>
-              router.push({ pathname: '/share', params: { kind: 'grid', attemptId: attempt.id } }),
-            )
+            router.push({ pathname: '/share', params: { kind: 'grid', attemptId: attempt.id } })
           }
         />
       </Screen>

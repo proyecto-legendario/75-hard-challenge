@@ -6,6 +6,8 @@ import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } fr
 import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
 import type { AttemptEvaluation } from '@/engine/types';
+import { isUnlocked } from '@/entitlement/machine';
+import GridSharePaywall from '@/features/GridSharePaywall';
 import { materialsInEvaluationWindow, topGenres } from '@/features/readingLog';
 import { useI18n } from '@/i18n';
 import { photoUri } from '@/services/photos';
@@ -28,11 +30,19 @@ type Params = {
  * rendered to PNG for the iOS share sheet.
  */
 export default function Share() {
+  const params = useLocalSearchParams<Params>();
+  const entitlement = useAppStore((s) => s.entitlement);
+  if (params.kind === 'grid' && !isUnlocked(entitlement, 'share')) {
+    return <GridSharePaywall />;
+  }
+  return <SharePreview params={params} />;
+}
+
+function SharePreview({ params }: { params: Params }) {
   const i18n = useI18n();
   const { t } = i18n;
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const params = useLocalSearchParams<Params>();
   const current = useAppStore((s) => s.evaluation);
   const currentAttempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
@@ -97,7 +107,8 @@ export default function Share() {
       { label: t('progress.bestStreak'), value: String(evaluation.bestStreak) },
     ];
     const day = Number(params.day);
-    if (params.kind === 'milestone' && Number.isInteger(day) && day > 0) {
+    if (params.kind === 'milestone') {
+      if (!Number.isInteger(day) || day < 1 || day > evaluation.durationDays) return null;
       return {
         kind: 'milestone',
         eyebrow: name,
@@ -109,10 +120,10 @@ export default function Share() {
             : day >= evaluation.durationDays
               ? t('share.finish')
               : t('share.milestone', { day }),
-        cells: evaluation.timeline,
         stats,
       };
     }
+    if (params.kind !== 'grid') return null;
     const attemptId = params.attemptId ?? currentAttempt?.id;
     const genres = attemptId
       ? topGenres(materialsInEvaluationWindow(materials, attemptId, evaluation))

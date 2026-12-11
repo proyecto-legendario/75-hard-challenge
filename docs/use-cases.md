@@ -177,9 +177,10 @@ flowchart LR
   photos, widgets, export. No trial, no countdown.
 - **UC-19 Unlock** — One non-consumable purchase; restore on any device.
   It gates only sharing the progress grid to social media.
-- **UC-20 Share gate** — A free user tapping "Share progress grid" sees the
-  paywall; a purchased user opens the share card. Photo share and milestone
-  cards are always free.
+- **UC-20 Share gate** — Today, Progress, and attempt details all open the
+  same grid composer. Free users see “Unlock grid sharing” and can preview
+  the selected attempt after purchase or restore. Photo and milestone cards
+  are free. The full attempt timeline is included in the grid card.
 
 ## Shell, privacy and tools
 

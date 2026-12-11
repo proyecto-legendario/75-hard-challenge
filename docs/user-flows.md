@@ -87,17 +87,18 @@ flowchart LR
 
 ## F8 — Paywall (`/paywall`)
 
-Opened from the grid-share button (free users), or Settings. Shows the
-StoreKit price, a plain one-time-purchase explanation,
-Restore, and "Not now". After purchase: thank-you state.
+The grid composer shows the paywall in place for free users. Purchasing
+or restoring reveals the grid for the selected attempt. “Not now” returns
+to the screen that opened the composer. Settings opens the standalone
+paywall and shows a thank-you state after purchase.
 
 ```mermaid
 flowchart LR
-  SHAREGRID["Share progress grid (free user)"]
-  SETTINGSROW["Settings purchase row"]
-  SHAREGRID & SETTINGSROW --> PAYWALL["/paywall (modal)"]
-  PAYWALL -->|purchased| DONE["Thank-you, Done"]
-  PAYWALL -->|Not now| BACK["Back"]
+  SHAREGRID["Unlock grid sharing"] --> FORM["Purchase form in share composer"]
+  FORM -->|Purchase or restore| PREVIEW["Selected attempt grid preview"]
+  FORM -->|Not now| BACK["Original screen"]
+  SETTINGSROW["Settings purchase row"] --> PAYWALL["/paywall"]
+  PAYWALL -->|Purchase or restore| DONE["Thank-you, Done"]
 ```
 
 ## F9 — Settings (`/settings`)

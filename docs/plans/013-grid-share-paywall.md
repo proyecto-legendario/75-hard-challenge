@@ -66,35 +66,35 @@ check-ins and challenges in `src/app/(tabs)/today.tsx`,
        supersedes D13; index row + entry). Mark plan 008
        `status: superseded-by-013`.
 2. [x] `src/entitlement/`: state machine becomes `free | purchased`; drop
-   `trial_active` / `trial_expired` and the first-launch Keychain date;
-   `GatedFeature` narrows to the grid share; `isUnlocked()` stays the
-   only gate. Missing Keychain value reads as `free` (safe default for
-   existing installs).
+       `trial_active` / `trial_expired` and the first-launch Keychain date;
+       `GatedFeature` narrows to the grid share; `isUnlocked()` stays the
+       only gate. Missing Keychain value reads as `free` (safe default for
+       existing installs).
 3. [x] Un-gate check-ins, new challenges, custom challenge creation, restart
-   and photo share: remove `useGate` calls in `today.tsx`, `photos.tsx`,
-   `challenges/index.tsx`, `restart.tsx`, `DayChecklist.tsx`,
-   `useActionFeedback.ts`.
+       and photo share: remove `useGate` calls in `today.tsx`, `photos.tsx`,
+       `challenges/index.tsx`, `restart.tsx`, `DayChecklist.tsx`,
+       `useActionFeedback.ts`.
 4. [x] Gate the grid share in `progress.tsx` and `attempts/[id].tsx` behind
-   `useGate` / `isUnlocked()`; milestone cards and photo share stay free.
+       `useGate` / `isUnlocked()`; milestone cards and photo share stay free.
 5. [x] Paywall UI at the grid-share action only: existing `/paywall` route
-   with `reason: 'share'`; copy sells grid sharing, not check-ins;
-   bilingual via `t()` (D06), theme tokens only (THEMING.md).
+       with `reason: 'share'`; copy sells grid sharing, not check-ins;
+       bilingual via `t()` (D06), theme tokens only (THEMING.md).
 6. [x] Remove trial UI: countdown banner, expiry notice,
-   `onboarding.trialNote`, trial paywall headlines, trial dev-tools
-   simulation (`dev.trial` group), `settings.trialEnded`.
+       `onboarding.trialNote`, trial paywall headlines, trial dev-tools
+       simulation (`dev.trial` group), `settings.trialEnded`.
 7. [x] `src/config/product.json` + `src/config/app.ts`: remove trial fields
-   (`trialDays`, `paywallNoticeDays`); keep product id and app group.
+       (`trialDays`, `paywallNoticeDays`); keep product id and app group.
 8. [x] Tests: rewrite the entitlement suite (free forever, purchase persists,
-   reinstall reads `free`, grid-share gate on/off); remove
-   trial-countdown and trial-expiry tests; update gated-feature tests.
-   `npm run check` green (typecheck + lint + prettier + jest).
+       reinstall reads `free`, grid-share gate on/off); remove
+       trial-countdown and trial-expiry tests; update gated-feature tests.
+       `npm run check` green (typecheck + lint + prettier + jest).
 9. StoreKit sanity: non-consumable purchase path works with
    `EXPO_PUBLIC_MOCK_STORE=1`; widget summary unaffected.
 10. [x] Docs refresh in the same commit as the work: `AGENTS.md` product
-    invariant line (D12 wording → D14); `README.md` pricing blurb;
-    `docs/app-store.md`; `docs/use-cases.md`; `docs/user-flows.md`;
-    `docs/screens.md`; `docs/known-limitations.md` (trial items).
-    `docs/decisions.md` already carries D14 from item 1.
+        invariant line (D12 wording → D14); `README.md` pricing blurb;
+        `docs/app-store.md`; `docs/use-cases.md`; `docs/user-flows.md`;
+        `docs/screens.md`; `docs/known-limitations.md` (trial items).
+        `docs/decisions.md` already carries D14 from item 1.
 
 ## Risks
 

@@ -17,7 +17,7 @@ import {
 } from '@/components';
 import { DayChecklist, useActionFeedback } from '@/features/DayChecklist';
 import { MILESTONES } from '@/features/milestones';
-import { useGate } from '@/features/useGate';
+import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
@@ -47,7 +47,7 @@ export default function Today() {
   const i18n = useI18n();
   const { t, tp } = i18n;
   const theme = useTheme();
-  const gate = useGate();
+  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const feedback = useActionFeedback();
   const attempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
@@ -85,15 +85,13 @@ export default function Today() {
                 {t('today.completedBody', { days: last.definition.durationDays })}
               </Text>
               <Button
-                label={t('today.shareFinish')}
+                label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
                 icon="square.and.arrow.up"
                 onPress={() =>
-                  gate('share', () =>
-                    router.push({
-                      pathname: '/share',
-                      params: { kind: 'grid', attemptId: last.id },
-                    }),
-                  )
+                  router.push({
+                    pathname: '/share',
+                    params: { kind: 'grid', attemptId: last.id },
+                  })
                 }
               />
             </View>
