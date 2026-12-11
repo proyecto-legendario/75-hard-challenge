@@ -71,9 +71,9 @@ delete); "Compare" → `/photos/compare` (pick before/after → share).
 ## F6 — Share (`/share`)
 
 Preview the card (milestone, grid, photo or compare), then open the iOS
-share sheet. Grid sharing offers Classic, Recap, and Overlay designs.
-Overlay exports a transparent portrait PNG or a composite with a photo
-chosen on the device.
+share sheet. Grid sharing offers Classic, black-background Recap, and two
+transparent designs with white or black text. Both export a transparent
+portrait PNG or a composite with a photo chosen on the device.
 
 ## F7 — Challenges (`/challenges`)
 

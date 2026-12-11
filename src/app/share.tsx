@@ -11,7 +11,11 @@ import {
   Text,
   type ShareCardContent,
 } from '@/components';
-import { ShareTransparencyPreview, type GridShareDesignId } from '@/components/GridShareDesign';
+import {
+  ShareTransparencyPreview,
+  isGridOverlay,
+  type GridShareDesignId,
+} from '@/components/GridShareDesign';
 import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
 import { isUnlocked } from '@/entitlement/machine';
@@ -144,18 +148,17 @@ export default function Share() {
         : evaluation.creditedDays * 2 >= evaluation.durationDays
           ? t('share.recapHalfway')
           : undefined;
-    const streak = design === 'recap' ? evaluation.bestStreak : evaluation.currentStreak;
     return {
       kind: 'grid',
       design,
       eyebrow: name,
       completed: i18n.formatNumber(evaluation.creditedDays),
       goal: t('share.gridGoal', { total: i18n.formatNumber(evaluation.durationDays) }),
-      headline: design === 'recap' ? recapHeadline : undefined,
+      headline: recapHeadline,
       cells: evaluation.timeline,
       streak: {
-        label: t(design === 'recap' ? 'progress.bestStreak' : 'progress.currentStreak'),
-        value: i18n.formatNumber(streak),
+        label: t('progress.bestStreak'),
+        value: i18n.formatNumber(evaluation.bestStreak),
       },
       water:
         averageWaterLiters === null
@@ -176,7 +179,7 @@ export default function Share() {
             },
           }
         : {}),
-      photoUri: design === 'overlay' ? backgroundPhoto : undefined,
+      photoUri: isGridOverlay(design) ? backgroundPhoto : undefined,
     };
   };
 
@@ -191,7 +194,7 @@ export default function Share() {
 
   const scale = Math.min(1, (width - theme.space.lg * 2) / theme.sizes.shareCardWidth);
   const isGrid = content.kind === 'grid';
-  const isOverlay = isGrid && content.design === 'overlay';
+  const isOverlay = isGrid && isGridOverlay(content.design);
   const transparent = isOverlay && !backgroundPhoto;
   const onShare = async () => {
     if (isGrid && !isUnlocked(useAppStore.getState().entitlement, 'share')) {
@@ -244,8 +247,10 @@ export default function Share() {
           options={[
             { value: 'classic', label: t('share.designClassic') },
             { value: 'recap', label: t('share.designRecap') },
-            { value: 'overlay', label: t('share.designOverlay') },
+            { value: 'overlayWhite', label: t('share.designOverlayWhite') },
+            { value: 'overlayBlack', label: t('share.designOverlayBlack') },
           ]}
+          wrap
           value={design}
           onChange={(next) => {
             if (next === design || sharing || pickingPhoto) return;

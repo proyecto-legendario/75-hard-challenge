@@ -12,11 +12,13 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  wrap = false,
 }: {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
   accessibilityLabel: string;
+  wrap?: boolean;
 }) {
   const theme = useTheme();
   return (
@@ -25,6 +27,7 @@ export function SegmentedControl<T extends string>({
       accessibilityLabel={accessibilityLabel}
       style={{
         flexDirection: 'row',
+        flexWrap: wrap ? 'wrap' : 'nowrap',
         backgroundColor: theme.colors.surfaceRaised,
         borderRadius: theme.radii.md,
         padding: theme.space.xxs,
@@ -43,7 +46,8 @@ export function SegmentedControl<T extends string>({
               onChange(o.value);
             }}
             style={{
-              flex: 1,
+              flex: wrap ? undefined : 1,
+              width: wrap ? '50%' : undefined,
               minHeight: theme.sizes.hitTarget - 6,
               alignItems: 'center',
               justifyContent: 'center',
@@ -52,7 +56,12 @@ export function SegmentedControl<T extends string>({
               paddingHorizontal: theme.space.xs,
             }}
           >
-            <Text variant="caption" color={selected ? 'text' : 'textMuted'} numberOfLines={1}>
+            <Text
+              variant="caption"
+              color={selected ? 'text' : 'textMuted'}
+              numberOfLines={wrap ? undefined : 1}
+              align="center"
+            >
               {o.label}
             </Text>
           </Pressable>

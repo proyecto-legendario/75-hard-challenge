@@ -154,7 +154,8 @@ flowchart LR
   stripped. Timeline per attempt; before/after comparison.
 - **UC-11 Share** — Milestone cards (Day 1, 25, 50, 75), the progress grid,
   a single photo or a before/after pair, rendered to PNG for the share sheet.
-  Grid designs include Classic, Recap, and Overlay with optional local photo.
+  Grid designs include Classic, black-background Recap, and transparent
+  variants with white or black text and an optional local photo.
 
 ## Customisation
 

@@ -15,7 +15,8 @@ forever; a one-time purchase unlocks sharing your progress grid.
 - Progress photos with before/after, book reading log with summaries and a
   Reading tab and widget add shortcut. Progress and attempt history show
   reading categories, pages logged, and water averages. Share milestone cards
-  or choose Classic, Recap, or a transparent photo overlay for grid sharing.
+  or choose Classic, black-background Recap, or a transparent grid with
+  white or black text for grid sharing.
 - Reminders,
   Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.

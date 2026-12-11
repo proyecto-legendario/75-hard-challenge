@@ -359,9 +359,10 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
-- Grid designs are Classic, Recap, and Overlay. The completed-day count leads the card, followed by the grid and supporting
-  insights. Overlay can export with
-  transparency or with a photo selected locally in the composer.
+- Grid designs are Classic, black-background Recap, and transparent variants
+  with white or black text. The completed-day count leads the card, followed by the grid and supporting
+  insights. Both transparent variants use the Classic layout and can export
+  with transparency or with a photo selected locally in the composer.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
 - Locked grid previews open `/paywall` (UC-20). Returning from purchase

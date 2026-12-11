@@ -3,7 +3,12 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
-import { GridShareDesign, type GridShareContent } from './GridShareDesign';
+import {
+  GridShareDesign,
+  gridSharePalette,
+  isGridOverlay,
+  type GridShareContent,
+} from './GridShareDesign';
 import { Text } from './Text';
 import { Thumbnail } from './Thumbnail';
 
@@ -50,8 +55,8 @@ export function ShareCard({
   const height = theme.sizes.shareCardHeight;
   const pad = theme.space.xl;
   const inner = width - pad * 2;
-  const overlay = content.kind === 'grid' && content.design === 'overlay';
-  const overlayInk = theme.isDark ? 'text' : 'surface';
+  const overlay = content.kind === 'grid' && isGridOverlay(content.design);
+  const palette = content.kind === 'grid' ? gridSharePalette(theme, content.design) : undefined;
 
   const footer = (
     <View
@@ -59,22 +64,14 @@ export function ShareCard({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginTop: content.kind === 'grid' && !overlay ? 'auto' : undefined,
+        marginTop: content.kind === 'grid' ? 'auto' : undefined,
       }}
     >
       <Text
         variant="label"
-        color={overlay ? overlayInk : 'textMuted'}
+        color="textMuted"
         maxFontSizeMultiplier={1}
-        style={
-          overlay
-            ? {
-                textShadowColor: theme.isDark ? theme.colors.background : theme.colors.text,
-                textShadowRadius: theme.space.xs,
-                textShadowOffset: { width: 0, height: theme.space.xxs },
-              }
-            : undefined
-        }
+        style={palette ? [palette.value, palette.label] : undefined}
       >
         {brand}
       </Text>
@@ -200,7 +197,7 @@ export function ShareCard({
         height,
         padding: pad,
         gap: content.kind === 'grid' ? theme.space.sm : theme.space.md,
-        backgroundColor: overlay ? 'transparent' : theme.colors.background,
+        backgroundColor: palette?.background ?? theme.colors.background,
         borderRadius: overlay ? 0 : theme.radii.lg,
         overflow: 'hidden',
       }}
