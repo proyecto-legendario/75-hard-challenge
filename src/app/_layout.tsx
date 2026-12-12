@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
+import { DailyCheckInInbox } from '@/features/DailyCheckInInbox';
 import { I18nProvider, useI18n } from '@/i18n';
 import { installNotificationHandler } from '@/services/notifications';
 import { resolveLocale, useAppStore } from '@/state/appStore';
@@ -56,6 +57,10 @@ function AppStack() {
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="paywall" options={{ ...modal, title: '' }} />
         <Stack.Screen name="restart" options={{ ...modal, title: '' }} />
+        <Stack.Screen
+          name="check-in"
+          options={{ ...modal, title: '', gestureEnabled: false, headerBackVisible: false }}
+        />
         <Stack.Screen name="note" options={{ ...modal, title: t('note.title') }} />
         <Stack.Screen name="exercise/add" options={{ ...modal, title: t('exercise.widgetAdd') }} />
         <Stack.Screen name="reading/add" options={{ ...modal, title: t('reading.widgetAdd') }} />
@@ -75,6 +80,7 @@ function AppStack() {
         <Stack.Screen name="settings/privacy" options={{ title: t('privacy.title') }} />
         <Stack.Screen name="dev" options={{ title: t('dev.title') }} />
       </Stack>
+      <DailyCheckInInbox />
     </>
   );
 }

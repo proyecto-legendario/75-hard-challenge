@@ -151,7 +151,20 @@ export interface LogUpsert {
   timerStartedAt?: number | null;
 }
 
+export interface ReviewedTaskValue {
+  taskId: string;
+  previous: number;
+  proposed: number;
+}
+
 export interface LogRepository {
+  applyCheckIn(
+    requestId: string,
+    attemptId: string,
+    dayKey: DayKey,
+    values: readonly ReviewedTaskValue[],
+  ): Promise<'saved' | 'replayed' | 'stale'>;
+  hasCheckIn(requestId: string): Promise<boolean>;
   listForAttempt(attemptId: string): Promise<TaskLogRecord[]>;
   upsert(input: LogUpsert): Promise<TaskLogRecord>;
 }

@@ -18,6 +18,18 @@ export const es: Record<MessageKey, string> = {
   'common.tasks_one': '{count} tarea',
   'common.tasks_other': '{count} tareas',
 
+  'checkIn.title': 'Revisar registro diario',
+  'checkIn.date': 'Día {day}',
+  'checkIn.request': 'Tarea solicitada: {task}',
+  'checkIn.add': 'Cantidad a sumar',
+  'checkIn.set': 'Nuevo total',
+  'checkIn.completed': 'Completa',
+  'checkIn.incomplete': 'Pendiente',
+  'checkIn.preview': '{previous} → {proposed}',
+  'checkIn.unavailable': 'Esta solicitud requiere un reto activo en el día original.',
+  'checkIn.saveError':
+    'No se pudo guardar. Si cambió el día o la tarea, cancela y vuelve a ejecutar el atajo.',
+
   'error.title': 'Algo salió mal',
   'error.generic': 'Inténtalo de nuevo. Tus datos están a salvo.',
   'error.notFound': 'Este elemento ya no existe.',
@@ -514,6 +526,7 @@ export const es: Record<MessageKey, string> = {
     'Cuando registres páginas en tu tarea de lectura, podrás anotar cada libro justo debajo.',
   'library.openHint': 'Se abre en Safari',
 
+  'dev.checkInFixture': 'Probar registro diario',
   'dev.title': 'Herramientas de desarrollo',
   'dev.disabled': 'Las herramientas de desarrollo no están disponibles en esta versión.',
   'dev.warning': 'SOLO EN DESARROLLO. Estas herramientas cambian el reloj y tus datos.',

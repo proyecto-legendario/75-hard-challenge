@@ -205,3 +205,9 @@ Log exercise manually or connect Apple Health. Review each activity and the tota
 minutes per logical day in Exercise. Progress ranks activity types by duration
 across the displayed attempt. Manual exercise entries are independent of the
 challenge checklist.
+
+## Review a daily check-in
+
+Use the Hardline action in Apple Shortcuts to set a checkbox or change a
+counter for the active challenge. Review the matched task and proposed value
+in Hardline, then save or cancel.

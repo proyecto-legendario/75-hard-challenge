@@ -118,6 +118,11 @@ CREATE TABLE exercise_entries (${common},
 CREATE INDEX exercise_entries_day ON exercise_entries(day_key);
 `,
   },
+  {
+    version: 5,
+    name: 'daily check-in receipts',
+    sql: `CREATE TABLE daily_check_in_receipts (${common});`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;

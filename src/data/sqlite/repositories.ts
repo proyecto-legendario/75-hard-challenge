@@ -13,6 +13,7 @@ import type {
   ChallengeSource,
   DayNoteRecord,
   LogRepository,
+  LogUpsert,
   LogSource,
   MaterialRecord,
   MaterialRepository,
@@ -374,8 +375,81 @@ function attemptRepo(db: SqlDatabase): AttemptRepository {
   return repo;
 }
 
+async function upsertLog(db: Pick<SqlDatabase, 'runAsync'>, input: LogUpsert) {
+  const t = now();
+  await db.runAsync(
+    `INSERT INTO task_logs (id, created_at, updated_at, attempt_id, day_key, task_id, value, text, source, timer_started_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(attempt_id, day_key, task_id) DO UPDATE SET value = excluded.value, text = excluded.text,
+           source = excluded.source, timer_started_at = excluded.timer_started_at,
+           updated_at = excluded.updated_at, deleted_at = NULL`,
+    newId(),
+    t,
+    t,
+    input.attemptId,
+    input.dayKey,
+    input.taskId,
+    input.value,
+    input.text ?? null,
+    input.source,
+    input.timerStartedAt ?? null,
+  );
+}
+
 function logRepo(db: SqlDatabase): LogRepository {
   return {
+    async hasCheckIn(requestId) {
+      return !!(await db.getFirstAsync(
+        'SELECT id FROM daily_check_in_receipts WHERE id = ?',
+        requestId,
+      ));
+    },
+    async applyCheckIn(requestId, attemptId, dayKey, values) {
+      let outcome: 'saved' | 'replayed' | 'stale' = 'stale';
+      await db.withExclusiveTransactionAsync(async (tx) => {
+        if (
+          await tx.getFirstAsync('SELECT id FROM daily_check_in_receipts WHERE id = ?', requestId)
+        ) {
+          outcome = 'replayed';
+          return;
+        }
+        const attempt = await tx.getFirstAsync(
+          "SELECT id FROM attempts WHERE id = ? AND status = 'active' AND deleted_at IS NULL AND start_day_key <= ?",
+          attemptId,
+          dayKey,
+        );
+        if (!attempt || values.length === 0) return;
+
+        const changes: LogUpsert[] = [];
+        for (const value of values) {
+          const log = await tx.getFirstAsync<LogRow>(
+            'SELECT * FROM task_logs WHERE attempt_id = ? AND day_key = ? AND task_id = ? AND deleted_at IS NULL',
+            attemptId,
+            dayKey,
+            value.taskId,
+          );
+          if ((log?.value ?? 0) !== value.previous) return;
+          changes.push({
+            attemptId,
+            dayKey,
+            taskId: value.taskId,
+            value: value.proposed,
+            text: log?.text,
+            source: 'manual',
+          });
+        }
+        for (const change of changes) await upsertLog(tx, change);
+        const t = now();
+        await tx.runAsync(
+          'INSERT INTO daily_check_in_receipts (id, created_at, updated_at) VALUES (?, ?, ?)',
+          requestId,
+          t,
+          t,
+        );
+        outcome = 'saved';
+      });
+      return outcome;
+    },
     async listForAttempt(attemptId) {
       const rows = await db.getAllAsync<LogRow>(
         'SELECT * FROM task_logs WHERE attempt_id = ? AND deleted_at IS NULL ORDER BY updated_at ASC',
@@ -384,24 +458,7 @@ function logRepo(db: SqlDatabase): LogRepository {
       return rows.map(toLog);
     },
     async upsert(input) {
-      const t = now();
-      await db.runAsync(
-        `INSERT INTO task_logs (id, created_at, updated_at, attempt_id, day_key, task_id, value, text, source, timer_started_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(attempt_id, day_key, task_id) DO UPDATE SET value = excluded.value, text = excluded.text,
-           source = excluded.source, timer_started_at = excluded.timer_started_at,
-           updated_at = excluded.updated_at, deleted_at = NULL`,
-        newId(),
-        t,
-        t,
-        input.attemptId,
-        input.dayKey,
-        input.taskId,
-        input.value,
-        input.text ?? null,
-        input.source,
-        input.timerStartedAt ?? null,
-      );
+      await upsertLog(db, input);
       const row = await db.getFirstAsync<LogRow>(
         'SELECT * FROM task_logs WHERE attempt_id = ? AND day_key = ? AND task_id = ?',
         input.attemptId,
@@ -576,6 +633,7 @@ export function createSqliteRepositories(db: SqlDatabase): Repositories {
     async wipeAll() {
       await db.withTransactionAsync(async () => {
         for (const table of [
+          'daily_check_in_receipts',
           'reading_materials',
           'exercise_entries',
           'task_logs',

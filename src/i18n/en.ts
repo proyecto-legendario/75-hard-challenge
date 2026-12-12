@@ -21,6 +21,18 @@ export const en = {
   'common.tasks_one': '{count} task',
   'common.tasks_other': '{count} tasks',
 
+  'checkIn.title': 'Review daily check-in',
+  'checkIn.date': 'Day {day}',
+  'checkIn.request': 'Requested task: {task}',
+  'checkIn.add': 'Amount to add',
+  'checkIn.set': 'New total',
+  'checkIn.completed': 'Complete',
+  'checkIn.incomplete': 'Incomplete',
+  'checkIn.preview': '{previous} → {proposed}',
+  'checkIn.unavailable': 'This request needs an active challenge on the original day.',
+  'checkIn.saveError':
+    'Could not save this review. If the day or task changed, cancel and run the shortcut again.',
+
   'error.title': 'Something went wrong',
   'error.generic': 'Please try again. Your data is safe.',
   'error.notFound': 'This item no longer exists.',
@@ -531,6 +543,7 @@ export const en = {
   'library.openHint': 'Opens in Safari',
 
   // Dev tools (dev builds only)
+  'dev.checkInFixture': 'Test daily check-in',
   'dev.title': 'Developer tools',
   'dev.disabled': 'Developer tools are not available in this build.',
   'dev.warning': 'DEV BUILD ONLY. These tools change the clock and your data.',

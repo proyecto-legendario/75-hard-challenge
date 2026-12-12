@@ -166,3 +166,10 @@ Connect Apple Health in Settings to import workout samples. Refresh recent
 entries from Today or use Refresh Apple Health in Exercise to check history.
 The medium widget's exercise shortcut opens the manual form on today's logical
 day. Progress and its grid export rank the same activity types by minutes.
+
+## F16 — Review a check-in from Shortcuts
+
+Run the Hardline check-in action with a task name and change. Hardline opens
+a review showing the logical day and the current and proposed values. Choose
+the intended task or correct the amount, then save to return to Today. Cancel
+to discard the request.
