@@ -1,0 +1,178 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert } from 'react-native';
+
+import {
+  Button,
+  DateField,
+  EmptyState,
+  Icon,
+  ListGroup,
+  ListRow,
+  Screen,
+  ScreenTitle,
+  Section,
+  Text,
+  TextField,
+} from '@/components';
+import type { ExerciseRecord } from '@/data/repositories';
+import { compareDayKeys, logicalDayKey } from '@/engine/dayKey';
+import { ExerciseRows } from '@/features/ExerciseDay';
+import { exerciseActivities, exerciseIcons } from '@/features/exerciseLog';
+import { useI18n } from '@/i18n';
+import { now } from '@/services/clock';
+import { useAppStore } from '@/state/appStore';
+
+export default function ExerciseEntry() {
+  const { id, source } = useLocalSearchParams<{ id?: string; source?: string }>();
+  const { t } = useI18n();
+  const entry = useAppStore((s) => s.exerciseEntries.find((item) => item.id === id));
+  const close = () => {
+    if (source === 'widget' || !router.canGoBack()) router.dismissTo('/today');
+    else router.back();
+  };
+
+  if (id && !entry) {
+    return (
+      <Screen>
+        <EmptyState icon="figure.mixed.cardio" title={t('error.notFound')} />
+        <Button label={t('common.close')} onPress={close} />
+      </Screen>
+    );
+  }
+
+  return <ExerciseForm key={id ?? 'new'} entry={entry} close={close} />;
+}
+
+function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => void }) {
+  const { t, formatDay, formatNumber } = useI18n();
+  const entries = useAppStore((s) => s.exerciseEntries);
+  const saveExercise = useAppStore((s) => s.saveExercise);
+  const removeExercise = useAppStore((s) => s.removeExercise);
+  const dayEndMinutes = useAppStore((s) => s.settings.dayEndMinutes);
+  const today = logicalDayKey(now(), dayEndMinutes);
+  const [activity, setActivity] = useState<ExerciseRecord['activity'] | undefined>(entry?.activity);
+  const [chosenDay, setChosenDay] = useState<string | undefined>(entry?.dayKey);
+  const [minutes, setMinutes] = useState(entry ? String(entry.minutes) : '');
+  const [expanded, setExpanded] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const imported = Boolean(entry?.healthId);
+  const dayKey = chosenDay ?? today;
+  const validDay = compareDayKeys(dayKey, today) <= 0;
+  const validMinutes =
+    /^\d+$/.test(minutes) && Number.isSafeInteger(Number(minutes)) && Number(minutes) > 0;
+  const dayEntries = entries.filter((item) => item.dayKey === dayKey && item.id !== entry?.id);
+
+  const save = async () => {
+    setSubmitted(true);
+    if (!activity || !validMinutes || !validDay || saving) return;
+    setSaving(true);
+    try {
+      await saveExercise({ id: entry?.id, dayKey, activity, minutes: Number(minutes) });
+      close();
+    } catch {
+      setSaving(false);
+      Alert.alert(t('error.title'), t('error.generic'));
+    }
+  };
+
+  const confirmRemoval = () => {
+    if (!entry || saving) return;
+    const action = t(imported ? 'exercise.hide' : 'common.delete');
+    Alert.alert(action, t(imported ? 'exercise.hideBody' : 'exercise.deleteBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: action,
+        style: 'destructive',
+        onPress: async () => {
+          setSaving(true);
+          try {
+            await removeExercise(entry.id);
+            close();
+          } catch {
+            setSaving(false);
+            Alert.alert(t('error.title'), t('error.generic'));
+          }
+        },
+      },
+    ]);
+  };
+
+  return (
+    <Screen>
+      <ScreenTitle
+        title={t(imported ? 'exercise.details' : entry ? 'exercise.edit' : 'exercise.widgetAdd')}
+      />
+      {imported && entry ? (
+        <Section title={formatDay(entry.dayKey, 'full')}>
+          <ExerciseRows entries={[entry]} editable={false} />
+        </Section>
+      ) : (
+        <>
+          <Section title={t('exercise.activity')}>
+            <ListGroup>
+              <ListRow
+                title={activity ? t(`exercise.${activity}`) : t('exercise.chooseType')}
+                icon={activity ? exerciseIcons[activity] : undefined}
+                onPress={() => setExpanded((shown) => !shown)}
+                right={<Icon name={expanded ? 'chevron.up' : 'chevron.down'} color="textMuted" />}
+                accessibilityHint={t('exercise.chooseType')}
+                showChevron={false}
+                accessibilityState={{ expanded }}
+              />
+              {expanded
+                ? exerciseActivities.map((option) => (
+                    <ListRow
+                      key={option}
+                      icon={exerciseIcons[option]}
+                      title={t(`exercise.${option}`)}
+                      onPress={() => {
+                        setActivity(option);
+                        setExpanded(false);
+                      }}
+                      showChevron={false}
+                      accessibilityState={{ selected: option === activity }}
+                    />
+                  ))
+                : null}
+            </ListGroup>
+            {submitted && !activity ? <Text color="danger">{t('exercise.chooseType')}</Text> : null}
+          </Section>
+          <TextField
+            label={t('exercise.duration')}
+            value={minutes}
+            onChangeText={setMinutes}
+            keyboardType="number-pad"
+            maxLength={9}
+          />
+          {submitted && !validMinutes ? (
+            <Text color="danger">{t('exercise.invalidMinutes')}</Text>
+          ) : null}
+          <DateField
+            label={t('exercise.day')}
+            dayKey={dayKey}
+            latestDay={today}
+            onChange={setChosenDay}
+          />
+          {submitted && !validDay ? <Text color="danger">{t('exercise.invalidDay')}</Text> : null}
+          {dayEntries.length ? (
+            <Section title={t('exercise.existing', { count: formatNumber(dayEntries.length) })}>
+              <ExerciseRows entries={dayEntries} editable={false} />
+            </Section>
+          ) : null}
+          <Button label={t('common.save')} loading={saving} onPress={() => void save()} />
+        </>
+      )}
+      {entry ? (
+        <Button
+          label={t(imported ? 'exercise.hide' : 'common.delete')}
+          variant="secondary"
+          disabled={saving}
+          onPress={confirmRemoval}
+        />
+      ) : null}
+      <Button label={t('common.cancel')} variant="secondary" disabled={saving} onPress={close} />
+    </Screen>
+  );
+}

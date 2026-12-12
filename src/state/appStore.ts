@@ -8,6 +8,8 @@ import type {
   ChallengeRecord,
   ChallengeSource,
   DayNoteRecord,
+  ExerciseInput,
+  ExerciseRecord,
   MaterialRecord,
   PhotoRecord,
   ReminderRecord,
@@ -23,6 +25,7 @@ import {
   compareDayKeys,
   dayEndInstant,
   formatDayEnd,
+  isDayKey,
   logicalDayKey,
   type DayKey,
 } from '@/engine/dayKey';
@@ -51,6 +54,7 @@ import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/pho
 import { planReminders } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
+import { exerciseActivities } from '@/features/exerciseLog';
 import { normalizeGenre, normalizeMaterialUrl, READING_LIMITS } from '@/features/readingLog';
 import { buildTheme } from '@/theme/presets';
 
@@ -82,6 +86,7 @@ interface AppState {
   notes: DayNoteRecord[];
   photos: PhotoRecord[];
   materials: MaterialRecord[];
+  exerciseEntries: ExerciseRecord[];
   reminders: ReminderRecord[];
   evaluation: AttemptEvaluation | null;
   now: number;
@@ -150,7 +155,9 @@ interface AppState {
   ): Promise<ActionResult & { id?: string }>;
   deleteChallenge(id: string): Promise<void>;
   saveReminder(input: ReminderUpsert): Promise<void>;
-  syncHealth(): Promise<void>;
+  saveExercise(input: ExerciseInput & { id?: string }): Promise<void>;
+  removeExercise(id: string): Promise<void>;
+  syncHealth(fullHistory?: boolean): Promise<void>;
   loadProduct(): Promise<void>;
   purchase(): Promise<PurchaseOutcome>;
   restorePurchases(): Promise<boolean>;
@@ -209,18 +216,30 @@ export const useAppStore = create<AppState>((set, get) => {
   /** Reloads everything attempt-scoped from SQLite and recomputes. */
   const reload = async () => {
     const r = requireRepos();
-    const [challenges, attempts, attempt, photos, materials, reminders] = await Promise.all([
-      r.challenges.list(),
-      r.attempts.list(),
-      r.attempts.getActive(),
-      r.photos.listAll(),
-      r.materials.listAll(),
-      r.reminders.list(),
-    ]);
+    const [challenges, attempts, attempt, photos, materials, reminders, exerciseEntries] =
+      await Promise.all([
+        r.challenges.list(),
+        r.attempts.list(),
+        r.attempts.getActive(),
+        r.photos.listAll(),
+        r.materials.listAll(),
+        r.reminders.list(),
+        r.exercise.list(),
+      ]);
     const [logs, notes] = attempt
       ? await Promise.all([r.logs.listForAttempt(attempt.id), r.notes.listForAttempt(attempt.id)])
       : [[], []];
-    set({ challenges, attempts, attempt, photos, materials, reminders, logs, notes });
+    set({
+      challenges,
+      attempts,
+      attempt,
+      photos,
+      materials,
+      reminders,
+      logs,
+      notes,
+      exerciseEntries,
+    });
     recompute();
   };
 
@@ -308,6 +327,7 @@ export const useAppStore = create<AppState>((set, get) => {
             finished: i18n.t('widget.finished'),
             restart: i18n.t('widget.restart'),
             readingAdd: i18n.t('reading.widgetAdd'),
+            exerciseAdd: i18n.t('exercise.widgetAdd'),
           },
           light: buildTheme(settings.themePreset, false).colors,
           dark: buildTheme(settings.themePreset, true).colors,
@@ -452,6 +472,7 @@ export const useAppStore = create<AppState>((set, get) => {
     notes: [],
     photos: [],
     materials: [],
+    exerciseEntries: [],
     reminders: [],
     evaluation: null,
     now: Date.now(),
@@ -842,32 +863,92 @@ export const useAppStore = create<AppState>((set, get) => {
       await reload();
     },
 
-    async syncHealth() {
-      const { settings, attempt, evaluation, logs, healthSyncing } = get();
-      if (!settings.healthEnabled || !attempt || !evaluation || healthSyncing) return;
-      if (evaluation.status !== 'active') return;
-      const bound = attempt.definition.tasks.filter((t) => t.health);
-      if (bound.length === 0) return;
+    async saveExercise(input) {
+      if (
+        !isDayKey(input.dayKey) ||
+        input.dayKey > todayKeyFor(get().settings, nowMs()) ||
+        !exerciseActivities.includes(input.activity) ||
+        !Number.isSafeInteger(input.minutes) ||
+        input.minutes <= 0
+      ) {
+        throw new Error('Invalid exercise entry');
+      }
+      const exercise = requireRepos().exercise;
+      await exercise.save(input);
+      set({ exerciseEntries: await exercise.list() });
+    },
+
+    async removeExercise(id) {
+      const exercise = requireRepos().exercise;
+      await exercise.remove(id);
+      set({ exerciseEntries: await exercise.list() });
+    },
+
+    async syncHealth(fullHistory = false) {
+      const { settings, attempt, evaluation, healthSyncing } = get();
+      if (!settings.healthEnabled || healthSyncing) return;
       set({ healthSyncing: true });
       try {
-        if (!(await appleHealthProvider.isAvailable())) return;
-        // Today and the two previous days, for late-synced watch workouts.
-        const firstKey = [addDays(evaluation.todayKey, -2), attempt.startDayKey].sort(
-          compareDayKeys,
-        )[1]!;
-        const from = dayEndInstant(addDays(firstKey, -1), settings.dayEndMinutes);
-        const workouts = await appleHealthProvider.workoutsBetween(from, new Date(nowMs()));
-        const byDay = groupByDay(workouts, (d) => logicalDayKey(d, settings.dayEndMinutes));
+        if (!(await appleHealthProvider.isAvailable())) {
+          if (fullHistory) throw new Error('Apple Health is unavailable');
+          return;
+        }
         const r = requireRepos();
+        const now = nowMs();
+        const today = todayKeyFor(settings, now);
+        const recent = addDays(today, -2);
+        const stored = (await r.settings.getAll()).exerciseHealthLastDay;
+        const logStart =
+          typeof stored === 'string' && isDayKey(stored) && !fullHistory
+            ? [recent, stored].sort(compareDayKeys)[0]!
+            : fullHistory
+              ? '1900-01-01'
+              : (attempt?.startDayKey ?? recent);
+        const taskStart = attempt ? [recent, attempt.startDayKey].sort(compareDayKeys)[1]! : recent;
+        const first = [logStart, taskStart].sort(compareDayKeys)[0]!;
+        const from = dayEndInstant(addDays(first, -1), settings.dayEndMinutes);
+        const workouts = await appleHealthProvider.workoutsBetween(from, new Date(now));
+        const byDay = groupByDay(workouts, (d) => logicalDayKey(d, settings.dayEndMinutes));
+        if (!get().settings.healthEnabled) return;
+
+        await r.exercise.importWorkouts(
+          Array.from(byDay).flatMap(([dayKey, list]) =>
+            dayKey > today
+              ? []
+              : list.flatMap((workout) => {
+                  const minutes = workout.recordedMinutes ?? workout.durationMinutes;
+                  if (!Number.isFinite(minutes) || minutes <= 0) return [];
+                  return [
+                    {
+                      dayKey,
+                      activity: workout.activity ?? 'other',
+                      minutes,
+                      healthId: workout.id,
+                      startedAt: workout.start.getTime(),
+                    },
+                  ];
+                }),
+          ),
+        );
+        if (workouts.length > 0) await r.settings.set('exerciseHealthLastDay', today);
+        set({ exerciseEntries: await r.exercise.list() });
+        if (
+          !attempt ||
+          !evaluation ||
+          evaluation.status !== 'active' ||
+          attempt.id !== get().attempt?.id
+        )
+          return;
+        const bound = attempt.definition.tasks.filter((task) => task.health);
         let changed = false;
         for (const [dayKey, list] of byDay) {
           if (
-            compareDayKeys(dayKey, firstKey) < 0 ||
+            compareDayKeys(dayKey, taskStart) < 0 ||
             compareDayKeys(dayKey, evaluation.todayKey) > 0
           )
             continue;
           for (const taskId of matchWorkouts(bound, list)) {
-            const existing = findLog(logs, taskId, dayKey);
+            const existing = findLog(get().logs, taskId, dayKey);
             // A manual entry always wins: health never overrides the user.
             if (existing && (existing.source === 'manual' || existing.value >= 1)) continue;
             await r.logs.upsert({
@@ -882,6 +963,7 @@ export const useAppStore = create<AppState>((set, get) => {
         }
         if (changed) await reloadLogs();
       } catch (e) {
+        if (fullHistory) throw e;
         console.warn('Health sync failed', e);
       } finally {
         set({ healthSyncing: false });

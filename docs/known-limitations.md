@@ -95,3 +95,11 @@ described in the README.
 27. **Genre is free text.** Normalization folds case and spacing, and chips
     suggest existing labels, but spelling variants can still split the
     top-genres ranking.
+
+## Exercise log
+
+Apple Health reports read authorization indirectly. An empty import can mean
+there are no readable workout samples. Exercise uses the workout start to assign
+a logical day, including workouts that span a boundary. Manual entries and
+Apple Health imports remain distinct even when they describe the same workout.
+Hiding an import suppresses it in the local log and leaves Apple Health intact.

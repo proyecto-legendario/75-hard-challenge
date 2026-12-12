@@ -57,6 +57,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="exercise"
+        options={{
+          title: t('exercise.title'),
+          tabBarIcon: ({ focused }) => (
+            <Icon name="figure.mixed.cardio" color={focused ? 'accent' : 'textSubtle'} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: t('tabs.settings'),

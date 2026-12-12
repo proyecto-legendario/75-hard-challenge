@@ -12,6 +12,7 @@ import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
 import { isUnlocked } from '@/entitlement/machine';
 import { calculateAttemptInsights } from '@/features/attemptInsights';
+import { exerciseIcons, topExercise } from '@/features/exerciseLog';
 import { useI18n } from '@/i18n';
 import { photoUri, pickPhoto } from '@/services/photos';
 import { shareView, type ShareableRef } from '@/services/share';
@@ -47,6 +48,7 @@ export default function Share() {
   const attempts = useAppStore((s) => s.attempts);
   const photos = useAppStore((s) => s.photos);
   const materials = useAppStore((s) => s.materials);
+  const exerciseEntries = useAppStore((s) => s.exerciseEntries);
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const ref = useRef<ComponentRef<typeof View>>(null);
   const carousel = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -162,6 +164,9 @@ export default function Share() {
       goal: t('share.gridGoal', { total: i18n.formatNumber(evaluation.durationDays) }),
       headline: recapHeadline,
       cells: evaluation.timeline,
+      exerciseIcons: topExercise(exerciseEntries, evaluation, attempt.endedDayKey).map(
+        ({ activity }) => exerciseIcons[activity],
+      ),
       streak: {
         label: t('progress.bestStreak'),
         value: i18n.formatNumber(evaluation.bestStreak),

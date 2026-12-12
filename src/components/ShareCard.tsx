@@ -53,7 +53,7 @@ export function ShareCard({
   const theme = useTheme();
   const width = theme.sizes.shareCardWidth;
   const height = theme.sizes.shareCardHeight;
-  const pad = theme.space.xl;
+  const pad = content.kind === 'grid' ? theme.space.lg + theme.space.xs : theme.space.xl;
   const inner = width - pad * 2;
   const overlay = content.kind === 'grid' && isGridOverlay(content.design);
   const palette = content.kind === 'grid' ? gridSharePalette(theme, content.design) : undefined;
@@ -196,7 +196,7 @@ export function ShareCard({
         width,
         height,
         padding: pad,
-        gap: content.kind === 'grid' ? theme.space.sm : theme.space.md,
+        gap: content.kind === 'grid' ? theme.space.xs : theme.space.md,
         backgroundColor: palette?.background ?? theme.colors.background,
         borderRadius: overlay ? 0 : theme.radii.lg,
         overflow: 'hidden',

@@ -436,3 +436,13 @@ Developer tools, dev builds only. Serves UC-23.
   buttons), data section (seed
   demo history, wipe all data with a confirmation alert; wiping returns
   to `/`).
+
+### `/exercise` and `/exercise/add`
+
+The Exercise tab shows activity rows grouped by logical day, including source,
+duration, and total daily minutes. The manual form is accessible from Today,
+Exercise, and the medium widget. It includes an activity dropdown, minutes, and
+a day picker. Imported workout details offer a local hide action.
+
+Today places the exercise disclosure above the reading disclosure. Progress and
+the grid share previews display up to three exercise icons for the attempt.

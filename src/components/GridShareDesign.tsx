@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -5,6 +6,7 @@ import type { HeatmapCell } from '@/engine/types';
 import { shareMonochrome, useTheme, type Theme } from '@/theme';
 
 import { HeatmapGrid } from './HeatmapGrid';
+import type { IconName } from './Icon';
 import { Text } from './Text';
 import { fitShareGrid } from './shareGridLayout';
 
@@ -61,6 +63,7 @@ export interface GridShareContent {
   cells: readonly HeatmapCell[];
   streak: GridMetric;
   water?: GridMetric;
+  exerciseIcons?: readonly IconName[];
   topGenres?: { label: string; items: string[]; pages?: GridMetric };
   photoUri?: string;
 }
@@ -69,6 +72,10 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
   const theme = useTheme();
   const [gridFrame, setGridFrame] = useState({ width: 0, height: 0 });
   const palette = gridSharePalette(theme, content.design);
+  const overlay = isGridOverlay(content.design);
+  const iconBackdrop =
+    content.design === 'overlayBlack' ? shareMonochrome.white : shareMonochrome.black;
+  const iconSize = theme.sizes.iconSmall;
   const columns = content.cells.length > 150 ? 22 : 12;
   const gap = theme.space.xxs;
   const cellSize = theme.space.lg;
@@ -100,7 +107,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
   return (
     <>
       <View style={{ gap: theme.space.xxs }}>
-        <Text variant="label" style={headingStyle} maxFontSizeMultiplier={1}>
+        <Text variant="label" style={headingStyle} maxFontSizeMultiplier={1} numberOfLines={2}>
           {content.eyebrow}
         </Text>
         {content.headline ? (
@@ -144,17 +151,44 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           />
         ) : null}
       </View>
-      <View style={{ gap: theme.space.sm }}>
+      <View style={{ gap: theme.space.xs }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
           {metric(content.streak)}
           {content.water ? metric(content.water) : null}
         </View>
+        {content.exerciseIcons?.length ? (
+          <View style={{ flexDirection: 'row', gap: theme.space.sm }}>
+            {content.exerciseIcons.map((icon) => (
+              <View
+                key={icon}
+                style={{
+                  backgroundColor: overlay ? iconBackdrop : undefined,
+                  borderRadius: theme.radii.pill,
+                  padding: theme.space.xs,
+                }}
+              >
+                <SymbolView
+                  name={icon}
+                  size={iconSize}
+                  tintColor={palette.value.color}
+                  type="monochrome"
+                  style={{ width: iconSize, height: iconSize }}
+                />
+              </View>
+            ))}
+          </View>
+        ) : null}
         {content.topGenres ? (
           <View style={{ gap: theme.space.xxs }}>
             <Text variant="caption" style={labelStyle} maxFontSizeMultiplier={1}>
               {content.topGenres.label}
             </Text>
-            <Text variant="bodyStrong" style={valueStyle} maxFontSizeMultiplier={1}>
+            <Text
+              variant="bodyStrong"
+              style={valueStyle}
+              maxFontSizeMultiplier={1}
+              numberOfLines={4}
+            >
               {content.topGenres.items.join(' · ')}
             </Text>
             {content.topGenres.pages ? metric(content.topGenres.pages) : null}

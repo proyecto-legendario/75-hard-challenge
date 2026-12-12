@@ -104,6 +104,20 @@ CREATE INDEX reading_materials_attempt_day ON reading_materials(attempt_id, day_
     name: 'reading material summaries',
     sql: `ALTER TABLE reading_materials ADD COLUMN summary TEXT;`,
   },
+  {
+    version: 4,
+    name: 'exercise log',
+    sql: `
+CREATE TABLE exercise_entries (${common},
+  day_key TEXT NOT NULL,
+  activity TEXT NOT NULL,
+  minutes REAL NOT NULL CHECK (minutes > 0),
+  health_id TEXT UNIQUE,
+  started_at INTEGER
+);
+CREATE INDEX exercise_entries_day ON exercise_entries(day_key);
+`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;

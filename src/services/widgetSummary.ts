@@ -50,6 +50,7 @@ export interface WidgetSummary {
     finished: string;
     restart: string;
     readingAdd: string;
+    exerciseAdd?: string;
   };
   colors: { light: WidgetPalette; dark: WidgetPalette };
 }

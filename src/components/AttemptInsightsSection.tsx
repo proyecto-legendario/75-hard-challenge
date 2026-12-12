@@ -1,14 +1,22 @@
 import { View } from 'react-native';
 
 import type { AttemptInsights } from '@/features/attemptInsights';
+import { exerciseIcons, type topExercise } from '@/features/exerciseLog';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/theme';
 
 import { Card } from './Card';
+import { Icon } from './Icon';
 import { Row, Section } from './Layout';
 import { Text } from './Text';
 
-export function AttemptInsightsSection({ insights }: { insights: AttemptInsights }) {
+export function AttemptInsightsSection({
+  insights,
+  exercise,
+}: {
+  insights: AttemptInsights;
+  exercise: ReturnType<typeof topExercise>;
+}) {
   const { t, formatNumber } = useI18n();
   const theme = useTheme();
   const { averageWaterLiters, waterLoggedDays, totalPages, topGenres } = insights;
@@ -35,6 +43,22 @@ export function AttemptInsightsSection({ insights }: { insights: AttemptInsights
               </>
             )}
           </View>
+          {exercise.length > 0 ? (
+            <Row gap="md">
+              {exercise.map(({ activity, minutes }) => (
+                <View
+                  key={activity}
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel={`${t(`exercise.${activity}`)}, ${t('exercise.minutes', {
+                    minutes: formatNumber(minutes),
+                  })}`}
+                >
+                  <Icon name={exerciseIcons[activity]} />
+                </View>
+              ))}
+            </Row>
+          ) : null}
           <View style={{ gap: theme.space.xs }}>
             <Text variant="label" color="textMuted">
               {t('insights.topGenres')}

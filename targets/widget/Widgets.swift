@@ -231,16 +231,30 @@ struct MediumView: View {
             .foregroundStyle(model.palette.textMuted)
         }
         if let s = model.summary {
-          Link(destination: URL(string: "hardline://reading/add")!) {
-            Label(s.labels.readingAdd, systemImage: "book.closed.fill")
-              .font(.system(size: 11, weight: .semibold))
-              .lineLimit(1)
-              .minimumScaleFactor(0.75)
+          HStack(spacing: 12) {
+            addShortcut(s.labels.readingAdd, icon: "book.closed.fill", url: "hardline://reading/add")
+            if let label = s.labels.exerciseAdd {
+              addShortcut(label, icon: "dumbbell.fill", url: "hardline://exercise/add?source=widget")
+            }
           }
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
+
+  private func addShortcut(_ label: String, icon: String, url: String) -> some View {
+    Link(destination: URL(string: url)!) {
+      HStack(spacing: 2) {
+        Image(systemName: icon)
+          .font(.system(size: 13, weight: .semibold))
+        Image(systemName: "plus")
+          .font(.system(size: 8, weight: .bold))
+      }
+      .foregroundStyle(model.palette.accent)
+      .padding(.vertical, 2)
+    }
+    .accessibilityLabel(Text(label))
   }
 }
 

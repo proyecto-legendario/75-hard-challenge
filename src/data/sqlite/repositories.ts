@@ -1,3 +1,4 @@
+import { exerciseRepo } from './exercise';
 import { parseChallengeDefinition } from '@/challenges/schema';
 import type { ChallengeDefinition, DifficultyRules } from '@/engine/types';
 
@@ -570,11 +571,13 @@ export function createSqliteRepositories(db: SqlDatabase): Repositories {
     notes: noteRepo(db),
     photos: photoRepo(db),
     materials: materialRepo(db),
+    exercise: exerciseRepo(db),
     reminders: reminderRepo(db),
     async wipeAll() {
       await db.withTransactionAsync(async () => {
         for (const table of [
           'reading_materials',
+          'exercise_entries',
           'task_logs',
           'day_notes',
           'photos',
