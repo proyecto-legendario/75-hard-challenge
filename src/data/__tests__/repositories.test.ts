@@ -20,7 +20,10 @@ function nodeDb(): SqlDatabase {
   const db = new DatabaseSync(':memory:');
   const args = (p: unknown[]) =>
     p.map((v) => (typeof v === 'boolean' ? Number(v) : v)) as SQLInputValue[];
-  return {
+  const database: SqlDatabase = {
+    async withExclusiveTransactionAsync(task) {
+      await database.withTransactionAsync(() => task(database));
+    },
     async execAsync(sql) {
       db.exec(sql);
     },
@@ -45,6 +48,7 @@ function nodeDb(): SqlDatabase {
       }
     },
   };
+  return database;
 }
 
 async function setup() {
@@ -207,6 +211,41 @@ describe('repositories', () => {
     expect(await repos.logs.listForAttempt(a.id)).toHaveLength(1);
   });
 
+  it('saves reviewed values atomically and rejects stale and replayed requests', async () => {
+    const { db, repos } = await setup();
+    await repos.challenges.save(hard, 'builtin');
+    const dayKey = '2027-01-01';
+    const attempt = await repos.attempts.create({
+      challengeId: hard.id,
+      definition: hard,
+      difficulty: hard.difficulties[0]!,
+      startDayKey: dayKey,
+    });
+    const values = [
+      { taskId: 'water', previous: 0, proposed: 2 },
+      { taskId: 'diet', previous: 0, proposed: 1 },
+    ];
+
+    await db.execAsync(`CREATE TRIGGER reject_diet BEFORE INSERT ON task_logs
+      WHEN NEW.task_id = 'diet' BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+    await expect(repos.logs.applyCheckIn('request', attempt.id, dayKey, values)).rejects.toThrow();
+    expect(await repos.logs.hasCheckIn('request')).toBe(false);
+    expect(await repos.logs.listForAttempt(attempt.id)).toEqual([]);
+
+    await db.execAsync('DROP TRIGGER reject_diet');
+    await expect(repos.logs.applyCheckIn('request', attempt.id, dayKey, values)).resolves.toBe(
+      'saved',
+    );
+    expect(await repos.logs.hasCheckIn('request')).toBe(true);
+    await expect(repos.logs.applyCheckIn('request', attempt.id, dayKey, values)).resolves.toBe(
+      'replayed',
+    );
+    await expect(repos.logs.applyCheckIn('stale', attempt.id, dayKey, values)).resolves.toBe(
+      'stale',
+    );
+    expect(await repos.logs.listForAttempt(attempt.id)).toHaveLength(2);
+  });
+
   it('upserts notes, photos and reminders', async () => {
     const { repos } = await setup();
     await repos.challenges.save(hard, 'builtin');
@@ -355,7 +394,7 @@ describe('repositories', () => {
 
     await migrate(db);
     const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(4);
+    expect(version?.user_version).toBe(MIGRATIONS.at(-1)?.version);
 
     const upgradedRepos = createSqliteRepositories(db);
     expect((await upgradedRepos.settings.getAll()).dayEndMinutes).toBe(120);

@@ -9,5 +9,8 @@ export interface SqlDatabase {
   runAsync(source: string, ...params: SQLiteBindValue[]): Promise<{ changes: number }>;
   getFirstAsync<T>(source: string, ...params: SQLiteBindValue[]): Promise<T | null>;
   getAllAsync<T>(source: string, ...params: SQLiteBindValue[]): Promise<T[]>;
+  withExclusiveTransactionAsync(
+    task: (db: Pick<SqlDatabase, 'getFirstAsync' | 'runAsync'>) => Promise<void>,
+  ): Promise<void>;
   withTransactionAsync(task: () => Promise<void>): Promise<void>;
 }

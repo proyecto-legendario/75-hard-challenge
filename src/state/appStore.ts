@@ -54,6 +54,7 @@ import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/pho
 import { planReminders } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
+import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
 import { exerciseActivities } from '@/features/exerciseLog';
 import { normalizeGenre, normalizeMaterialUrl, READING_LIMITS } from '@/features/readingLog';
 import { buildTheme } from '@/theme/presets';
@@ -123,6 +124,8 @@ interface AppState {
     logs: TaskLogRecord[];
   } | null>;
   toggleTask(taskId: string, dayKey: DayKey): Promise<ActionResult>;
+  hasCheckIn(requestId: string): Promise<boolean>;
+  applyCheckIn(requestId: string, review: ChecklistReview): Promise<ActionResult>;
   setTaskValue(
     taskId: string,
     dayKey: DayKey,
@@ -656,6 +659,44 @@ export const useAppStore = create<AppState>((set, get) => {
       const result = await writeLog(task, dayKey, value, existing?.text ?? null);
       if (result.ok) (done ? hapticTap : hapticSuccess)();
       return result;
+    },
+
+    async hasCheckIn(requestId) {
+      return requireRepos().logs.hasCheckIn(requestId);
+    },
+
+    async applyCheckIn(requestId, review) {
+      try {
+        const repository = requireRepos().logs;
+        if (await repository.hasCheckIn(requestId)) {
+          await reloadLogs();
+          return OK;
+        }
+
+        const { attempt, settings, logs, evaluation } = get();
+        if (!attempt || evaluation?.status !== 'active' || !canWriteDay(review.dayKey)) {
+          return { ok: false, reason: 'invalid' };
+        }
+
+        const context = {
+          attemptId: attempt.id,
+          dayEndMinutes: settings.dayEndMinutes,
+          now: new Date(nowMs()),
+          tasks: attempt.definition.tasks,
+          logs,
+        };
+        const items = review.items.filter((item) => item.status === 'ready');
+        if (items.length !== review.items.length || !isChecklistReviewCurrent(review, context)) {
+          return { ok: false, reason: 'invalid' };
+        }
+
+        const outcome = await repository.applyCheckIn(requestId, attempt.id, review.dayKey, items);
+        if (outcome === 'stale') return { ok: false, reason: 'invalid' };
+        await reloadLogs();
+        return OK;
+      } catch {
+        return { ok: false, reason: 'error' };
+      }
     },
 
     async setTaskValue(taskId, dayKey, value, text) {

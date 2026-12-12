@@ -446,3 +446,10 @@ a day picker. Imported workout details offer a local hide action.
 
 Today places the exercise disclosure above the reading disclosure. Progress and
 the grid share previews display up to three exercise icons for the attempt.
+
+### `/check-in`
+
+The review opens when the native check-in inbox has a request. It shows the
+logical day, compatible tasks, an editable counter amount when applicable,
+and a preview of the change. Save rechecks the active attempt, day, and
+reviewed value. Cancel discards the request.

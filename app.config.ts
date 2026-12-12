@@ -61,6 +61,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    './plugins/with-daily-check-in',
     [
       'expo-splash-screen',
       {

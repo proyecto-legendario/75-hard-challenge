@@ -224,3 +224,12 @@ The Exercise tab groups manual entries and Apple Health workouts by logical day
 and shows the daily minutes. Add an activity from Today or the medium widget.
 Progress and shared progress grids show the three activity types with the most
 logged minutes in the attempt.
+
+### Test daily check-in on iOS
+
+Start an active challenge in a development build. In Developer Tools, choose
+**Test daily check-in** to queue an addition of two units to the first counter
+through the native inbox. Review the value, change the amount, then save and
+check Today. In Apple Shortcuts, use **Review Daily Check-in** to test the
+system entry point with a checklist task. See [plan 018](docs/plans/018-siri-daily-check-in.md)
+for device and voice coverage.
