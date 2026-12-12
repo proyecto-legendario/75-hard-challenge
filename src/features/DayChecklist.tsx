@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActionSheetIOS, Alert, View } from 'react-native';
 
 import { ChecklistItem, Section } from '@/components';
@@ -97,11 +97,13 @@ export function DayChecklist({
   day,
   logs,
   editable,
+  exerciseSection,
 }: {
   tasks: readonly TaskDefinition[];
   day: DayEvaluation | null;
   logs: readonly TaskLogRecord[];
   editable: boolean;
+  exerciseSection?: ReactNode;
 }) {
   const i18n = useI18n();
   const feedback = useActionFeedback();
@@ -123,13 +125,31 @@ export function DayChecklist({
     return () => clearInterval(id);
   }, [anyRunning]);
 
-  if (!day || !dayKey) return null;
+  if (!day || !dayKey) return exerciseSection ?? null;
+
+  const rows = tasks.map((task) => {
+    const log = logs.find(
+      (candidate) => candidate.taskId === task.id && candidate.dayKey === dayKey,
+    );
+    const done = day.taskDone[task.id] ?? false;
+    const hasMaterials = materials.some(
+      (material) =>
+        material.attemptId === attempt?.id &&
+        material.dayKey === dayKey &&
+        material.taskId === task.id,
+    );
+    return {
+      task,
+      log,
+      done,
+      showMaterials: Boolean(task.logMaterial) && ((log?.value ?? 0) > 0 || done || hasMaterials),
+    };
+  });
+  const firstReadingIndex = rows.findIndex(({ showMaterials }) => showMaterials);
 
   return (
     <Section title={i18n.t('today.tasksTitle')}>
-      {tasks.map((task) => {
-        const log = logs.find((l) => l.taskId === task.id && l.dayKey === dayKey);
-        const done = day.taskDone[task.id] ?? false;
+      {rows.map(({ task, log, done, showMaterials }, index) => {
         const photo =
           task.type === 'photo' && log?.text ? photos.find((p) => p.id === log.text) : undefined;
         const progress =
@@ -153,15 +173,6 @@ export function DayChecklist({
           }
           run(() => toggleTask(task.id, dayKey));
         };
-
-        const hasMaterials =
-          Boolean(task.logMaterial) &&
-          Boolean(attempt) &&
-          materials.some(
-            (m) => m.attemptId === attempt!.id && m.dayKey === dayKey && m.taskId === task.id,
-          );
-        const showMaterials =
-          Boolean(task.logMaterial) && ((log?.value ?? 0) > 0 || done || hasMaterials);
 
         return (
           <View key={task.id} style={{ gap: 8 }}>
@@ -199,6 +210,7 @@ export function DayChecklist({
               onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
               onTimer={() => run(() => toggleTimer(task.id, dayKey))}
             />
+            {index === firstReadingIndex ? exerciseSection : null}
             {showMaterials ? (
               <MaterialList
                 key={`${dayKey}:${task.id}`}
@@ -210,6 +222,7 @@ export function DayChecklist({
           </View>
         );
       })}
+      {firstReadingIndex === -1 ? exerciseSection : null}
     </Section>
   );
 }

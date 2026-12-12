@@ -1,0 +1,48 @@
+import type { IconName } from '@/components/Icon';
+import type { ExerciseRecord } from '@/data/repositories';
+import type { AttemptEvaluation } from '@/engine/types';
+
+import type { DayKey } from '@/engine/dayKey';
+
+export const exerciseActivities = [
+  'strength',
+  'walking',
+  'running',
+  'basketball',
+  'hiking',
+  'cycling',
+  'swimming',
+  'other',
+] as const;
+
+export type ExerciseActivity = (typeof exerciseActivities)[number];
+
+export const exerciseIcons: Record<ExerciseActivity, IconName> = {
+  strength: 'dumbbell.fill',
+  walking: 'figure.walk',
+  running: 'shoe.fill',
+  basketball: 'basketball.fill',
+  hiking: 'figure.hiking',
+  cycling: 'bicycle',
+  swimming: 'figure.pool.swim',
+  other: 'figure.mixed.cardio',
+};
+
+export function topExercise(
+  entries: readonly ExerciseRecord[],
+  evaluation: AttemptEvaluation,
+  endedDayKey?: DayKey | null,
+) {
+  const days = new Set(evaluation.days.map(({ dayKey }) => dayKey));
+  if (evaluation.today) days.add(evaluation.today.dayKey);
+  const totals = new Map<ExerciseActivity, number>();
+  for (const { dayKey, activity, minutes } of entries) {
+    if (!days.has(dayKey) || (endedDayKey && dayKey > endedDayKey)) continue;
+    totals.set(activity, (totals.get(activity) ?? 0) + minutes);
+  }
+  return exerciseActivities
+    .map((activity) => ({ activity, minutes: totals.get(activity) ?? 0 }))
+    .filter(({ minutes }) => minutes > 0)
+    .sort((a, b) => b.minutes - a.minutes)
+    .slice(0, 3);
+}

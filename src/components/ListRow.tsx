@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, Switch, View, type AccessibilityState } from 'react-native';
 
 import { useTheme, type ColorTokens } from '@/theme';
 
@@ -18,6 +18,8 @@ export interface ListRowProps {
   right?: ReactNode;
   destructive?: boolean;
   accessibilityHint?: string;
+  accessibilityState?: AccessibilityState;
+  showChevron?: boolean;
 }
 
 export function ListRow({
@@ -31,6 +33,8 @@ export function ListRow({
   right,
   destructive,
   accessibilityHint,
+  accessibilityState,
+  showChevron = true,
 }: ListRowProps) {
   const theme = useTheme();
   const content = (
@@ -70,7 +74,7 @@ export function ListRow({
           ios_backgroundColor={theme.colors.surfaceRaised}
           accessibilityLabel={title}
         />
-      ) : onPress ? (
+      ) : onPress && showChevron ? (
         <Icon name="chevron.right" color="textSubtle" size={theme.sizes.iconSmall} />
       ) : null}
     </View>
@@ -82,6 +86,7 @@ export function ListRow({
       accessibilityRole="button"
       accessibilityLabel={value ? `${title}, ${value}` : title}
       accessibilityHint={accessibilityHint}
+      accessibilityState={accessibilityState}
       onPress={onPress}
       style={({ pressed }) => ({
         paddingHorizontal: theme.space.lg,

@@ -16,6 +16,7 @@ import {
 import { AttemptInsightsSection } from '@/components/AttemptInsightsSection';
 import type { DayEvaluation } from '@/engine/types';
 import { calculateAttemptInsights } from '@/features/attemptInsights';
+import { topExercise } from '@/features/exerciseLog';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { MILESTONES } from '@/features/milestones';
 import { isUnlocked } from '@/entitlement/machine';
@@ -35,6 +36,7 @@ export default function Progress() {
   const evaluation = useAppStore((s) => s.evaluation);
   const logs = useAppStore((s) => s.logs);
   const materials = useAppStore((s) => s.materials);
+  const exerciseEntries = useAppStore((s) => s.exerciseEntries);
 
   if (!attempt || !evaluation) {
     return (
@@ -75,6 +77,7 @@ export default function Progress() {
       <AttemptOverview evaluation={evaluation} />
       <AttemptInsightsSection
         insights={calculateAttemptInsights(attempt, evaluation, logs, materials)}
+        exercise={topExercise(exerciseEntries, evaluation, attempt.endedDayKey)}
       />
 
       <Section title={t('progress.share')}>

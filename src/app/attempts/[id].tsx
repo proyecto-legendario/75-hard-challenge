@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button, EmptyState, LoadingState, Screen, Text } from '@/components';
 import { AttemptInsightsSection } from '@/components/AttemptInsightsSection';
 import { calculateAttemptInsights } from '@/features/attemptInsights';
+import { topExercise } from '@/features/exerciseLog';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
@@ -17,6 +18,7 @@ export default function AttemptDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const materials = useAppStore((s) => s.materials);
+  const exerciseEntries = useAppStore((s) => s.exerciseEntries);
   const [state, setState] = useState<
     | { kind: 'loading' }
     | { kind: 'missing' }
@@ -63,6 +65,7 @@ export default function AttemptDetail() {
         <AttemptOverview evaluation={evaluation} />
         <AttemptInsightsSection
           insights={calculateAttemptInsights(attempt, evaluation, logs, materials)}
+          exercise={topExercise(exerciseEntries, evaluation, attempt.endedDayKey)}
         />
         <Button
           label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}

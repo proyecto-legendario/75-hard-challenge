@@ -1,3 +1,4 @@
+import type { ExerciseActivity } from '@/features/exerciseLog';
 import type { DayKey } from '@/engine/dayKey';
 import type { ChallengeDefinition, DifficultyRules } from '@/engine/types';
 
@@ -59,6 +60,26 @@ export interface PhotoRecord extends BaseRecord {
   fileName: string;
   width: number;
   height: number;
+}
+
+export interface ExerciseInput {
+  dayKey: DayKey;
+  activity: ExerciseActivity;
+  minutes: number;
+}
+
+export interface ExerciseRecord extends BaseRecord, ExerciseInput {
+  healthId: string | null;
+  startedAt: number | null;
+}
+
+export interface ExerciseRepository {
+  list(): Promise<ExerciseRecord[]>;
+  save(input: ExerciseInput & { id?: string }): Promise<void>;
+  importWorkouts(
+    entries: readonly (ExerciseInput & { healthId: string; startedAt: number })[],
+  ): Promise<void>;
+  remove(id: string): Promise<void>;
 }
 
 export interface MaterialRecord extends BaseRecord {
@@ -203,6 +224,7 @@ export interface Repositories {
   notes: NoteRepository;
   photos: PhotoRepository;
   materials: MaterialRepository;
+  exercise: ExerciseRepository;
   reminders: ReminderRepository;
   /** Dev tools / reset: soft-deletes nothing, wipes everything. */
   wipeAll(): Promise<void>;

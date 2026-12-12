@@ -219,3 +219,8 @@ English and Spanish (D06).
 - Full setup and portability notes: [`.opencode/README.md`](./.opencode/README.md).
 - Repo rules for agents: [`AGENTS.md`](./AGENTS.md). `CLAUDE.md` imports it,
   so Claude Code follows the same rules.
+
+The Exercise tab groups manual entries and Apple Health workouts by logical day
+and shows the daily minutes. Add an activity from Today or the medium widget.
+Progress and shared progress grids show the three activity types with the most
+logged minutes in the attempt.

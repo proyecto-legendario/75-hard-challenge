@@ -198,3 +198,10 @@ flowchart LR
   seed demo history, wipe all
   data. In production builds the settings row is hidden, the route shows
   a locked empty state, and every action no-ops.
+
+## Track exercise
+
+Log exercise manually or connect Apple Health. Review each activity and the total
+minutes per logical day in Exercise. Progress ranks activity types by duration
+across the displayed attempt. Manual exercise entries are independent of the
+challenge checklist.

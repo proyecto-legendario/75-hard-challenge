@@ -90,6 +90,47 @@ describe('migrations', () => {
 });
 
 describe('repositories', () => {
+  it('updates imported workouts by source ID and preserves hidden workouts on refresh', async () => {
+    const { repos } = await setup();
+    const workout = {
+      healthId: 'health-workout',
+      startedAt: 1,
+      dayKey: '2026-12-11',
+      activity: 'running' as const,
+      minutes: 20,
+    };
+    await repos.exercise.importWorkouts([workout]);
+    const [record] = await repos.exercise.list();
+    expect(record).toMatchObject(workout);
+    await repos.exercise.importWorkouts([{ ...workout, minutes: 25 }]);
+    expect(await repos.exercise.list()).toEqual([
+      expect.objectContaining({ id: record!.id, minutes: 25 }),
+    ]);
+    await expect(repos.exercise.save({ ...workout, id: record!.id })).rejects.toThrow();
+    await repos.exercise.remove(record!.id);
+    await repos.exercise.importWorkouts([workout]);
+    expect(await repos.exercise.list()).toEqual([]);
+  });
+
+  it('lists manual entries by logical day and supports edits and local deletion', async () => {
+    const { repos } = await setup();
+    await repos.exercise.save({ dayKey: '2026-12-10', activity: 'running', minutes: 20 });
+    await repos.exercise.save({ dayKey: '2026-12-11', activity: 'strength', minutes: 40 });
+    const [latest, earlier] = await repos.exercise.list();
+    expect(latest?.dayKey).toBe('2026-12-11');
+    expect(earlier?.dayKey).toBe('2026-12-10');
+    await repos.exercise.save({
+      id: latest!.id,
+      dayKey: latest!.dayKey,
+      activity: 'walking',
+      minutes: 10,
+    });
+    await repos.exercise.remove(earlier!.id);
+    expect(await repos.exercise.list()).toEqual([
+      expect.objectContaining({ id: latest!.id, activity: 'walking', minutes: 10, healthId: null }),
+    ]);
+  });
+
   it('stores and reads settings as JSON', async () => {
     const { repos } = await setup();
     await repos.settings.set('dayEndMinutes', 180);
@@ -297,7 +338,7 @@ describe('repositories', () => {
     expect(await repos.materials.listAll()).toEqual([]);
   });
 
-  it('upgrades a v1 database to v3 and preserves rows and nullable summaries', async () => {
+  it('upgrades a v1 database to v4 and preserves rows and nullable summaries', async () => {
     const db = nodeDb();
     await db.execAsync(MIGRATIONS[0]!.sql);
     await db.execAsync('PRAGMA user_version = 1');
@@ -314,13 +355,13 @@ describe('repositories', () => {
 
     await migrate(db);
     const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(3);
+    expect(version?.user_version).toBe(4);
 
-    const reposV3 = createSqliteRepositories(db);
-    expect((await reposV3.settings.getAll()).dayEndMinutes).toBe(120);
-    expect((await reposV3.attempts.getActive())?.id).toBe(a.id);
+    const upgradedRepos = createSqliteRepositories(db);
+    expect((await upgradedRepos.settings.getAll()).dayEndMinutes).toBe(120);
+    expect((await upgradedRepos.attempts.getActive())?.id).toBe(a.id);
 
-    const created = await reposV3.materials.create({
+    const created = await upgradedRepos.materials.create({
       attemptId: a.id,
       dayKey: '2027-01-01',
       taskId: 'reading',
@@ -329,8 +370,8 @@ describe('repositories', () => {
       pages: 10,
       genre: 'Philosophy',
     });
-    expect((await reposV3.materials.listAll()).map((m) => m.id)).toEqual([created.id]);
-    expect((await reposV3.materials.listAll())[0]?.summary).toBeNull();
+    expect((await upgradedRepos.materials.listAll()).map((m) => m.id)).toEqual([created.id]);
+    expect((await upgradedRepos.materials.listAll())[0]?.summary).toBeNull();
   });
 
   it('preserves reading rows while adding the summary column to v2', async () => {

@@ -154,3 +154,15 @@ and a share-grid button (gated for free users). Always available.
    rules. Task progress does not change.
 3. If no active editable day or no eligible task,
    show the reason and do not save.
+
+## F15 — Log and review exercise
+
+Expand the exercise section in Today above the reading log. Tap Add Exercise,
+choose an activity and day, enter minutes, and save. View All opens Exercise
+history, where each day shows its total minutes. Tap a row to edit a manual
+entry or view and hide an Apple Health workout.
+
+Connect Apple Health in Settings to import workout samples. Refresh recent
+entries from Today or use Refresh Apple Health in Exercise to check history.
+The medium widget's exercise shortcut opens the manual form on today's logical
+day. Progress and its grid export rank the same activity types by minutes.

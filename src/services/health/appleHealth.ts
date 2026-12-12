@@ -3,9 +3,23 @@ import {
   queryWorkoutSamples,
   requestAuthorization,
   WorkoutTypeIdentifier,
+  WorkoutActivityType,
 } from '@kingstinct/react-native-healthkit';
 
+import type { ExerciseActivity } from '@/features/exerciseLog';
+
 import type { HealthProvider, WorkoutSummary } from './types';
+
+const activities: Partial<Record<WorkoutActivityType, ExerciseActivity>> = {
+  [WorkoutActivityType.functionalStrengthTraining]: 'strength',
+  [WorkoutActivityType.traditionalStrengthTraining]: 'strength',
+  [WorkoutActivityType.walking]: 'walking',
+  [WorkoutActivityType.running]: 'running',
+  [WorkoutActivityType.basketball]: 'basketball',
+  [WorkoutActivityType.hiking]: 'hiking',
+  [WorkoutActivityType.cycling]: 'cycling',
+  [WorkoutActivityType.swimming]: 'swimming',
+};
 
 /** Apple Health (HealthKit) provider. Read-only: the app never writes health data. */
 export const appleHealthProvider: HealthProvider = {
@@ -33,6 +47,8 @@ export const appleHealthProvider: HealthProvider = {
       start: s.startDate,
       end: s.endDate,
       durationMinutes: Math.max(0, (s.endDate.getTime() - s.startDate.getTime()) / 60000),
+      activity: activities[s.workoutActivityType] ?? 'other',
+      recordedMinutes: s.duration.quantity / 60,
       indoor: typeof s.metadata?.HKIndoorWorkout === 'boolean' ? s.metadata.HKIndoorWorkout : null,
     }));
   },

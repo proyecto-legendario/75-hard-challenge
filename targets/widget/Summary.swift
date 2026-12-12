@@ -28,6 +28,7 @@ struct WidgetLabels: Codable {
   let finished: String
   let restart: String
   let readingAdd: String
+  let exerciseAdd: String?
 }
 
 struct WidgetTaskItem: Codable {
