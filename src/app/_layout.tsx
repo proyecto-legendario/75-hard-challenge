@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
 import { DailyCheckInInbox } from '@/features/DailyCheckInInbox';
+import { OpenFormInbox } from '@/features/OpenFormInbox';
 import { I18nProvider, useI18n } from '@/i18n';
 import { installNotificationHandler } from '@/services/notifications';
 import { resolveLocale, useAppStore } from '@/state/appStore';
@@ -81,6 +82,7 @@ function AppStack() {
         <Stack.Screen name="dev" options={{ title: t('dev.title') }} />
       </Stack>
       <DailyCheckInInbox />
+      <OpenFormInbox />
     </>
   );
 }

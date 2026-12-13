@@ -9,3 +9,15 @@
 "How much?" = "¿Cuánto?";
 "Review Check-in" = "Revisar registro";
 "%@ for %@" = "%1$@ para %2$@";
+"Check Today's Progress" = "Consultar progreso de hoy";
+"Tell me the challenge day and how many required tasks are complete." = "Consulta el día del reto y cuántas tareas obligatorias has completado.";
+"Check Progress" = "Consultar progreso";
+"Open Hardline to refresh today's progress." = "Abre Hardline para actualizar el progreso de hoy.";
+"There is no active challenge day in Hardline today." = "Hoy no hay un día de reto activo en Hardline.";
+"Day %lld. Required tasks complete: %lld of %lld." = "Día %1$lld. Tareas obligatorias completadas: %2$lld de %3$lld.";
+"Open Reading Log Entry" = "Abrir registro de lectura";
+"Open the form for logging today's reading." = "Abre el formulario para registrar la lectura de hoy.";
+"Log Reading" = "Registrar lectura";
+"Open Workout Log Entry" = "Abrir registro de ejercicio";
+"Open the form for logging a workout." = "Abre el formulario para registrar un entrenamiento.";
+"Log Workout" = "Registrar ejercicio";

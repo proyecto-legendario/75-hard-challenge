@@ -214,3 +214,13 @@ challenge checklist.
 Use the Hardline action in Apple Shortcuts to set a checkbox or change a
 counter for the active challenge. Review the matched task and proposed value
 in Hardline, then save or cancel.
+
+## Check progress or start a log from App Shortcuts
+
+- **Check Progress** gives the current challenge day and required task
+  counts from the shared summary. It requires the device to be unlocked
+  and asks the user to open Hardline when that summary needs refreshing.
+- **Log Reading** opens the add-reading form. The active attempt and
+  eligible reading tasks are resolved in Hardline.
+- **Log Workout** opens the manual exercise form with the current logical
+  day selected. Saving follows the same flow as a manual entry from Today.

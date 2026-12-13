@@ -9,10 +9,11 @@ export interface DailyCheckInDraft {
 }
 
 interface DailyCheckInBridge {
-  addListener(event: 'draftQueued', listener: () => void): { remove(): void };
+  addListener(event: 'draftQueued' | 'openFormQueued', listener: () => void): { remove(): void };
   enqueueTestDraft?(title: string): Promise<void>;
   peekDraft(): Promise<string | null>;
   removeDraft(id: string): Promise<void>;
+  takeOpenForm?(): Promise<string | null>;
 }
 
 export const dailyCheckInBridge = requireOptionalNativeModule<DailyCheckInBridge>('DailyCheckIn');

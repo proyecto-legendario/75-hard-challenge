@@ -219,9 +219,10 @@ UC-25.
 
 ### `/reading/add` — `src/app/reading/add.tsx`
 
-Widget destination for adding a book to today's eligible task. Selects a task
-when several tasks opt in, uses the engine-resolved day key, and never
-changes task progress.
+The medium widget and **Log Reading** in Shortcuts open this form for
+today's eligible reading task. Choose a task when several allow reading
+logs. The form uses the engine-resolved day key. Submitting an entry with
+a page count adds those pages to the reading counter.
 
 ### `/settings` — `src/app/(tabs)/settings.tsx`
 
@@ -445,8 +446,9 @@ Developer tools, dev builds only. Serves UC-23.
 
 The Exercise tab shows activity rows grouped by logical day, including source,
 duration, and total daily minutes. The manual form is accessible from Today,
-Exercise, and the medium widget. It includes an activity dropdown, minutes, and
-a day picker. Imported workout details offer a local hide action.
+Exercise, the medium widget, and **Log Workout** in Shortcuts. It includes an
+activity dropdown, minutes, and a day picker. Imported workout details offer a
+local hide action.
 
 Today places the exercise disclosure above the reading disclosure. Progress and
 the grid share previews display up to three exercise icons for the attempt.
