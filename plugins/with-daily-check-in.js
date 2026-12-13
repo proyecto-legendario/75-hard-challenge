@@ -1,10 +1,15 @@
 /* global __dirname:readonly */
 const fs = require('node:fs');
 const path = require('node:path');
-const { withAppDelegate, withXcodeProject } = require('expo/config-plugins');
+const { withAppDelegate, withInfoPlist, withXcodeProject } = require('expo/config-plugins');
+const { appGroup } = require('../src/config/product.json');
 
 module.exports = function withDailyCheckIn(config) {
   const source = path.join(__dirname, 'daily-check-in');
+  config = withInfoPlist(config, (mod) => {
+    mod.modResults.HardlineWidgetAppGroup = appGroup;
+    return mod;
+  });
   config = withAppDelegate(config, (mod) => {
     const declaration = 'struct HardlineAppIntents: AppIntentsPackage';
     if (!mod.modResults.contents.includes(declaration)) {

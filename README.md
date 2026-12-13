@@ -21,6 +21,8 @@ forever; a one-time purchase unlocks sharing your progress grid.
 - Reminders,
   Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.
+- App Shortcuts for checking today's progress and opening the reading and
+  workout entry forms. Guided daily check-in opens Hardline for review.
 
 ## Quick start
 
@@ -145,6 +147,9 @@ dayEndMinutes})` returns day states, streaks, reset events, attempt status
   (widget summary, reminder schedule, completion archiving).
 - **Widgets** (`targets/widget/`): SwiftUI WidgetKit extension reading a
   compact JSON summary from the App Group; never the database.
+- **App Intents** (`modules/daily-check-in/ios/`): Swift actions published
+  through Expo prebuild. Progress reads the widget summary. App Intents
+  that open entry forms pass a fixed destination to the Expo router.
 - **Network**: none except StoreKit. No analytics, no backend.
 
 The design record — file structure, SQLite schema, challenge JSON schema and
@@ -234,3 +239,20 @@ through the native inbox. Review the value, change the amount, then save and
 check Today. In Apple Shortcuts, use **Review Daily Check-in** to test the
 system entry point with a checklist task. See [plan 018](docs/plans/018-siri-daily-check-in.md)
 for device and voice coverage.
+
+### Use App Shortcuts on iOS
+
+Open Hardline once to complete setup and publish progress, then find
+**Hardline** in Apple Shortcuts. App Shortcuts have English and Spanish
+titles and Siri phrases.
+
+- **Check Progress** reports today's challenge day and the completed and
+  total required tasks without bringing Hardline to the foreground. If the
+  saved summary has expired, open Hardline to refresh it.
+- **Log Reading** opens the reading form for the current logical day.
+  Choose an eligible reading task if prompted, then submit the entry.
+- **Log Workout** opens the manual workout form. Choose an activity, enter
+  minutes, and save. The form defaults to the current logical day.
+
+See [plan 020](docs/plans/020-focused-app-intents.md) for the App Intents
+architecture and validation scope.

@@ -119,3 +119,15 @@ Hiding an import suppresses it in the local log and leaves Apple Health intact.
 The guided action handles one checkbox or counter per request, using the
 counter's configured unit. Spoken multi-field input, hands-free saving and
 other daily field types are pending device validation or implementation.
+
+### Progress and entry form shortcuts
+
+**Check Progress** uses the last valid widget summary published by Hardline.
+When the summary is missing or the logical day has ended, open Hardline to
+refresh it before running the shortcut again. **Log Reading** requires an
+active editable day with a task that supports reading logs. Both entry
+shortcuts save through their in-app forms.
+
+The iOS simulator verifies the three new actions in Shortcuts. Spoken Siri,
+Spotlight presentation, and device unlock behavior remain to be verified on
+an iPhone.

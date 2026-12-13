@@ -96,23 +96,20 @@ public struct ReviewDailyCheckInIntent: AppIntent {
 public struct DailyCheckInIntents: AppIntentsPackage {}
 
 public final class DailyCheckInModule: Module {
-  private var observer: NSObjectProtocol?
+  private var observers: [NSObjectProtocol] = []
 
   public func definition() -> ModuleDefinition {
     Name("DailyCheckIn")
-    Events("draftQueued")
+    Events("draftQueued", "openFormQueued")
     OnStartObserving { [weak self] in
-      self?.observer = NotificationCenter.default.addObserver(
-        forName: draftQueued, object: nil, queue: .main
-      ) { [weak self] _ in
-        self?.sendEvent("draftQueued")
-      }
+      self?.observe(draftQueued, event: "draftQueued")
+      self?.observe(openFormQueued, event: "openFormQueued")
     }
     OnStopObserving { [weak self] in
-      self?.stopObservingDrafts()
+      self?.stopObservingInbox()
     }
     OnDestroy { [weak self] in
-      self?.stopObservingDrafts()
+      self?.stopObservingInbox()
     }
     #if DEBUG
     AsyncFunction("enqueueTestDraft") { (title: String) async throws in
@@ -125,10 +122,23 @@ public final class DailyCheckInModule: Module {
     AsyncFunction("removeDraft") { (id: String) async throws in
       try await DraftInbox.shared.remove(id)
     }
+    AsyncFunction("takeOpenForm") { () async -> String? in
+      await OpenFormInbox.shared.take()
+    }
   }
-  private func stopObservingDrafts() {
-    guard let observer else { return }
-    NotificationCenter.default.removeObserver(observer)
-    self.observer = nil
+
+  private func observe(_ notification: Notification.Name, event: String) {
+    observers.append(NotificationCenter.default.addObserver(
+      forName: notification, object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.sendEvent(event)
+    })
+  }
+
+  private func stopObservingInbox() {
+    for observer in observers {
+      NotificationCenter.default.removeObserver(observer)
+    }
+    observers.removeAll()
   }
 }

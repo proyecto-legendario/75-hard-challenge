@@ -177,3 +177,16 @@ Run the Hardline check-in action with a task name and change. Hardline opens
 a review showing the logical day and the current and proposed values. Choose
 the intended task or correct the amount, then save to return to Today. Cancel
 to discard the request.
+
+## F17 — Check progress or open an entry form from Shortcuts
+
+Run **Check Progress** to receive a short response in the system interface.
+The intent reads the App Group summary and checks its expiry against the end
+instant calculated by Hardline. With a current summary, it reports task counts
+for the active day or says that there is no active day. When the summary needs
+refreshing, it asks the user to open Hardline.
+
+Run **Log Reading** or **Log Workout** to bring Hardline to the foreground.
+The native module holds the last requested form. Once setup, store hydration,
+and navigation are ready, the Expo scene takes the destination and opens
+`/reading/add` or `/exercise/add`. The user completes and saves the form.

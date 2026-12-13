@@ -1,2 +1,5 @@
 "Log my day in ${applicationName}" = "Log my day in ${applicationName}";
 "Update my day in ${applicationName}" = "Update my day in ${applicationName}";
+"Check my progress in ${applicationName}" = "Check my progress in ${applicationName}";
+"Log reading in ${applicationName}" = "Log reading in ${applicationName}";
+"Log a workout in ${applicationName}" = "Log a workout in ${applicationName}";
