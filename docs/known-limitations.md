@@ -20,7 +20,7 @@ described in the README.
    matching, reminder planning, widget summary) is unit tested.
 4. **Screens have no automated UI tests.** Engine, entitlement, schema,
    repositories (real SQL via `node:sqlite`), reminder planner, Health
-   matcher, widget summary, share-grid sizing and theme contrast are covered (207 tests).
+   matcher, widget summary, share-grid sizing and theme contrast are covered (237 tests).
 
 ## Product trade-offs (accepted for v1)
 
@@ -95,6 +95,16 @@ described in the README.
 27. **Genre is free text.** Normalization folds case and spacing, and chips
     suggest existing labels, but spelling variants can still split the
     top-genres ranking.
+28. **Reading-log pages and manual stepping share one counter.** A
+    submitted entry's pages add to the task's counter, edits apply the
+    difference and removal subtracts, but manual `+`/`−` still works on
+    the same number — removing an entry never erases manual progress,
+    and manual `−` can take the counter below the logged sum. The
+    adjustment applies only to `counter` tasks; on other task types the
+    material stays metadata. The material write and the counter write
+    are separate repository calls (the same pattern as photos); if the
+    second fails the entry survives with a stale counter until the next
+    edit.
 
 ## Exercise log
 

@@ -136,6 +136,9 @@ and a share-grid button (gated for free users). Always available.
 3. Invalid links or submitted entries without a title show an inline
    hint/error and are not saved. Saved entries can be opened in Safari or
    removed with confirmation.
+4. A submitted entry's pages add to the task's counter (digits only,
+   4 max, with a hint under the field); editing an entry applies the
+   difference and removing one subtracts its pages.
 
 ## F13 — Reading log (`/library`)
 
@@ -151,7 +154,8 @@ and a share-grid button (gated for free users). Always available.
    entry screen. Other widget families keep their Today shortcut.
 2. If several tasks allow material logging, choose one. Enter book details
    and Submit; the app uses the current engine-resolved day and normal save
-   rules. Task progress does not change.
+   rules. The entry's pages add to the task's counter, like an in-app
+   save.
 3. If no active editable day or no eligible task,
    show the reason and do not save.
 

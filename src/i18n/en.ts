@@ -521,6 +521,7 @@ export const en = {
   'reading.link': 'Link (optional)',
   'reading.linkInvalid': 'Enter a valid web address (http or https).',
   'reading.pages': 'Pages',
+  'reading.pagesHint': "Adds to the day's page counter",
   'reading.genre': 'Genre or topic',
   'reading.summary': 'Summary (optional)',
   'reading.submit': 'Submit',

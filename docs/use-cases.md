@@ -134,7 +134,10 @@ flowchart LR
 
 - **UC-24 Log what you read** — Under any task with `logMaterial: true`,
   once it has progress today, record books (title, optional source link,
-  pages, genre and summary). Optional metadata; never affects the day.
+  pages, genre and summary). Pages feed the task's counter: creating an
+  entry adds its pages, editing applies the difference, removing
+  subtracts; reaching the task's target completes the task, and entries
+  without a page count change nothing.
 - **UC-25 Reading log** — Browse books grouped by attempt on the Reading tab
   (`/library`), read summaries and open source links in Safari.
 

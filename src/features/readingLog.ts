@@ -8,6 +8,7 @@ export const READING_LIMITS = {
   maxGenreLength: 40,
   maxMaterialsPerTaskDay: 20,
   topGenresLimit: 3,
+  maxPagesLength: 4,
 } as const;
 
 export type UrlResult = { ok: true; url: string | null } | { ok: false };
@@ -66,6 +67,23 @@ export function topGenres(
       return a.genre.localeCompare(b.genre, undefined, { sensitivity: 'base' });
     })
     .slice(0, limit);
+}
+
+/** Strips every non-digit and caps the result length. */
+export function parsePagesInput(raw: string): string {
+  return raw.replace(/\D/g, '').slice(0, READING_LIMITS.maxPagesLength);
+}
+
+/** Applies a material's pages delta to a counter value, clamped at 0. */
+export function counterValueAfterMaterial(
+  currentValue: number,
+  oldPages: number | null,
+  newPages: number | null,
+): number {
+  let value = currentValue;
+  if (oldPages !== null) value -= oldPages;
+  if (newPages !== null) value += newPages;
+  return Math.max(0, value);
 }
 
 /** Returns unique normalized genres for autocomplete chips. */
