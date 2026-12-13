@@ -4,10 +4,12 @@ import { BUILTIN_TEMPLATES } from '@/challenges/templates';
 import { findDifficulty } from '@/challenges/schema';
 
 import {
+  counterValueAfterMaterial,
   evaluationDayWindow,
   materialsInEvaluationWindow,
   normalizeGenre,
   normalizeMaterialUrl,
+  parsePagesInput,
   READING_LIMITS,
   topGenres,
   uniqueGenres,
@@ -111,6 +113,52 @@ describe('uniqueGenres', () => {
       makeMaterial({ id: '3', genre: 'History' }),
     ];
     expect(uniqueGenres(items)).toEqual(['Non-fiction', 'History']);
+  });
+});
+
+describe('parsePagesInput', () => {
+  it('strips letters, dots, signs, and pasted text', () => {
+    expect(parsePagesInput('')).toBe('');
+    expect(parsePagesInput('  42  ')).toBe('42');
+    expect(parsePagesInput('a12b')).toBe('12');
+    expect(parsePagesInput('1.5')).toBe('15');
+    expect(parsePagesInput('-12')).toBe('12');
+    expect(parsePagesInput('+12')).toBe('12');
+    expect(parsePagesInput(' Read 12 pages! ')).toBe('12');
+  });
+
+  it('caps the result at maxPagesLength digits', () => {
+    expect(parsePagesInput('123456')).toBe('1234');
+    expect(parsePagesInput('a1b2c3d4e5f6')).toBe('1234');
+    expect(parsePagesInput('no digits')).toBe('');
+  });
+});
+
+describe('counterValueAfterMaterial', () => {
+  it('adds pages on create', () => {
+    expect(counterValueAfterMaterial(0, null, 25)).toBe(25);
+    expect(counterValueAfterMaterial(10, null, 5)).toBe(15);
+  });
+
+  it('applies positive and negative deltas on edit', () => {
+    expect(counterValueAfterMaterial(10, 5, 8)).toBe(13);
+    expect(counterValueAfterMaterial(10, 5, 3)).toBe(8);
+    expect(counterValueAfterMaterial(10, 5, 5)).toBe(10);
+  });
+
+  it('subtracts pages on remove', () => {
+    expect(counterValueAfterMaterial(10, 5, null)).toBe(5);
+  });
+
+  it('clamps at 0', () => {
+    expect(counterValueAfterMaterial(3, 5, null)).toBe(0);
+    expect(counterValueAfterMaterial(2, 5, 1)).toBe(0);
+    expect(counterValueAfterMaterial(0, 3, 1)).toBe(0);
+  });
+
+  it('is a no-op when both pages are null', () => {
+    expect(counterValueAfterMaterial(7, null, null)).toBe(7);
+    expect(counterValueAfterMaterial(0, null, null)).toBe(0);
   });
 });
 

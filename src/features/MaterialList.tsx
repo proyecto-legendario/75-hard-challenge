@@ -12,7 +12,7 @@ import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 import { useActionFeedback } from './useActionFeedback';
-import { normalizeMaterialUrl, READING_LIMITS, uniqueGenres } from './readingLog';
+import { normalizeMaterialUrl, parsePagesInput, READING_LIMITS, uniqueGenres } from './readingLog';
 
 interface DraftRow {
   localKey: string;
@@ -274,17 +274,19 @@ export function MaterialList({
                         editable={canEdit}
                       />
                     </View>
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, gap: theme.space.xs }}>
                       <TextField
                         label={t('reading.pages')}
                         value={row.pages}
-                        onChangeText={(v) =>
-                          updateRow(row.localKey, { pages: v.replace(/[^\d]/g, '') })
-                        }
+                        onChangeText={(v) => updateRow(row.localKey, { pages: parsePagesInput(v) })}
                         keyboardType="number-pad"
-                        maxLength={5}
+                        inputMode="numeric"
+                        maxLength={4}
                         editable={canEdit}
                       />
+                      <Text variant="caption" color="textMuted">
+                        {t('reading.pagesHint')}
+                      </Text>
                     </View>
                   </Row>
 

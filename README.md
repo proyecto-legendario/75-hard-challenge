@@ -13,8 +13,9 @@ forever; a one-time purchase unlocks sharing your progress grid.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
   streaks, resets, reminders and widgets follow it.
 - Progress photos with before/after, book reading log with summaries and a
-  Reading tab and widget add shortcut. Progress and attempt history show
-  reading categories, pages logged, and water averages. Share milestone cards
+  Reading tab and widget add shortcut; logged pages add to the day's
+  reading counter. Progress and attempt history show reading categories,
+  pages logged, and water averages. Share milestone cards
   or choose Classic, black-background Recap, or a transparent grid with
   white or black text for grid sharing.
 - Reminders,
@@ -31,7 +32,7 @@ build setup and troubleshooting:
 
 ```bash
 npm install
-npm run check          # typecheck + lint + format check + 207 unit tests
+npm run check          # typecheck + lint + format check + 237 unit tests
 npx expo run:ios       # prebuild, pod install, build and launch on a simulator
 npm start              # dev server for an installed dev build
 ```
@@ -153,7 +154,7 @@ the entitlement state machine — is in
 
 ## Tests
 
-`npm test` runs 207 tests:
+`npm test` runs 237 tests:
 
 - **Engine**: day keys across DST (spring gap, fall repeat), custom day end
   crossing midnight and 22:00 ends, every difficulty mode, grace/rollback/

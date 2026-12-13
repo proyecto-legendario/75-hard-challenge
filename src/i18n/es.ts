@@ -506,6 +506,7 @@ export const es: Record<MessageKey, string> = {
   'reading.link': 'Enlace (opcional)',
   'reading.linkInvalid': 'Introduce una dirección web válida (http o https).',
   'reading.pages': 'Páginas',
+  'reading.pagesHint': 'Se suma al contador de páginas del día',
   'reading.genre': 'Género o tema',
   'reading.summary': 'Resumen (opcional)',
   'reading.submit': 'Guardar',

@@ -56,7 +56,12 @@ import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
 import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
 import { exerciseActivities } from '@/features/exerciseLog';
-import { normalizeGenre, normalizeMaterialUrl, READING_LIMITS } from '@/features/readingLog';
+import {
+  counterValueAfterMaterial,
+  normalizeGenre,
+  normalizeMaterialUrl,
+  READING_LIMITS,
+} from '@/features/readingLog';
 import { buildTheme } from '@/theme/presets';
 
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings';
@@ -806,9 +811,8 @@ export const useAppStore = create<AppState>((set, get) => {
       const { attempt, materials } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
       if (!canWriteDay(input.dayKey)) return { ok: false, reason: 'invalid' };
-      if (!attempt.definition.tasks.some((task) => task.id === input.taskId && task.logMaterial)) {
-        return { ok: false, reason: 'invalid' };
-      }
+      const task = attempt.definition.tasks.find((t) => t.id === input.taskId && t.logMaterial);
+      if (!task) return { ok: false, reason: 'invalid' };
 
       const name = input.name.trim();
       if (!name || name.length > READING_LIMITS.maxNameLength) {
@@ -846,7 +850,21 @@ export const useAppStore = create<AppState>((set, get) => {
           genre,
           summary: input.summary.trim() || null,
         });
-        await reloadLogs();
+        if (existing.pages !== null || pages !== null) {
+          if (task.type === 'counter') {
+            const log = findLog(get().logs, input.taskId, input.dayKey);
+            await writeLog(
+              task,
+              input.dayKey,
+              counterValueAfterMaterial(log?.value ?? 0, existing.pages, pages),
+              log?.text ?? null,
+            );
+          } else {
+            await reloadLogs();
+          }
+        } else {
+          await reloadLogs();
+        }
         return { ok: true, id: input.id };
       }
 
@@ -867,7 +885,17 @@ export const useAppStore = create<AppState>((set, get) => {
         genre,
         summary: input.summary.trim() || null,
       });
-      await reloadLogs();
+      if (pages !== null && task.type === 'counter') {
+        const log = findLog(get().logs, input.taskId, input.dayKey);
+        await writeLog(
+          task,
+          input.dayKey,
+          counterValueAfterMaterial(log?.value ?? 0, null, pages),
+          log?.text ?? null,
+        );
+      } else {
+        await reloadLogs();
+      }
       return { ok: true, id: created.id };
     },
 
@@ -879,7 +907,18 @@ export const useAppStore = create<AppState>((set, get) => {
         return { ok: false, reason: 'invalid' };
       }
       await requireRepos().materials.remove(materialId);
-      await reloadLogs();
+      const task = attempt.definition.tasks.find((t) => t.id === existing.taskId && t.logMaterial);
+      if (task && task.type === 'counter' && existing.pages !== null) {
+        const log = findLog(get().logs, existing.taskId, existing.dayKey);
+        await writeLog(
+          task,
+          existing.dayKey,
+          counterValueAfterMaterial(log?.value ?? 0, existing.pages, null),
+          log?.text ?? null,
+        );
+      } else {
+        await reloadLogs();
+      }
       return OK;
     },
 

@@ -5,7 +5,9 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plan:** [`013`](./docs/plans/013-grid-share-paywall.md)
+**Active plan:** [`019`](./docs/plans/019-reading-pages-counter.md)
+(reading-log pages feed the day counter), in progress. Plan
+[`013`](./docs/plans/013-grid-share-paywall.md)
 (grid-share-only paywall per D14, superseding proposed 008), in
 progress. Plan
 [`011`](./docs/plans/011-reading-log.md)
