@@ -462,3 +462,9 @@ The review opens when the native check-in inbox has a request. It shows the
 logical day, compatible tasks, an editable counter amount when applicable,
 and a preview of the change. Save rechecks the active attempt, day, and
 reviewed value. Cancel discards the request.
+
+## Home Screen widgets
+
+The small widget shows the day count, today's completion ring, and a status
+headline. The medium widget shows the day count and up to 28 progress squares
+alongside today's checklist, streak, and reading and workout shortcuts.
