@@ -1,4 +1,5 @@
-import Svg, { Path } from 'react-native-svg';
+import { View } from 'react-native';
+import Svg, { Line, Path } from 'react-native-svg';
 
 // Vector lettering traced from Allura Regular. See assets/fonts/Allura-OFL.txt.
 const wordmark = [
@@ -20,14 +21,20 @@ export const abstractShareFooterHeight = 22;
 
 export function AbstractShareFooter({ ink }: { ink: string }) {
   return (
-    <Svg width={156} height={abstractShareFooterHeight} viewBox="0 0 185 26" accessible={false}>
-      <Path
-        d="M1 10H43 M149 10H184 M1 15H41 M151 15H184 M1 20H43 M148 20H184 M1 25H184"
-        stroke={ink}
-        strokeWidth={1}
-        strokeLinecap="round"
-      />
-      <Path d={wordmark} fill={ink} />
-    </Svg>
+    <View style={{ height: abstractShareFooterHeight, alignItems: 'flex-end' }}>
+      <Svg
+        width="100%"
+        height={abstractShareFooterHeight}
+        style={{ position: 'absolute' }}
+        accessible={false}
+      >
+        {[8.5, 12.7, 16.9, 21.2].map((y) => (
+          <Line key={y} x1={0} x2="100%" y1={y} y2={y} stroke={ink} strokeWidth={0.7} />
+        ))}
+      </Svg>
+      <Svg width={156} height={abstractShareFooterHeight} viewBox="0 0 185 26" accessible={false}>
+        <Path d={wordmark} fill={ink} />
+      </Svg>
+    </View>
   );
 }

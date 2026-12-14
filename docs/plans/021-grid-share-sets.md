@@ -19,8 +19,10 @@ mark. Replace the prototype with the art direction below.
 - Carry the experimental modernist style through the entire portrait sheet.
   Use an asymmetrical layout, generous open space near the top, a prominent
   completed-day count, and a compact series of horizontal rules in the footer.
-  Interrupt the rules with small cursive Hardline lettering. Keep the footer
-  composition in the variant's ink color and clear of the grid and metrics.
+  Extend the rules from the left edge of the sheet to the right edge. Run them
+  continuously through the small, right-aligned cursive Hardline lettering,
+  without a gap around the word. Use the variant's ink color and keep the
+  footer clear of the grid and metrics.
 - Give every text role a coordinated treatment, including the challenge name,
   completion count, goal, milestone, and metric labels and values.
   Use Bricolage Grotesque for the full sheet. Set the day count and metric

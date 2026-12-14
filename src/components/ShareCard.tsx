@@ -69,7 +69,7 @@ export function ShareCard({
   const abstractInk =
     content.kind === 'grid' && content.set === 'abstract' ? palette?.value.color : undefined;
   const footer = abstractInk ? (
-    <View style={{ marginTop: 'auto', alignItems: 'flex-end' }}>
+    <View style={{ marginTop: 'auto', marginHorizontal: -pad }}>
       <AbstractShareFooter ink={abstractInk} />
     </View>
   ) : (
