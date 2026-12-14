@@ -113,18 +113,16 @@ export function ListGroup({ children }: { children: ReactNode }) {
       }}
     >
       {items.map((child, i) => (
-        <View
-          key={i}
-          style={
-            i > 0
-              ? {
-                  borderTopWidth: theme.sizes.hairline,
-                  borderTopColor: theme.colors.border,
-                  marginLeft: theme.space.lg,
-                }
-              : null
-          }
-        >
+        <View key={i}>
+          {i > 0 ? (
+            <View
+              style={{
+                borderTopWidth: theme.sizes.hairline,
+                borderTopColor: theme.colors.border,
+                marginLeft: theme.space.lg,
+              }}
+            />
+          ) : null}
           {child}
         </View>
       ))}
