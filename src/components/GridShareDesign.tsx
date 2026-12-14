@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { HeatmapCell } from '@/engine/types';
-import Svg, { Path } from 'react-native-svg';
 
 import { abstractShareColors, shareMonochrome, useTheme, type Theme } from '@/theme';
 
@@ -158,32 +157,24 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
   const labelStyle = [palette.value, palette.label];
   const headingStyle =
     !abstract && content.design === 'classic' ? { color: theme.colors.accent } : palette.value;
-  const metric = ({ label, value, icon }: GridMetric & { icon?: IconName }) => (
-    <View
-      key={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.xs, maxWidth: '100%' }}
-    >
-      {icon ? (
-        <SymbolView name={icon} size={theme.sizes.iconSmall} tintColor={palette.value.color} />
-      ) : null}
-      <View style={{ flexShrink: 1 }}>
-        <GridSheetText
-          outline={palette.outline}
-          variant="caption"
-          style={labelStyle}
-          maxFontSizeMultiplier={1}
-        >
-          {label}
-        </GridSheetText>
-        <GridSheetText
-          outline={palette.outline}
-          variant="bodyStrong"
-          style={valueStyle}
-          maxFontSizeMultiplier={1}
-        >
-          {value}
-        </GridSheetText>
-      </View>
+  const metric = ({ label, value }: GridMetric) => (
+    <View key={label} style={{ maxWidth: '100%' }}>
+      <GridSheetText
+        outline={palette.outline}
+        variant="caption"
+        style={labelStyle}
+        maxFontSizeMultiplier={1}
+      >
+        {label}
+      </GridSheetText>
+      <GridSheetText
+        outline={palette.outline}
+        variant="bodyStrong"
+        style={valueStyle}
+        maxFontSizeMultiplier={1}
+      >
+        {value}
+      </GridSheetText>
     </View>
   );
 
@@ -255,30 +246,6 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           />
         ) : null}
       </View>
-      {abstract ? (
-        <Svg
-          width="100%"
-          height={48}
-          viewBox="0 0 320 48"
-          preserveAspectRatio="none"
-          accessible={false}
-        >
-          <Path
-            d="M0 22H178 M238 22H320 M0 30H164 M245 30H320 M0 38H157 M239 38H320 M0 46H320"
-            fill="none"
-            stroke={palette.value.color}
-            strokeWidth={1.5}
-          />
-          <Path
-            d="M164 38L186 8 M178 23Q196 26 204 12 M206 9L187 40 M213 33C195 29 228 0 239 12C254 31 217 44 213 33L221 22 M213 33Q219 45 237 36"
-            fill="none"
-            stroke={palette.value.color}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2.5}
-          />
-        </Svg>
-      ) : null}
       {content.water || content.pages || content.topGenres || content.workouts?.length ? (
         <View style={{ gap: theme.space.xs }}>
           {content.water || content.pages ? (
@@ -311,8 +278,30 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           {content.workouts?.length ? (
             <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
               {content.workouts.map((workout) => (
-                <View key={workout.label} style={{ width: '48%' }}>
-                  {metric(workout)}
+                <View
+                  key={workout.label}
+                  accessible
+                  accessibilityLabel={`${workout.label}, ${workout.value}`}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.space.xs,
+                    marginEnd: theme.space.sm,
+                  }}
+                >
+                  <SymbolView
+                    name={workout.icon}
+                    size={theme.sizes.iconSmall}
+                    tintColor={palette.value.color}
+                  />
+                  <GridSheetText
+                    outline={palette.outline}
+                    variant="bodyStrong"
+                    style={valueStyle}
+                    maxFontSizeMultiplier={1}
+                  >
+                    {workout.value}
+                  </GridSheetText>
                 </View>
               ))}
             </View>

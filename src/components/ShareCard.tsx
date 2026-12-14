@@ -3,6 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
+import { AbstractShareFooter, abstractShareFooterHeight } from './AbstractShareFooter';
 import {
   GridShareDesign,
   GridSheetText,
@@ -65,7 +66,13 @@ export function ShareCard({
   const overlay = content.kind === 'grid' && isGridOverlay(content.design);
   const palette = content.kind === 'grid' ? gridSharePalette(theme, content) : undefined;
 
-  const footer = (
+  const abstractInk =
+    content.kind === 'grid' && content.set === 'abstract' ? palette?.value.color : undefined;
+  const footer = abstractInk ? (
+    <View style={{ marginTop: 'auto', alignItems: 'flex-end' }}>
+      <AbstractShareFooter ink={abstractInk} />
+    </View>
+  ) : (
     <View
       style={{
         flexDirection: 'row',
@@ -75,7 +82,6 @@ export function ShareCard({
       }}
     >
       <GridSheetText
-        outline={palette?.outline}
         variant="label"
         color="textMuted"
         maxFontSizeMultiplier={1}
@@ -83,15 +89,13 @@ export function ShareCard({
       >
         {brand}
       </GridSheetText>
-      {!(content.kind === 'grid' && content.set === 'abstract') ? (
-        <View
-          style={{
-            width: theme.space.lg,
-            height: theme.space.xs,
-            backgroundColor: theme.colors.accent,
-          }}
-        />
-      ) : null}
+      <View
+        style={{
+          width: theme.space.lg,
+          height: theme.space.xs,
+          backgroundColor: theme.colors.accent,
+        }}
+      />
     </View>
   );
 
@@ -233,9 +237,11 @@ export function ShareCard({
             style={{ gap: theme.space.xs }}
             onLayout={({ nativeEvent }) => {
               if (!onGridMeasure) return;
-              const textHeight = theme.type.label.lineHeight ?? theme.type.label.fontSize ?? 16;
+              const footerHeight = abstractInk
+                ? abstractShareFooterHeight
+                : (theme.type.label.lineHeight ?? theme.type.label.fontSize ?? 16);
               onGridMeasure(
-                Math.ceil(nativeEvent.layout.height + pad * 2 + textHeight + theme.space.xs * 2),
+                Math.ceil(nativeEvent.layout.height + pad * 2 + footerHeight + theme.space.xs * 2),
               );
             }}
           >

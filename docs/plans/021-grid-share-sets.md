@@ -18,16 +18,11 @@ mark. Replace the prototype with the art direction below.
 
 - Carry the experimental modernist style through the entire portrait sheet.
   Use an asymmetrical layout, generous open space near the top, a prominent
-  completed-day count, and an evenly spaced field of horizontal rules in the
-  lower half. Let abstract strokes interrupt those rules between content areas.
-  Integrate the pattern with the grid and metric layout while keeping every
-  grid cell and text label clear.
-- Draw open curves, circular forms, and diagonal strokes with consistent line
-  weight and rounded terminals. Work subtle H/L cues into the large decorative
-  strokes. Remove the standalone footer mark and its square tile. Keep the
-  Hardline attribution as text within the sheet composition.
+  completed-day count, and a compact series of horizontal rules in the footer.
+  Interrupt the rules with small cursive Hardline lettering. Keep the footer
+  composition in the variant's ink color and clear of the grid and metrics.
 - Give every text role a coordinated treatment, including the challenge name,
-  completion count, goal, milestone, metric labels and values, and attribution.
+  completion count, goal, milestone, and metric labels and values.
   Use Bricolage Grotesque for the full sheet. Set the day count and metric
   values in a heavy weight and supporting text in a readable medium weight.
   Bundle licensed font files and their license locally, verify English and
@@ -71,7 +66,8 @@ mark. Replace the prototype with the art direction below.
   activity labels and icons, sort by total minutes descending with the
   existing activity order for ties, and format values in the current locale.
   Include every selected activity with a positive total, even beyond the
-  top three. Use these labeled totals in place of the current icon-only row.
+  top three. On the sheet, show each activity icon and its duration side by side. Keep
+  the activity name in the chooser and VoiceOver label.
   Keep the top-three behavior on Progress and archived attempt detail.
 - Build one filtered content model for the preview and PNG. Reflow selected
   metrics directly below the grid in this order: average water and total
