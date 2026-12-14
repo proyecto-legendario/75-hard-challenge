@@ -1,7 +1,7 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { gridShareMarkColors, useTheme } from '@/theme';
 
 import {
   GridShareDesign,
@@ -9,6 +9,7 @@ import {
   isGridOverlay,
   type GridShareContent,
 } from './GridShareDesign';
+import { GridShareMark } from './GridShareMark';
 import { Text } from './Text';
 import { Thumbnail } from './Thumbnail';
 
@@ -58,6 +59,13 @@ export function ShareCard({
   const overlay = content.kind === 'grid' && isGridOverlay(content.design);
   const palette = content.kind === 'grid' ? gridSharePalette(theme, content.design) : undefined;
 
+  const markInk =
+    content.kind === 'grid' && content.design === 'classic'
+      ? theme.colors.text
+      : content.kind === 'grid' && content.design === 'overlayBlack'
+        ? gridShareMarkColors.black
+        : gridShareMarkColors.white;
+
   const footer = (
     <View
       style={{
@@ -75,13 +83,17 @@ export function ShareCard({
       >
         {brand}
       </Text>
-      <View
-        style={{
-          width: theme.space.lg,
-          height: theme.space.xs,
-          backgroundColor: theme.colors.accent,
-        }}
-      />
+      {content.kind === 'grid' && content.set === 'abstract' ? (
+        <GridShareMark ink={markInk} tile={content.design === 'recap'} />
+      ) : (
+        <View
+          style={{
+            width: theme.space.lg,
+            height: theme.space.xs,
+            backgroundColor: theme.colors.accent,
+          }}
+        />
+      )}
     </View>
   );
 

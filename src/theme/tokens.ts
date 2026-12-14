@@ -55,6 +55,8 @@ export type TypeVariant =
 
 export type Typography = Record<TypeVariant, TextStyle>;
 
+export const gridShareMarkColors = { black: '#080808', white: '#FAF9F2' } as const;
+
 export const shareMonochrome = {
   black: '#000000',
   white: '#FFFFFF',

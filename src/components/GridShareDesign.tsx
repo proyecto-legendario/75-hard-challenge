@@ -10,6 +10,8 @@ import type { IconName } from './Icon';
 import { Text } from './Text';
 import { fitShareGrid } from './shareGridLayout';
 
+export type GridShareSet = 'original' | 'abstract';
+
 export type GridShareDesignId = 'classic' | 'recap' | 'overlayWhite' | 'overlayBlack';
 
 export function isGridOverlay(design: GridShareDesignId): boolean {
@@ -55,6 +57,7 @@ interface GridMetric {
 
 export interface GridShareContent {
   kind: 'grid';
+  set: GridShareSet;
   design: GridShareDesignId;
   eyebrow: string;
   completed: string;

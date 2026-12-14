@@ -6,7 +6,7 @@ import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } fr
 import {
   ShareTransparencyPreview,
   isGridOverlay,
-  type GridShareDesignId,
+  type GridShareSet,
 } from '@/components/GridShareDesign';
 import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
@@ -20,6 +20,9 @@ import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 const GRID_DESIGNS = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
+
+const GRID_SETS = ['original', 'abstract'] as const;
+type GridCapture = `${GridShareSet}/${(typeof GRID_DESIGNS)[number]}`;
 
 type Params = {
   /** milestone | grid | photo | compare */
@@ -51,22 +54,35 @@ export default function Share() {
   const exerciseEntries = useAppStore((s) => s.exerciseEntries);
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const ref = useRef<ComponentRef<typeof View>>(null);
-  const carousel = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [gridRefs] = useState<Record<GridShareDesignId, ShareableRef>>(() => ({
-    classic: createRef<ComponentRef<typeof View>>(),
-    recap: createRef<ComponentRef<typeof View>>(),
-    overlayWhite: createRef<ComponentRef<typeof View>>(),
-    overlayBlack: createRef<ComponentRef<typeof View>>(),
-  }));
+  const setPager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [carousels] = useState(() =>
+    GRID_SETS.map(() => createRef<ComponentRef<typeof ScrollView>>()),
+  );
+  const [gridRefs] = useState(
+    () =>
+      Object.fromEntries(
+        GRID_SETS.flatMap((set) =>
+          GRID_DESIGNS.map((design) => [
+            `${set}/${design}`,
+            createRef<ComponentRef<typeof View>>(),
+          ]),
+        ),
+      ) as Record<GridCapture, ShareableRef>,
+  );
+  const [setIndex, setSetIndex] = useState(0);
+  const [verticalPending, setVerticalPending] = useState(false);
+  const [horizontalPending, setHorizontalPending] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [page, setPage] = useState(0);
   const design = GRID_DESIGNS[page];
+  const gridSet = GRID_SETS[setIndex];
+  const captureKey: GridCapture = `${gridSet}/${design}`;
   const pageWidth = width - theme.space.lg * 2;
   const [backgroundPhoto, setBackgroundPhoto] = useState<string>();
   const backgroundPhotoRef = useRef<string>(undefined);
-  const [loadedBackgrounds, setLoadedBackgrounds] = useState<
-    Partial<Record<GridShareDesignId, string>>
-  >({});
+  const [loadedBackgrounds, setLoadedBackgrounds] = useState<Partial<Record<GridCapture, string>>>(
+    {},
+  );
   const [pickingPhoto, setPickingPhoto] = useState(false);
   const [gridAttemptId] = useState(() => params.attemptId ?? currentAttempt?.id);
   const [archived, setArchived] = useState<Awaited<ReturnType<typeof loadAttemptDetail>>>(null);
@@ -158,6 +174,7 @@ export default function Share() {
           : undefined;
     return {
       kind: 'grid',
+      set: gridSet,
       design,
       eyebrow: name,
       completed: i18n.formatNumber(evaluation.creditedDays),
@@ -214,7 +231,7 @@ export default function Share() {
     }
     setSharing(true);
     try {
-      await shareView(isGrid ? gridRefs[design] : ref, t('share.title'), transparent);
+      await shareView(isGrid ? gridRefs[captureKey] : ref, t('share.title'), transparent);
     } catch {
       Alert.alert(t('error.title'), t('share.failed'));
     } finally {
@@ -249,7 +266,9 @@ export default function Share() {
   const moveToPage = (index: number) => {
     const next = Math.min(GRID_DESIGNS.length - 1, Math.max(0, index));
     setPage(next);
-    carousel.current?.scrollTo({ x: next * pageWidth, animated: false });
+    carousels.forEach((carousel) =>
+      carousel.current?.scrollTo({ x: next * pageWidth, animated: false }),
+    );
   };
   const renderPreview = (card: ShareCardContent) => (
     <View style={{ width: pageWidth, alignItems: 'center', height: previewHeight }}>
@@ -258,7 +277,7 @@ export default function Share() {
           <ShareTransparencyPreview />
         ) : null}
         <ShareCard
-          ref={card.kind === 'grid' ? gridRefs[card.design] : ref}
+          ref={card.kind === 'grid' ? gridRefs[`${card.set}/${card.design}`] : ref}
           content={card}
           brand={APP_CONFIG.displayName}
           accessibilityLabel={t('share.previewLabel')}
@@ -268,7 +287,10 @@ export default function Share() {
               card.photoUri &&
               card.photoUri === backgroundPhotoRef.current
             ) {
-              setLoadedBackgrounds((previous) => ({ ...previous, [card.design]: card.photoUri }));
+              setLoadedBackgrounds((previous) => ({
+                ...previous,
+                [`${card.set}/${card.design}`]: card.photoUri,
+              }));
             }
           }}
           onBackgroundError={() => {
@@ -293,7 +315,12 @@ export default function Share() {
           label={t(isGrid && !gridUnlocked ? 'progress.unlockGridShare' : 'share.action')}
           icon="square.and.arrow.up"
           loading={sharing}
-          disabled={pickingPhoto || (isOverlay && backgroundPhoto !== loadedBackgrounds[design])}
+          disabled={
+            pickingPhoto ||
+            verticalPending ||
+            horizontalPending ||
+            (isOverlay && backgroundPhoto !== loadedBackgrounds[captureKey])
+          }
           onPress={() => void onShare()}
           block
         />
@@ -301,33 +328,83 @@ export default function Share() {
     >
       {content.kind === 'grid' ? (
         <View style={{ gap: theme.space.sm }}>
+          <View
+            accessibilityLabel={t('share.setLabel')}
+            style={{ flexDirection: 'row', gap: theme.space.sm }}
+          >
+            {GRID_SETS.map((set, index) => (
+              <Button
+                key={set}
+                label={t(set === 'original' ? 'share.setOriginal' : 'share.setAbstract')}
+                variant={setIndex === index ? 'primary' : 'secondary'}
+                selected={setIndex === index}
+                disabled={sharing || pickingPhoto || verticalPending || horizontalPending}
+                onPress={() => {
+                  setSetIndex(index);
+                  setPager.current?.scrollTo({ y: index * previewHeight, animated: false });
+                }}
+              />
+            ))}
+          </View>
           <ScrollView
-            ref={carousel}
-            horizontal
+            ref={setPager}
             pagingEnabled
             directionalLockEnabled
             contentInsetAdjustmentBehavior="never"
-            showsHorizontalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
             scrollEnabled={!sharing && !pickingPhoto}
             scrollEventThrottle={16}
             onScroll={({ nativeEvent }) => {
-              const index = Math.round(nativeEvent.contentOffset.x / pageWidth);
-              setPage(Math.min(GRID_DESIGNS.length - 1, Math.max(0, index)));
+              const position = nativeEvent.contentOffset.y / previewHeight;
+              const next = Math.max(0, Math.min(GRID_SETS.length - 1, Math.round(position)));
+              setVerticalPending(Math.abs(position - next) > 0.002);
+              setSetIndex(next);
             }}
-            style={{ width: pageWidth, height: previewHeight }}
+            style={{ width: pageWidth, height: previewHeight, flexGrow: 0 }}
           >
-            {GRID_DESIGNS.map((option) => (
-              <View
-                key={option}
-                accessibilityElementsHidden={option !== design}
-                importantForAccessibility={option === design ? 'auto' : 'no-hide-descendants'}
+            {GRID_SETS.map((set, index) => (
+              <ScrollView
+                key={set}
+                ref={carousels[index]}
+                horizontal
+                pagingEnabled
+                directionalLockEnabled
+                contentInsetAdjustmentBehavior="never"
+                showsHorizontalScrollIndicator={false}
+                scrollEnabled={index === setIndex && !sharing && !pickingPhoto}
+                scrollEventThrottle={16}
+                accessibilityElementsHidden={index !== setIndex}
+                importantForAccessibility={index === setIndex ? 'auto' : 'no-hide-descendants'}
+                onScroll={({ nativeEvent }) => {
+                  if (index !== setIndex) return;
+                  const position = nativeEvent.contentOffset.x / pageWidth;
+                  const next = Math.max(0, Math.min(GRID_DESIGNS.length - 1, Math.round(position)));
+                  setHorizontalPending(Math.abs(position - next) > 0.002);
+                  if (next !== page) {
+                    setPage(next);
+                    carousels[1 - index].current?.scrollTo({
+                      x: next * pageWidth,
+                      animated: false,
+                    });
+                  }
+                }}
+                style={{ width: pageWidth, height: previewHeight, flexGrow: 0 }}
               >
-                {renderPreview({
-                  ...content,
-                  design: option,
-                  photoUri: isGridOverlay(option) ? backgroundPhoto : undefined,
-                })}
-              </View>
+                {GRID_DESIGNS.map((option) => (
+                  <View
+                    key={option}
+                    accessibilityElementsHidden={option !== design}
+                    importantForAccessibility={option === design ? 'auto' : 'no-hide-descendants'}
+                  >
+                    {renderPreview({
+                      ...content,
+                      set,
+                      design: option,
+                      photoUri: isGridOverlay(option) ? backgroundPhoto : undefined,
+                    })}
+                  </View>
+                ))}
+              </ScrollView>
             ))}
           </ScrollView>
           <View

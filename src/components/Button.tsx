@@ -19,6 +19,7 @@ export interface ButtonProps {
   block?: boolean;
   size?: 'regular' | 'small';
   accessibilityHint?: string;
+  selected?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -42,6 +43,7 @@ export function Button({
   block = false,
   size = 'regular',
   accessibilityHint,
+  selected,
   style,
 }: ButtonProps) {
   const theme = useTheme();
@@ -53,7 +55,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, selected }}
       disabled={inactive}
       onPress={() => {
         hapticTap();
