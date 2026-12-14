@@ -18,7 +18,8 @@ forever; a one-time purchase unlocks sharing your progress grid.
   pages logged, and water averages. Share milestone cards
   or choose Classic, black-background Recap, or a transparent grid with
   white or black text for grid sharing. Swipe vertically to switch between
-  Original and Abstract sets, and horizontally to browse designs within a set.
+  Original, Abstract, and Sketch sets, and horizontally to browse designs
+  within a set.
 - Reminders,
   Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.

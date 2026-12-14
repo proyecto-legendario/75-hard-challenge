@@ -5,11 +5,11 @@ status: in-progress
 
 # 021 — Progress grid share sets and customizable sheets
 
-Keep **Original** as the opening set and make **Abstract** a full-sheet design.
-Both sets offer Classic, Black/Recap, Transparent White, and Transparent Black.
+Keep **Original** as the opening set, with **Abstract** and **Sketch** as
+full-sheet alternatives. All three sets offer Classic, Black/Recap, Transparent White, and Transparent Black.
 Swipe vertically or use the labeled buttons to choose a set. Swipe horizontally
 to choose a variant. Keep the selected variant when switching sets and keep
-content selections across all eight combinations.
+content selections across all twelve combinations.
 
 The current branch has the set picker, capture routing, and a prototype footer
 mark. Replace the prototype with the art direction below.
@@ -43,6 +43,21 @@ mark. Replace the prototype with the art direction below.
 - Keep the preview and PNG portrait. Apply the existing rounded sheet
   silhouette to solid variants. Preserve the Original set's visual treatment
   while applying the shared content rules below.
+
+## Sketch sheet design
+
+- Use locally bundled Patrick Hand for the full sheet, with a large handwritten
+  completed-day count and readable English and Spanish labels. Give Classic
+  a sky-blue paper color with dark ink in light appearance, and use an
+  inverted blue palette in dark appearance and Recap. Preserve the transparent
+  variants and optional photos. Wait for the font before exporting.
+- Draw uneven square outlines and diagonal pencil strokes with deterministic
+  variation between days. Use full hatching for complete, partial hatching
+  for partial, a cross for missed, a dot for today, and an empty outline for
+  upcoming. Keep the same drawings in the preview and PNG.
+- Keep the existing portrait layout, shared customization controls, and
+  progress-grid unlock. Verify that changing sets preserves the active
+  variant in both directions across all three sets.
 
 ## Content controls and data
 
@@ -91,7 +106,7 @@ mark. Replace the prototype with the art direction below.
   accessibility in VoiceOver, and preview-to-PNG parity for all eight
   combinations. Check Transparent exports with and without photos and
   inspect alpha in both ink variants. Check Abstract typography and
-  monochrome grid states in both languages.
+  monochrome states, plus Sketch handwriting and pencil states in both languages.
 - Check default, all-off, and all-on selections, pages without top reads,
   subsets of workout activities, and an attempt with no optional data. Check
   active and archived attempt totals with manual and imported workouts.
@@ -107,6 +122,7 @@ mark. Replace the prototype with the art direction below.
 - [x] Replace the prototype footer mark with the full-sheet Abstract design.
 - [x] Remove the grid-share streak row and add per-sheet content selection,
       independent reading metrics, and selectable workout totals.
+- [x] Add Sketch typography, blue palettes, and a hand-drawn progress grid.
 - [ ] Verify responsive layout, accessibility, and all PNG variants on
       iPhone 18 Pro. Run `npm run check`.
 - [x] Update affected living docs alongside the completed behavior.

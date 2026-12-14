@@ -365,10 +365,11 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
-- Swipe vertically or use the set buttons for Original or Abstract. Swipe
+- Swipe vertically or use the set buttons for Original, Abstract, or Sketch. Swipe
   horizontally for Classic, black-background Recap, Transparent White, or
   Transparent Black. Abstract uses a monochrome sheet, custom typography, and
-  horizontal line art. Transparent sheets support alpha or a local photo.
+  horizontal line art. Sketch uses handwriting and pencil-hatched cells.
+  Transparent sheets support alpha or a local photo.
 - Use **Customize sheet** to choose available hydration, reading, and workout
   metrics. Workout minutes can be selected by activity. The layout adapts to
   the selection and the grid shows progress without a best-streak row.

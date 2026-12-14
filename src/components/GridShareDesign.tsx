@@ -4,14 +4,21 @@ import { StyleSheet, View } from 'react-native';
 
 import type { HeatmapCell } from '@/engine/types';
 
-import { abstractShareColors, shareMonochrome, useTheme, type Theme } from '@/theme';
+import {
+  abstractShareColors,
+  shareMonochrome,
+  sketchShareColors,
+  useTheme,
+  type Theme,
+} from '@/theme';
 
 import { HeatmapGrid } from './HeatmapGrid';
 import type { IconName } from './Icon';
+import { SketchShareGrid } from './SketchShareGrid';
 import { Text, type TextProps } from './Text';
 import { fitShareGrid } from './shareGridLayout';
 
-export type GridShareSet = 'original' | 'abstract';
+export type GridShareSet = 'original' | 'abstract' | 'sketch';
 
 export type GridShareDesignId = 'classic' | 'recap' | 'overlayWhite' | 'overlayBlack';
 
@@ -27,33 +34,46 @@ export const abstractType = {
 export function gridSharePalette(theme: Theme, content: GridShareContent) {
   const { design, set, photoUri } = content;
   const abstract = set === 'abstract';
+  const sketch = set === 'sketch';
   const light =
     design === 'recap' || design === 'overlayWhite' || (design === 'classic' && theme.isDark);
   const overlay = isGridOverlay(design);
   const blackText = design === 'overlayBlack';
-  const ink = abstract
+  const ink = sketch
     ? light
-      ? abstractShareColors.white
-      : abstractShareColors.black
-    : design === 'classic'
-      ? theme.colors.text
-      : blackText
-        ? shareMonochrome.black
-        : shareMonochrome.white;
+      ? sketchShareColors.lightInk
+      : sketchShareColors.ink
+    : abstract
+      ? light
+        ? abstractShareColors.white
+        : abstractShareColors.black
+      : design === 'classic'
+        ? theme.colors.text
+        : blackText
+          ? shareMonochrome.black
+          : shareMonochrome.white;
   return {
     background: overlay
       ? 'transparent'
-      : abstract
+      : sketch
         ? light
-          ? abstractShareColors.black
-          : abstractShareColors.white
-        : design === 'recap'
-          ? shareMonochrome.black
-          : theme.colors.background,
+          ? sketchShareColors.ink
+          : sketchShareColors.paper
+        : abstract
+          ? light
+            ? abstractShareColors.black
+            : abstractShareColors.white
+          : design === 'recap'
+            ? shareMonochrome.black
+            : theme.colors.background,
     value: {
       color: ink,
-      ...(abstract ? abstractType.medium : {}),
-      ...(!abstract && overlay
+      ...(sketch
+        ? { fontFamily: 'PatrickHand', fontWeight: 'normal' as const }
+        : abstract
+          ? abstractType.medium
+          : {}),
+      ...(!abstract && !sketch && overlay
         ? {
             textShadowColor: blackText ? shareMonochrome.white : shareMonochrome.black,
             textShadowRadius: theme.space.xs,
@@ -62,14 +82,18 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
         : {}),
     },
     outline:
-      abstract && photoUri
+      sketch && photoUri
         ? light
-          ? abstractShareColors.black
-          : abstractShareColors.white
-        : undefined,
+          ? sketchShareColors.ink
+          : sketchShareColors.lightInk
+        : abstract && photoUri
+          ? light
+            ? abstractShareColors.black
+            : abstractShareColors.white
+          : undefined,
     label: {
-      color: !abstract && design === 'classic' ? theme.colors.textMuted : ink,
-      opacity: abstract || design === 'classic' ? 1 : 0.85,
+      color: !abstract && !sketch && design === 'classic' ? theme.colors.textMuted : ink,
+      opacity: abstract || sketch || design === 'classic' ? 1 : 0.85,
     },
   };
 }
@@ -134,6 +158,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
   const [gridFrame, setGridFrame] = useState({ width: 0, height: 0 });
   const palette = gridSharePalette(theme, content);
   const abstract = content.set === 'abstract';
+  const sketch = content.set === 'sketch';
   const columns = content.cells.length > 150 ? 22 : 12;
   const gap = theme.space.xxs;
   const cellSize = theme.space.lg;
@@ -152,11 +177,17 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
   );
   const valueStyle = [
     palette.value,
-    abstract ? abstractType.heavy : { fontWeight: theme.type.heading.fontWeight },
+    abstract
+      ? abstractType.heavy
+      : sketch
+        ? undefined
+        : { fontWeight: theme.type.heading.fontWeight },
   ];
   const labelStyle = [palette.value, palette.label];
   const headingStyle =
-    !abstract && content.design === 'classic' ? { color: theme.colors.accent } : palette.value;
+    !abstract && !sketch && content.design === 'classic'
+      ? { color: theme.colors.accent }
+      : palette.value;
   const metric = ({ label, value }: GridMetric) => (
     <View key={label} style={{ maxWidth: '100%' }}>
       <GridSheetText
@@ -180,7 +211,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
 
   return (
     <>
-      <View style={{ gap: theme.space.xxs, paddingTop: abstract ? theme.space.xxl : 0 }}>
+      <View style={{ gap: theme.space.xxs, paddingTop: abstract || sketch ? theme.space.xxl : 0 }}>
         <GridSheetText
           outline={palette.outline}
           variant="label"
@@ -235,7 +266,15 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           alignItems: 'flex-start',
         }}
       >
-        {gridFrame.height > 0 ? (
+        {gridFrame.height > 0 && sketch ? (
+          <SketchShareGrid
+            cells={content.cells}
+            columns={grid.columns}
+            size={grid.cellSize}
+            gap={grid.gap}
+            ink={palette.value.color}
+          />
+        ) : gridFrame.height > 0 ? (
           <HeatmapGrid
             cells={content.cells}
             columns={grid.columns}

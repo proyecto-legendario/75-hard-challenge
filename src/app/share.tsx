@@ -22,7 +22,12 @@ import { useTheme } from '@/theme';
 
 const GRID_DESIGNS = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
 
-const GRID_SETS = ['original', 'abstract'] as const;
+const GRID_SETS = ['original', 'abstract', 'sketch'] as const;
+const GRID_SET_LABELS = {
+  original: 'share.setOriginal',
+  abstract: 'share.setAbstract',
+  sketch: 'share.setSketch',
+} as const;
 type GridCapture = `${GridShareSet}/${(typeof GRID_DESIGNS)[number]}`;
 
 type Params = {
@@ -79,6 +84,7 @@ export default function Share() {
   const [fontsLoaded, fontError] = useFonts({
     BricolageMedium: require('../../assets/fonts/BricolageGrotesque-500.ttf'),
     BricolageHeavy: require('../../assets/fonts/BricolageGrotesque-800.ttf'),
+    PatrickHand: require('../../assets/fonts/PatrickHand-Regular.ttf'),
   });
   const [sections, setSections] = useState({
     water: true,
@@ -285,7 +291,7 @@ export default function Share() {
   const isOverlay = isGrid && isGridOverlay(content.design);
   const transparent = isOverlay && !backgroundPhoto;
   const layoutPending = isGrid && !heights?.[captureKey];
-  const fontPending = isGrid && gridSet === 'abstract' && !fontsLoaded;
+  const fontPending = isGrid && gridSet !== 'original' && !fontsLoaded;
   const onShare = async () => {
     if (layoutPending || fontPending || verticalPending || horizontalPending) return;
     if (isGrid && !isUnlocked(useAppStore.getState().entitlement, 'share')) {
@@ -410,12 +416,12 @@ export default function Share() {
         <View style={{ gap: theme.space.sm }}>
           <View
             accessibilityLabel={t('share.setLabel')}
-            style={{ flexDirection: 'row', gap: theme.space.sm }}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm }}
           >
             {GRID_SETS.map((set, index) => (
               <Button
                 key={set}
-                label={t(set === 'original' ? 'share.setOriginal' : 'share.setAbstract')}
+                label={t(GRID_SET_LABELS[set])}
                 variant={setIndex === index ? 'primary' : 'secondary'}
                 selected={setIndex === index}
                 disabled={sharing || pickingPhoto || verticalPending || horizontalPending}
@@ -462,9 +468,10 @@ export default function Share() {
                   setHorizontalPending(Math.abs(position - next) > 0.002);
                   if (next !== page) {
                     setPage(next);
-                    carousels[1 - index].current?.scrollTo({
-                      x: next * pageWidth,
-                      animated: false,
+                    carousels.forEach((carousel, carouselIndex) => {
+                      if (carouselIndex !== index) {
+                        carousel.current?.scrollTo({ x: next * pageWidth, animated: false });
+                      }
                     });
                   }
                 }}
@@ -527,7 +534,7 @@ export default function Share() {
       ) : (
         renderPreview(content)
       )}
-      {fontError && gridSet === 'abstract' && isGrid ? (
+      {fontError && gridSet !== 'original' && isGrid ? (
         <Text variant="caption">{t('share.fontFailed')}</Text>
       ) : null}
       {isGrid && insights ? (

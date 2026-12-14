@@ -82,6 +82,7 @@ export function ShareCard({
       }}
     >
       <GridSheetText
+        outline={palette?.outline}
         variant="label"
         color="textMuted"
         maxFontSizeMultiplier={1}
@@ -89,13 +90,15 @@ export function ShareCard({
       >
         {brand}
       </GridSheetText>
-      <View
-        style={{
-          width: theme.space.lg,
-          height: theme.space.xs,
-          backgroundColor: theme.colors.accent,
-        }}
-      />
+      {content.kind !== 'grid' || content.set === 'original' ? (
+        <View
+          style={{
+            width: theme.space.lg,
+            height: theme.space.xs,
+            backgroundColor: theme.colors.accent,
+          }}
+        />
+      ) : null}
     </View>
   );
 
