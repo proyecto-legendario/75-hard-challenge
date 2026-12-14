@@ -28,7 +28,7 @@ export const exerciseIcons: Record<ExerciseActivity, IconName> = {
   other: 'figure.mixed.cardio',
 };
 
-export function topExercise(
+export function exerciseTotals(
   entries: readonly ExerciseRecord[],
   evaluation: AttemptEvaluation,
   endedDayKey?: DayKey | null,
@@ -43,6 +43,9 @@ export function topExercise(
   return exerciseActivities
     .map((activity) => ({ activity, minutes: totals.get(activity) ?? 0 }))
     .filter(({ minutes }) => minutes > 0)
-    .sort((a, b) => b.minutes - a.minutes)
-    .slice(0, 3);
+    .sort((a, b) => b.minutes - a.minutes);
+}
+
+export function topExercise(...args: Parameters<typeof exerciseTotals>) {
+  return exerciseTotals(...args).slice(0, 3);
 }

@@ -185,8 +185,8 @@ flowchart LR
 - **UC-20 Share gate** — Today, Progress, and attempt details all open the
   same grid composer. Free users can preview the selected attempt and use
   “Unlock grid sharing” to purchase or restore before exporting. Photo and milestone cards
-  are free. Grid cards include the full timeline and available attempt
-  insights. Reading and hydration insights are free on Progress and attempt
+  are free. Grid cards include the full timeline, with optional hydration,
+  reading, and workout metrics selected in the composer. Reading and hydration insights are free on Progress and attempt
   history detail.
 
 ## Shell, privacy and tools

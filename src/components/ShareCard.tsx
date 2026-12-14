@@ -3,8 +3,10 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
+import { AbstractShareFooter, abstractShareFooterHeight } from './AbstractShareFooter';
 import {
   GridShareDesign,
+  GridSheetText,
   gridSharePalette,
   isGridOverlay,
   type GridShareContent,
@@ -39,6 +41,9 @@ export function ShareCard({
   content,
   brand,
   accessibilityLabel,
+  gridHeight,
+  gridLayoutKey,
+  onGridMeasure,
   onBackgroundLoad,
   onBackgroundError,
   ref,
@@ -46,19 +51,28 @@ export function ShareCard({
   content: ShareCardContent;
   brand: string;
   accessibilityLabel: string;
+  gridHeight?: number;
+  gridLayoutKey?: string;
+  onGridMeasure?: (height: number) => void;
   onBackgroundLoad?: () => void;
   onBackgroundError?: () => void;
   ref?: Ref<ComponentRef<typeof View>>;
 }) {
   const theme = useTheme();
   const width = theme.sizes.shareCardWidth;
-  const height = theme.sizes.shareCardHeight;
+  const height = gridHeight ?? theme.sizes.shareCardHeight;
   const pad = content.kind === 'grid' ? theme.space.lg + theme.space.xs : theme.space.xl;
   const inner = width - pad * 2;
   const overlay = content.kind === 'grid' && isGridOverlay(content.design);
-  const palette = content.kind === 'grid' ? gridSharePalette(theme, content.design) : undefined;
+  const palette = content.kind === 'grid' ? gridSharePalette(theme, content) : undefined;
 
-  const footer = (
+  const abstractInk =
+    content.kind === 'grid' && content.set === 'abstract' ? palette?.value.color : undefined;
+  const footer = abstractInk ? (
+    <View style={{ marginTop: 'auto', marginHorizontal: -pad }}>
+      <AbstractShareFooter ink={abstractInk} />
+    </View>
+  ) : (
     <View
       style={{
         flexDirection: 'row',
@@ -67,21 +81,24 @@ export function ShareCard({
         marginTop: content.kind === 'grid' ? 'auto' : undefined,
       }}
     >
-      <Text
+      <GridSheetText
+        outline={palette?.outline}
         variant="label"
         color="textMuted"
         maxFontSizeMultiplier={1}
         style={palette ? [palette.value, palette.label] : undefined}
       >
         {brand}
-      </Text>
-      <View
-        style={{
-          width: theme.space.lg,
-          height: theme.space.xs,
-          backgroundColor: theme.colors.accent,
-        }}
-      />
+      </GridSheetText>
+      {content.kind !== 'grid' || content.set === 'original' ? (
+        <View
+          style={{
+            width: theme.space.lg,
+            height: theme.space.xs,
+            backgroundColor: theme.colors.accent,
+          }}
+        />
+      ) : null}
     </View>
   );
 
@@ -198,7 +215,11 @@ export function ShareCard({
         padding: pad,
         gap: content.kind === 'grid' ? theme.space.xs : theme.space.md,
         backgroundColor: palette?.background ?? theme.colors.background,
-        borderRadius: overlay ? 0 : theme.radii.lg,
+        borderRadius: overlay
+          ? 0
+          : content.kind === 'grid' && content.set === 'abstract'
+            ? theme.radii.lg
+            : theme.radii.lg,
         overflow: 'hidden',
       }}
     >
@@ -212,8 +233,31 @@ export function ShareCard({
           onError={onBackgroundError}
         />
       ) : null}
-      {body}
-      {footer}
+      {content.kind === 'grid' ? (
+        <>
+          <View
+            key={gridLayoutKey}
+            style={{ gap: theme.space.xs }}
+            onLayout={({ nativeEvent }) => {
+              if (!onGridMeasure) return;
+              const footerHeight = abstractInk
+                ? abstractShareFooterHeight
+                : (theme.type.label.lineHeight ?? theme.type.label.fontSize ?? 16);
+              onGridMeasure(
+                Math.ceil(nativeEvent.layout.height + pad * 2 + footerHeight + theme.space.xs * 2),
+              );
+            }}
+          >
+            {body}
+          </View>
+          {footer}
+        </>
+      ) : (
+        <>
+          {body}
+          {footer}
+        </>
+      )}
     </View>
   );
 }

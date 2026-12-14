@@ -365,11 +365,14 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
-- Grid designs are Classic, black-background Recap, and transparent variants
-  with white or black text. Swipe the preview to change designs, with four
-  dots showing the active card. The completed-day count leads the card, followed by the grid and supporting
-  insights. Both transparent variants use the Classic layout and can export
-  with transparency or with a photo selected locally in the composer.
+- Swipe vertically or use the set buttons for Original, Abstract, or Sketch. Swipe
+  horizontally for Classic, black-background Recap, Transparent White, or
+  Transparent Black. Abstract uses a monochrome sheet, custom typography, and
+  horizontal line art. Sketch uses handwriting and pencil-hatched cells.
+  Transparent sheets support alpha or a local photo.
+- Use **Customize sheet** to choose available hydration, reading, and workout
+  metrics. Workout minutes can be selected by activity. The layout adapts to
+  the selection and the grid shows progress without a best-streak row.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
 - Locked grid previews open `/paywall` (UC-20). Returning from purchase
@@ -450,8 +453,8 @@ Exercise, the medium widget, and **Log Workout** in Shortcuts. It includes an
 activity dropdown, minutes, and a day picker. Imported workout details offer a
 local hide action.
 
-Today places the exercise disclosure above the reading disclosure. Progress and
-the grid share previews display up to three exercise icons for the attempt.
+Today places the exercise disclosure above the reading disclosure. Progress displays up to three exercise icons for the attempt. Grid share
+sheets can include workout minutes for each selected activity.
 
 ### `/check-in`
 
