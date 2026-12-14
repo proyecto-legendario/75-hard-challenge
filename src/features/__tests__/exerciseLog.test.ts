@@ -2,7 +2,7 @@ import { BUILTIN_TEMPLATES } from '@/challenges/templates';
 import type { ExerciseRecord } from '@/data/repositories';
 import { evaluateAttemptOnDay } from '@/engine/evaluate';
 
-import { topExercise } from '../exerciseLog';
+import { exerciseTotals, topExercise } from '../exerciseLog';
 
 const startDayKey = '2026-12-10';
 const todayKey = '2026-12-11';
@@ -55,4 +55,26 @@ it('ranks up to three activities by total minutes with catalog-order ties', () =
 
 it('excludes entries after the archived attempt end', () => {
   expect(topExercise([entry('running', 30, todayKey)], evaluation, startDayKey)).toEqual([]);
+});
+
+it('includes every activity for share sheets and combines manual and imported minutes', () => {
+  expect(
+    exerciseTotals(
+      [
+        entry('running', 25),
+        { ...entry('running', 15), id: 'imported-run', healthId: 'workout' },
+        entry('strength', 35),
+        entry('walking', 20),
+        entry('cycling', 10),
+        entry('hiking', 60, todayKey),
+      ],
+      evaluation,
+      startDayKey,
+    ),
+  ).toEqual([
+    { activity: 'running', minutes: 40 },
+    { activity: 'strength', minutes: 35 },
+    { activity: 'walking', minutes: 20 },
+    { activity: 'cycling', minutes: 10 },
+  ]);
 });

@@ -1,15 +1,15 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import { gridShareMarkColors, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import {
   GridShareDesign,
+  GridSheetText,
   gridSharePalette,
   isGridOverlay,
   type GridShareContent,
 } from './GridShareDesign';
-import { GridShareMark } from './GridShareMark';
 import { Text } from './Text';
 import { Thumbnail } from './Thumbnail';
 
@@ -40,6 +40,9 @@ export function ShareCard({
   content,
   brand,
   accessibilityLabel,
+  gridHeight,
+  gridLayoutKey,
+  onGridMeasure,
   onBackgroundLoad,
   onBackgroundError,
   ref,
@@ -47,24 +50,20 @@ export function ShareCard({
   content: ShareCardContent;
   brand: string;
   accessibilityLabel: string;
+  gridHeight?: number;
+  gridLayoutKey?: string;
+  onGridMeasure?: (height: number) => void;
   onBackgroundLoad?: () => void;
   onBackgroundError?: () => void;
   ref?: Ref<ComponentRef<typeof View>>;
 }) {
   const theme = useTheme();
   const width = theme.sizes.shareCardWidth;
-  const height = theme.sizes.shareCardHeight;
+  const height = gridHeight ?? theme.sizes.shareCardHeight;
   const pad = content.kind === 'grid' ? theme.space.lg + theme.space.xs : theme.space.xl;
   const inner = width - pad * 2;
   const overlay = content.kind === 'grid' && isGridOverlay(content.design);
-  const palette = content.kind === 'grid' ? gridSharePalette(theme, content.design) : undefined;
-
-  const markInk =
-    content.kind === 'grid' && content.design === 'classic'
-      ? theme.colors.text
-      : content.kind === 'grid' && content.design === 'overlayBlack'
-        ? gridShareMarkColors.black
-        : gridShareMarkColors.white;
+  const palette = content.kind === 'grid' ? gridSharePalette(theme, content) : undefined;
 
   const footer = (
     <View
@@ -75,17 +74,16 @@ export function ShareCard({
         marginTop: content.kind === 'grid' ? 'auto' : undefined,
       }}
     >
-      <Text
+      <GridSheetText
+        outline={palette?.outline}
         variant="label"
         color="textMuted"
         maxFontSizeMultiplier={1}
         style={palette ? [palette.value, palette.label] : undefined}
       >
         {brand}
-      </Text>
-      {content.kind === 'grid' && content.set === 'abstract' ? (
-        <GridShareMark ink={markInk} tile={content.design === 'recap'} />
-      ) : (
+      </GridSheetText>
+      {!(content.kind === 'grid' && content.set === 'abstract') ? (
         <View
           style={{
             width: theme.space.lg,
@@ -93,7 +91,7 @@ export function ShareCard({
             backgroundColor: theme.colors.accent,
           }}
         />
-      )}
+      ) : null}
     </View>
   );
 
@@ -210,7 +208,11 @@ export function ShareCard({
         padding: pad,
         gap: content.kind === 'grid' ? theme.space.xs : theme.space.md,
         backgroundColor: palette?.background ?? theme.colors.background,
-        borderRadius: overlay ? 0 : theme.radii.lg,
+        borderRadius: overlay
+          ? 0
+          : content.kind === 'grid' && content.set === 'abstract'
+            ? theme.radii.lg
+            : theme.radii.lg,
         overflow: 'hidden',
       }}
     >
@@ -224,8 +226,29 @@ export function ShareCard({
           onError={onBackgroundError}
         />
       ) : null}
-      {body}
-      {footer}
+      {content.kind === 'grid' ? (
+        <>
+          <View
+            key={gridLayoutKey}
+            style={{ gap: theme.space.xs }}
+            onLayout={({ nativeEvent }) => {
+              if (!onGridMeasure) return;
+              const textHeight = theme.type.label.lineHeight ?? theme.type.label.fontSize ?? 16;
+              onGridMeasure(
+                Math.ceil(nativeEvent.layout.height + pad * 2 + textHeight + theme.space.xs * 2),
+              );
+            }}
+          >
+            {body}
+          </View>
+          {footer}
+        </>
+      ) : (
+        <>
+          {body}
+          {footer}
+        </>
+      )}
     </View>
   );
 }
