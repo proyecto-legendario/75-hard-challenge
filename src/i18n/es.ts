@@ -493,6 +493,9 @@ export const es: Record<MessageKey, string> = {
   'exercise.refreshFailed': 'No se pudo actualizar Salud de Apple. Inténtalo de nuevo.',
   'exercise.invalidMinutes': 'Ingresa un número entero positivo de minutos.',
   'exercise.invalidDay': 'Elige hoy o un día anterior.',
+  'exercise.tooManyMinutes':
+    'Un día admite hasta {hours} horas de ejercicio. A este día le quedan {minutes} minutos.',
+  'exercise.tooManyEntries': 'Un día admite hasta {count} actividades. Elige otro día.',
   'exercise.hide': 'Ocultar ejercicio',
   'exercise.hideBody': 'Esto quita la actividad de tu registro de Hardline.',
   'exercise.deleteBody': '¿Quieres eliminar esta actividad de tu registro?',

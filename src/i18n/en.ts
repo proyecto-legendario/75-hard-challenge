@@ -508,6 +508,9 @@ export const en = {
   'exercise.refreshFailed': 'Apple Health could not be refreshed. Try again.',
   'exercise.invalidMinutes': 'Enter a positive whole number of minutes.',
   'exercise.invalidDay': 'Choose today or an earlier day.',
+  'exercise.tooManyMinutes':
+    'A day holds up to {hours} hours of exercise. This day has {minutes} minutes left.',
+  'exercise.tooManyEntries': 'A day holds up to {count} activities. Choose another day.',
   'exercise.hide': 'Hide exercise',
   'exercise.hideBody': 'This removes the activity from your Hardline log.',
   'exercise.deleteBody': 'Remove this activity from your exercise log?',

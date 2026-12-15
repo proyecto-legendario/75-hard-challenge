@@ -18,7 +18,14 @@ import {
 import type { ExerciseRecord } from '@/data/repositories';
 import { compareDayKeys, logicalDayKey } from '@/engine/dayKey';
 import { ExerciseRows } from '@/features/ExerciseDay';
-import { exerciseActivities, exerciseIcons } from '@/features/exerciseLog';
+import {
+  exerciseActivities,
+  exerciseIcons,
+  exerciseLimitError,
+  MAX_EXERCISE_MINUTES_PER_DAY,
+  MAX_EXERCISES_PER_DAY,
+  remainingExerciseMinutes,
+} from '@/features/exerciseLog';
 import { useI18n } from '@/i18n';
 import { now } from '@/services/clock';
 import { useAppStore } from '@/state/appStore';
@@ -63,10 +70,11 @@ function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => v
   const validMinutes =
     /^\d+$/.test(minutes) && Number.isSafeInteger(Number(minutes)) && Number(minutes) > 0;
   const dayEntries = entries.filter((item) => item.dayKey === dayKey && item.id !== entry?.id);
+  const limitError = validMinutes ? exerciseLimitError(dayEntries, Number(minutes)) : null;
 
   const save = async () => {
     setSubmitted(true);
-    if (!activity || !validMinutes || !validDay || saving) return;
+    if (!activity || !validMinutes || limitError || !validDay || saving) return;
     setSaving(true);
     try {
       await saveExercise({ id: entry?.id, dayKey, activity, minutes: Number(minutes) });
@@ -144,10 +152,23 @@ function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => v
             value={minutes}
             onChangeText={setMinutes}
             keyboardType="number-pad"
-            maxLength={9}
+            maxLength={4}
           />
           {submitted && !validMinutes ? (
             <Text color="danger">{t('exercise.invalidMinutes')}</Text>
+          ) : null}
+          {submitted && limitError === 'tooManyMinutes' ? (
+            <Text color="danger">
+              {t('exercise.tooManyMinutes', {
+                hours: formatNumber(MAX_EXERCISE_MINUTES_PER_DAY / 60),
+                minutes: formatNumber(remainingExerciseMinutes(dayEntries)),
+              })}
+            </Text>
+          ) : null}
+          {submitted && limitError === 'tooManyEntries' ? (
+            <Text color="danger">
+              {t('exercise.tooManyEntries', { count: formatNumber(MAX_EXERCISES_PER_DAY) })}
+            </Text>
           ) : null}
           <DateField
             label={t('exercise.day')}

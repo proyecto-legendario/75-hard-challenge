@@ -2,7 +2,13 @@ import { BUILTIN_TEMPLATES } from '@/challenges/templates';
 import type { ExerciseRecord } from '@/data/repositories';
 import { evaluateAttemptOnDay } from '@/engine/evaluate';
 
-import { exerciseTotals, topExercise } from '../exerciseLog';
+import {
+  exerciseLimitError,
+  exerciseTotals,
+  MAX_EXERCISES_PER_DAY,
+  remainingExerciseMinutes,
+  topExercise,
+} from '../exerciseLog';
 
 const startDayKey = '2026-12-10';
 const todayKey = '2026-12-11';
@@ -77,4 +83,27 @@ it('includes every activity for share sheets and combines manual and imported mi
     { activity: 'walking', minutes: 20 },
     { activity: 'cycling', minutes: 10 },
   ]);
+});
+
+describe('daily exercise limits', () => {
+  it('accepts an entry that fills the day to exactly 18 hours', () => {
+    expect(exerciseLimitError([entry('running', 600)], 480)).toBeNull();
+  });
+
+  it('rejects minutes beyond the 18-hour daily total', () => {
+    expect(exerciseLimitError([entry('running', 600)], 481)).toBe('tooManyMinutes');
+    expect(exerciseLimitError([], 18 * 60 + 1)).toBe('tooManyMinutes');
+    expect(exerciseLimitError([], 24 * 60)).toBe('tooManyMinutes');
+  });
+
+  it('rejects a new entry once the day holds 50 activities', () => {
+    const full = Array.from({ length: MAX_EXERCISES_PER_DAY }, () => entry('walking', 1));
+    expect(exerciseLimitError(full.slice(1), 1)).toBeNull();
+    expect(exerciseLimitError(full, 1)).toBe('tooManyEntries');
+  });
+
+  it('reports the minutes left and never goes below zero', () => {
+    expect(remainingExerciseMinutes([entry('running', 60), entry('strength', 30)])).toBe(990);
+    expect(remainingExerciseMinutes([entry('hiking', 1200)])).toBe(0);
+  });
 });
