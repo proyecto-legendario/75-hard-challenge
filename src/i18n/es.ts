@@ -323,7 +323,7 @@ export const es: Record<MessageKey, string> = {
   'editor.unit': 'Unidad',
   'editor.minutes': 'Minutos',
   'editor.optional': 'Opcional',
-  'editor.optionalBody': 'Suma, pero nunca hace fallar un día.',
+  'editor.optionalBody': 'Es un extra. Puedes saltarla.',
   'editor.logMaterial': 'Registrar lo que lees',
   'editor.logMaterialBody': 'Guarda una lista de libros bajo esta tarea.',
   'editor.health': 'Completar con Apple Salud',

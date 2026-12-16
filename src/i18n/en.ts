@@ -339,7 +339,7 @@ export const en = {
   'editor.unit': 'Unit',
   'editor.minutes': 'Minutes',
   'editor.optional': 'Optional',
-  'editor.optionalBody': 'Nice to do; never fails a day.',
+  'editor.optionalBody': 'A bonus. Skipping it is fine.',
   'editor.logMaterial': 'Log what you read',
   'editor.logMaterialBody': 'Keep a list of books under this task.',
   'editor.health': 'Complete from Apple Health',
