@@ -17,6 +17,32 @@ export const exerciseActivities = [
 
 export type ExerciseActivity = (typeof exerciseActivities)[number];
 
+/** Most exercise minutes one logical day can hold, across all its entries. */
+export const MAX_EXERCISE_MINUTES_PER_DAY = 18 * 60;
+/** Most exercise entries one logical day can hold. */
+export const MAX_EXERCISES_PER_DAY = 50;
+
+export type ExerciseLimitError = 'tooManyEntries' | 'tooManyMinutes';
+
+/**
+ * Checks a manual entry against the per-day limits. `others` are the entries
+ * already on the same day, without the one being edited.
+ */
+export function exerciseLimitError(
+  others: readonly Pick<ExerciseRecord, 'minutes'>[],
+  minutes: number,
+): ExerciseLimitError | null {
+  if (others.length >= MAX_EXERCISES_PER_DAY) return 'tooManyEntries';
+  if (minutes > remainingExerciseMinutes(others)) return 'tooManyMinutes';
+  return null;
+}
+
+/** Minutes still free on a day that already holds `entries`. */
+export function remainingExerciseMinutes(entries: readonly Pick<ExerciseRecord, 'minutes'>[]) {
+  const used = entries.reduce((sum, { minutes }) => sum + minutes, 0);
+  return Math.max(0, MAX_EXERCISE_MINUTES_PER_DAY - used);
+}
+
 export const exerciseIcons: Record<ExerciseActivity, IconName> = {
   strength: 'dumbbell.fill',
   walking: 'figure.walk',

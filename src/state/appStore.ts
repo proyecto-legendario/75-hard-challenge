@@ -55,7 +55,7 @@ import { planReminders } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
 import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
-import { exerciseActivities } from '@/features/exerciseLog';
+import { exerciseActivities, exerciseLimitError } from '@/features/exerciseLog';
 import {
   counterValueAfterMaterial,
   normalizeGenre,
@@ -952,6 +952,12 @@ export const useAppStore = create<AppState>((set, get) => {
         input.minutes <= 0
       ) {
         throw new Error('Invalid exercise entry');
+      }
+      const sameDay = get().exerciseEntries.filter(
+        (item) => item.dayKey === input.dayKey && item.id !== input.id,
+      );
+      if (exerciseLimitError(sameDay, input.minutes)) {
+        throw new Error('Exercise limit reached');
       }
       const exercise = requireRepos().exercise;
       await exercise.save(input);

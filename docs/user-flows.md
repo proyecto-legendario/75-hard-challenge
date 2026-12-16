@@ -168,7 +168,8 @@ and a share-grid button (gated for free users). Always available.
 ## F15 — Log and review exercise
 
 Expand the exercise section in Today above the reading log. Tap Add Exercise,
-choose an activity and day, enter minutes, and save. View All opens Exercise
+choose an activity and day, enter minutes, and save. A day holds at most 50
+activities and 18 hours of exercise; the form says how many minutes are left. View All opens Exercise
 history, where each day shows its total minutes. Tap a row to edit a manual
 entry or view and hide an Apple Health workout.
 
