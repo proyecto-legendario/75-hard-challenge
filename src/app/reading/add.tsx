@@ -14,7 +14,7 @@ import {
   TextField,
 } from '@/components';
 import { useI18n } from '@/i18n';
-import { normalizeMaterialUrl } from '@/features/readingLog';
+import { normalizeMaterialUrl, READING_LIMITS } from '@/features/readingLog';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
@@ -24,6 +24,7 @@ export default function AddReadingMaterial() {
   const attempt = useAppStore((s) => s.attempt);
   const evaluation = useAppStore((s) => s.evaluation);
   const saveMaterial = useAppStore((s) => s.saveMaterial);
+  const materials = useAppStore((s) => s.materials);
   const tasks = useMemo(
     () => attempt?.definition.tasks.filter((task) => task.logMaterial) ?? [],
     [attempt],
@@ -45,10 +46,15 @@ export default function AddReadingMaterial() {
         ? t('reading.unavailableNoTask')
         : '';
   const invalidUrl = url.trim().length > 0 && !normalizeMaterialUrl(url).ok;
+  const dayFull =
+    Boolean(taskId) &&
+    materials.filter(
+      (m) => m.attemptId === attempt?.id && m.dayKey === dayKey && m.taskId === taskId,
+    ).length >= READING_LIMITS.maxMaterialsPerTaskDay;
 
   const submit = async () => {
     setSubmitted(true);
-    if (!attempt || !dayKey || !taskId || !name.trim() || invalidUrl) return;
+    if (!attempt || !dayKey || !taskId || dayFull || !name.trim() || invalidUrl) return;
     const result = await saveMaterial({
       dayKey,
       taskId,
@@ -127,10 +133,15 @@ export default function AddReadingMaterial() {
                   onChangeText={setSummary}
                   multiline
                 />
+                {dayFull ? (
+                  <Text variant="caption" color="danger">
+                    {t('reading.limitReached', { count: READING_LIMITS.maxMaterialsPerTaskDay })}
+                  </Text>
+                ) : null}
                 <Button
                   label={t('reading.submit')}
                   onPress={() => void submit()}
-                  disabled={!taskId}
+                  disabled={!taskId || dayFull}
                 />
               </View>
             </Card>
