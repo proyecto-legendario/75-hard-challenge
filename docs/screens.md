@@ -177,7 +177,8 @@ UC-11, UC-15, UC-18, UC-20.
   counter or steppers; its detail line lists logged titles. Checking it
   opens a drawer inside the card (chevron toggles it while checked or
   logged) with the reading list: title, link, genre and summary, no
-  pages field. Pages saved earlier (e.g. from `/reading/add`) are kept
+  pages field. Submit shows only on new or edited entries; saved ones
+  keep just the trash button. Pages saved earlier (e.g. from `/reading/add`) are kept
   on edit; removing an entry subtracts them from the task's counter.
   Up to 20 entries per task per day; at the limit "+ Add" is replaced by
   a note, and `/reading/add` shows the same note and disables Submit.

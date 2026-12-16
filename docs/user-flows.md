@@ -134,7 +134,9 @@ and a share-grid button (gated for free users). Always available.
    closes the drawer. The chevron on the card opens or closes the drawer
    while the task is checked or has entries; the row lists logged titles.
 2. Enter a book title and optional link, genre, and summary (no pages field). Draft
-   fields stay local until Submit. Tapping `+ Add` appends another blank
+   fields stay local until Submit, which disappears once the entry is
+   saved (the trash button remains) and comes back if a saved entry is
+   edited. Tapping `+ Add` appends another blank
    entry on demand, up to 20 entries per task per day; at the limit the
    button gives way to a note saying so. "See all" opens `/library`.
 3. Invalid links or submitted entries without a title show an inline

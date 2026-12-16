@@ -33,6 +33,8 @@ steppers.
 - **20 entries per task per day.** The existing store limit
   (`READING_LIMITS.maxMaterialsPerTaskDay`) is now visible: the drawer
   and `/reading/add` say so at the limit instead of failing silently.
+- **Submit disappears once saved.** A saved, unchanged entry shows only
+  its trash button; editing it brings Submit back.
 
 ## Design
 
@@ -58,6 +60,7 @@ steppers.
 - [x] `MaterialList`: drop the pages field and `reading.pagesHint`.
 - [x] Show the 20-entry limit (`reading.limitReached`) in the drawer and
       `/reading/add`.
+- [x] Hide Submit on saved, unchanged entries; show it again on edit.
 - [x] `npm run check` passes.
 - [ ] Verify on the simulator: check, skip logging, log a book, uncheck,
       past day.

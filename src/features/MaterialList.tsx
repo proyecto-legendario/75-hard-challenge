@@ -12,7 +12,7 @@ import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 import { useActionFeedback } from './useActionFeedback';
-import { normalizeMaterialUrl, READING_LIMITS, uniqueGenres } from './readingLog';
+import { normalizeGenre, normalizeMaterialUrl, READING_LIMITS, uniqueGenres } from './readingLog';
 
 interface DraftRow {
   localKey: string;
@@ -45,6 +45,22 @@ function fromRecord(m: MaterialRecord): DraftRow {
 
 function isRowBlank(r: DraftRow): boolean {
   return !r.name.trim() && !r.url.trim() && !r.pages.trim() && !r.genre.trim() && !r.summary.trim();
+}
+
+/** True for a new entry, or a saved one whose fields differ from the stored record. */
+function isRowUnsaved(row: DraftRow, saved: readonly MaterialRecord[]): boolean {
+  if (!row.id) return true;
+  const record = saved.find((m) => m.id === row.id);
+  if (!record) return true;
+  // Compare the way the store normalizes on save, so a saved entry reads clean.
+  const url = normalizeMaterialUrl(row.url);
+  return (
+    row.name.trim() !== record.name ||
+    !url.ok ||
+    (url.url ?? null) !== (record.url ?? null) ||
+    normalizeGenre(row.genre) !== (record.genre ?? null) ||
+    (row.summary.trim() || null) !== (record.summary ?? null)
+  );
 }
 
 export function MaterialList({
@@ -285,7 +301,7 @@ export function MaterialList({
                 editable={canEdit}
               />
 
-              {canEdit ? (
+              {canEdit && isRowUnsaved(row, dayMaterials) ? (
                 <Button
                   label={t('reading.submit')}
                   size="small"
