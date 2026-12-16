@@ -62,7 +62,7 @@ steppers.
       `/reading/add`.
 - [x] Hide Submit on saved, unchanged entries; show it again on edit.
 - [x] `npm run check` passes.
-- [ ] Verify on the simulator: check, skip logging, log a book, uncheck,
+- [x] Verify on the simulator: check, skip logging, log a book, uncheck,
       past day.
 - [x] Update living docs: `docs/user-flows.md` (Today, F12),
       `docs/screens.md` (Today).
