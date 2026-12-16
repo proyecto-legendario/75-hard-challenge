@@ -105,6 +105,7 @@ export function IconButton({
   disabled,
   color = 'text',
   filled = false,
+  expanded,
 }: {
   icon: IconName;
   label: string;
@@ -112,13 +113,15 @@ export function IconButton({
   disabled?: boolean;
   color?: keyof ColorTokens;
   filled?: boolean;
+  /** Set for disclosure buttons so VoiceOver announces open/closed. */
+  expanded?: boolean;
 }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: Boolean(disabled) }}
+      accessibilityState={{ disabled: Boolean(disabled), expanded }}
       disabled={disabled}
       hitSlop={theme.space.xs}
       onPress={onPress}

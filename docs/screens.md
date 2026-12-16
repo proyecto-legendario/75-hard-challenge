@@ -173,10 +173,14 @@ UC-11, UC-15, UC-18, UC-20.
   milestone share button on milestone days, or a "day ends at" caption;
   the day checklist (editable); the day note (2000 chars, saved on
   blur, draft reset per day).
-- Under a `logMaterial` counter task, the collapsible reading list:
-  submitted pages add to that task's counter (edits apply the
-  difference, removal subtracts); the pages field accepts digits only,
-  4 max, with a hint under it.
+- A `logMaterial` counter task renders as a plain check with no page
+  counter or steppers; its detail line lists logged titles. Checking it
+  opens a drawer inside the card (chevron toggles it while checked or
+  logged) with the reading list: title, link, genre and summary, no
+  pages field. Pages saved earlier (e.g. from `/reading/add`) are kept
+  on edit; removing an entry subtracts them from the task's counter.
+  Up to 20 entries per task per day; at the limit "+ Add" is replaced by
+  a note, and `/reading/add` shows the same note and disables Submit.
 - Check-ins, the note and everything else on the screen are free
   (UC-18).
 - Out: `/library` ("See all" on reading list), `/share` (grid, milestone),

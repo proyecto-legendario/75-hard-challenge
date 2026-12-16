@@ -12,7 +12,7 @@ import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
 import { useActionFeedback } from './useActionFeedback';
-import { normalizeMaterialUrl, parsePagesInput, READING_LIMITS, uniqueGenres } from './readingLog';
+import { normalizeMaterialUrl, READING_LIMITS, uniqueGenres } from './readingLog';
 
 interface DraftRow {
   localKey: string;
@@ -88,7 +88,6 @@ export function MaterialList({
     }
     return saved;
   });
-  const [expanded, setExpanded] = useState(true);
   const [focusedGenreKey, setFocusedGenreKey] = useState<string | null>(null);
   const [submittedRows, setSubmittedRows] = useState<string[]>([]);
   const rowsRef = useRef(rows);
@@ -167,215 +166,168 @@ export function MaterialList({
 
   if (rows.length === 0 && !canEdit) return null;
 
-  const savedCount = rows.filter((r) => Boolean(r.id)).length;
   const hasBlankRow = rows.some((r) => !r.id && isRowBlank(r));
-  const headerLabel =
-    savedCount > 0 ? `${t('reading.listLabel')} (${savedCount})` : t('reading.listLabel');
 
   return (
-    <View style={{ gap: theme.space.sm, paddingLeft: theme.space.sm }}>
-      <Row style={{ paddingHorizontal: theme.space.xs }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          onPress={() => {
-            hapticTap();
-            setExpanded((v) => !v);
-          }}
-          hitSlop={8}
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: theme.space.xs,
-          }}
-        >
-          <Icon
-            name={expanded ? 'chevron.down' : 'chevron.right'}
-            size={theme.sizes.iconSmall}
-            color="textMuted"
-          />
-          <Text variant="label" color="textMuted">
-            {headerLabel}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => {
-            hapticTap();
-            router.push('/library' as Href);
-          }}
-          hitSlop={8}
-        >
-          <Text variant="caption" color="accent">
-            {t('reading.seeAll')}
-          </Text>
-        </Pressable>
-      </Row>
+    <View style={{ gap: theme.space.sm }}>
+      {rows.map((row) => {
+        const blank = isRowBlank(row);
+        const missingName = submittedRows.includes(row.localKey) && !blank && !row.name.trim();
+        const urlCheck = normalizeMaterialUrl(row.url);
+        const invalidUrl = !blank && row.url.trim().length > 0 && !urlCheck.ok;
+        const canOpenLink = urlCheck.ok && urlCheck.url !== null;
+        const showChips = canEdit && focusedGenreKey === row.localKey && attemptGenres.length > 0;
 
-      {expanded ? (
-        <>
-          {rows.map((row) => {
-            const blank = isRowBlank(row);
-            const missingName = submittedRows.includes(row.localKey) && !blank && !row.name.trim();
-            const urlCheck = normalizeMaterialUrl(row.url);
-            const invalidUrl = !blank && row.url.trim().length > 0 && !urlCheck.ok;
-            const canOpenLink = urlCheck.ok && urlCheck.url !== null;
-            const showChips =
-              canEdit && focusedGenreKey === row.localKey && attemptGenres.length > 0;
-
-            return (
-              <Card key={row.localKey} padding="md">
-                <View style={{ gap: theme.space.sm }}>
-                  <Row gap="xs" style={{ alignItems: 'flex-end' }}>
-                    <View style={{ flex: 1 }}>
-                      <TextField
-                        label={t('reading.name')}
-                        value={row.name}
-                        onChangeText={(v) => updateRow(row.localKey, { name: v })}
-                        maxLength={READING_LIMITS.maxNameLength}
-                        editable={canEdit}
-                        returnKeyType="done"
-                      />
-                    </View>
-                    {canOpenLink ? (
-                      <IconButton
-                        icon="arrow.up.right"
-                        label={t('reading.openLink')}
-                        onPress={() => void openLink(row.url)}
-                      />
-                    ) : null}
-                    {canEdit && row.id ? (
-                      <IconButton
-                        icon="trash"
-                        label={t('reading.remove')}
-                        color="danger"
-                        onPress={() => confirmRemove(row)}
-                      />
-                    ) : null}
-                  </Row>
-
-                  {missingName ? (
-                    <Text variant="caption" color="warning">
-                      {t('reading.nameHint')}
-                    </Text>
-                  ) : null}
-
-                  <Row gap="sm">
-                    <View style={{ flex: 2 }}>
-                      <TextField
-                        label={t('reading.link')}
-                        value={row.url}
-                        onChangeText={(v) => updateRow(row.localKey, { url: v })}
-                        maxLength={READING_LIMITS.maxUrlLength}
-                        keyboardType="url"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={canEdit}
-                      />
-                    </View>
-                    <View style={{ flex: 1, gap: theme.space.xs }}>
-                      <TextField
-                        label={t('reading.pages')}
-                        value={row.pages}
-                        onChangeText={(v) => updateRow(row.localKey, { pages: parsePagesInput(v) })}
-                        keyboardType="number-pad"
-                        inputMode="numeric"
-                        maxLength={4}
-                        editable={canEdit}
-                      />
-                      <Text variant="caption" color="textMuted">
-                        {t('reading.pagesHint')}
-                      </Text>
-                    </View>
-                  </Row>
-
-                  {invalidUrl ? (
-                    <Text variant="caption" color="danger">
-                      {t('reading.linkInvalid')}
-                    </Text>
-                  ) : null}
-
+        return (
+          <Card key={row.localKey} padding="md">
+            <View style={{ gap: theme.space.sm }}>
+              <Row gap="xs" style={{ alignItems: 'flex-end' }}>
+                <View style={{ flex: 1 }}>
                   <TextField
-                    label={t('reading.genre')}
-                    value={row.genre}
-                    onChangeText={(v) => updateRow(row.localKey, { genre: v })}
-                    onFocus={() => setFocusedGenreKey(row.localKey)}
-                    onBlur={() => setFocusedGenreKey((k) => (k === row.localKey ? null : k))}
-                    maxLength={READING_LIMITS.maxGenreLength}
+                    label={t('reading.name')}
+                    value={row.name}
+                    onChangeText={(v) => updateRow(row.localKey, { name: v })}
+                    maxLength={READING_LIMITS.maxNameLength}
                     editable={canEdit}
+                    returnKeyType="done"
                   />
-
-                  {showChips ? (
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      keyboardShouldPersistTaps="always"
-                      contentContainerStyle={{ gap: theme.space.xs }}
-                    >
-                      {attemptGenres.map((g) => (
-                        <Pressable
-                          key={g}
-                          onPress={() => {
-                            hapticTap();
-                            updateRow(row.localKey, { genre: g });
-                          }}
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 4,
-                            paddingHorizontal: theme.space.sm,
-                            paddingVertical: theme.space.xs,
-                            borderRadius: theme.radii.pill,
-                            backgroundColor: theme.colors.surfaceRaised,
-                            borderWidth: theme.sizes.border,
-                            borderColor: theme.colors.border,
-                          }}
-                        >
-                          <Icon name="tag" size={12} color="textMuted" />
-                          <Text variant="caption" color="text">
-                            {g}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </ScrollView>
-                  ) : null}
-
-                  <TextField
-                    label={t('reading.summary')}
-                    value={row.summary}
-                    onChangeText={(v) => updateRow(row.localKey, { summary: v })}
-                    multiline
-                    editable={canEdit}
-                  />
-
-                  {canEdit ? (
-                    <Button
-                      label={t('reading.submit')}
-                      size="small"
-                      onPress={() => void persistRow(row.localKey)}
-                    />
-                  ) : null}
                 </View>
-              </Card>
-            );
-          })}
-          {canEdit && !hasBlankRow && rows.length < READING_LIMITS.maxMaterialsPerTaskDay ? (
-            <Button
-              label={t('reading.add')}
-              icon="plus"
-              variant="secondary"
-              size="small"
-              onPress={() => {
-                hapticTap();
-                const next = [...rowsRef.current, blankRow()];
-                rowsRef.current = next;
-                setRows(next);
-              }}
-            />
-          ) : null}
-        </>
+                {canOpenLink ? (
+                  <IconButton
+                    icon="arrow.up.right"
+                    label={t('reading.openLink')}
+                    onPress={() => void openLink(row.url)}
+                  />
+                ) : null}
+                {canEdit && row.id ? (
+                  <IconButton
+                    icon="trash"
+                    label={t('reading.remove')}
+                    color="danger"
+                    onPress={() => confirmRemove(row)}
+                  />
+                ) : null}
+              </Row>
+
+              {missingName ? (
+                <Text variant="caption" color="warning">
+                  {t('reading.nameHint')}
+                </Text>
+              ) : null}
+
+              <TextField
+                label={t('reading.link')}
+                value={row.url}
+                onChangeText={(v) => updateRow(row.localKey, { url: v })}
+                maxLength={READING_LIMITS.maxUrlLength}
+                keyboardType="url"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={canEdit}
+              />
+
+              {invalidUrl ? (
+                <Text variant="caption" color="danger">
+                  {t('reading.linkInvalid')}
+                </Text>
+              ) : null}
+
+              <TextField
+                label={t('reading.genre')}
+                value={row.genre}
+                onChangeText={(v) => updateRow(row.localKey, { genre: v })}
+                onFocus={() => setFocusedGenreKey(row.localKey)}
+                onBlur={() => setFocusedGenreKey((k) => (k === row.localKey ? null : k))}
+                maxLength={READING_LIMITS.maxGenreLength}
+                editable={canEdit}
+              />
+
+              {showChips ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="always"
+                  contentContainerStyle={{ gap: theme.space.xs }}
+                >
+                  {attemptGenres.map((g) => (
+                    <Pressable
+                      key={g}
+                      onPress={() => {
+                        hapticTap();
+                        updateRow(row.localKey, { genre: g });
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 4,
+                        paddingHorizontal: theme.space.sm,
+                        paddingVertical: theme.space.xs,
+                        borderRadius: theme.radii.pill,
+                        backgroundColor: theme.colors.surfaceRaised,
+                        borderWidth: theme.sizes.border,
+                        borderColor: theme.colors.border,
+                      }}
+                    >
+                      <Icon name="tag" size={12} color="textMuted" />
+                      <Text variant="caption" color="text">
+                        {g}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              ) : null}
+
+              <TextField
+                label={t('reading.summary')}
+                value={row.summary}
+                onChangeText={(v) => updateRow(row.localKey, { summary: v })}
+                multiline
+                editable={canEdit}
+              />
+
+              {canEdit ? (
+                <Button
+                  label={t('reading.submit')}
+                  size="small"
+                  onPress={() => void persistRow(row.localKey)}
+                />
+              ) : null}
+            </View>
+          </Card>
+        );
+      })}
+      {canEdit && rows.length >= READING_LIMITS.maxMaterialsPerTaskDay ? (
+        <Text variant="caption" color="textMuted">
+          {t('reading.limitReached', { count: READING_LIMITS.maxMaterialsPerTaskDay })}
+        </Text>
       ) : null}
+      {canEdit && !hasBlankRow && rows.length < READING_LIMITS.maxMaterialsPerTaskDay ? (
+        <Button
+          label={t('reading.add')}
+          icon="plus"
+          variant="secondary"
+          size="small"
+          onPress={() => {
+            hapticTap();
+            const next = [...rowsRef.current, blankRow()];
+            rowsRef.current = next;
+            setRows(next);
+          }}
+        />
+      ) : null}
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => {
+          hapticTap();
+          router.push('/library' as Href);
+        }}
+        hitSlop={8}
+        style={{ alignSelf: 'flex-start' }}
+      >
+        <Text variant="caption" color="accent">
+          {t('reading.seeAll')}
+        </Text>
+      </Pressable>
     </View>
   );
 }

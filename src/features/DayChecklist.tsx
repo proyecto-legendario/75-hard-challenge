@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActionSheetIOS, Alert, View } from 'react-native';
 
-import { ChecklistItem, Section } from '@/components';
+import { ChecklistItem, Section, Text } from '@/components';
 import type { TaskLogRecord } from '@/data/repositories';
 import type { DayKey } from '@/engine/dayKey';
 import { taskTarget } from '@/engine/evaluate';
@@ -115,6 +115,10 @@ export function DayChecklist({
   const stepCounter = useAppStore((s) => s.stepCounter);
   const toggleTimer = useAppStore((s) => s.toggleTimer);
   const dayKey = day?.dayKey;
+  // Open reading drawers, keyed by `${dayKey}:${taskId}`.
+  const [openDetails, setOpenDetails] = useState<Record<string, boolean>>({});
+  const setDetailsOpen = (key: string, open: boolean) =>
+    setOpenDetails((prev) => ({ ...prev, [key]: open }));
 
   // Live clock for running timers only.
   const anyRunning = logs.some((l) => l.dayKey === dayKey && l.timerStartedAt);
@@ -132,7 +136,7 @@ export function DayChecklist({
       (candidate) => candidate.taskId === task.id && candidate.dayKey === dayKey,
     );
     const done = day.taskDone[task.id] ?? false;
-    const hasMaterials = materials.some(
+    const logged = materials.filter(
       (material) =>
         material.attemptId === attempt?.id &&
         material.dayKey === dayKey &&
@@ -142,18 +146,25 @@ export function DayChecklist({
       task,
       log,
       done,
-      showMaterials: Boolean(task.logMaterial) && ((log?.value ?? 0) > 0 || done || hasMaterials),
+      logged,
+      // A reading task opens its log once checked, or whenever books are logged.
+      showMaterials: Boolean(task.logMaterial) && (done || logged.length > 0),
     };
   });
   const firstReadingIndex = rows.findIndex(({ showMaterials }) => showMaterials);
 
   return (
     <Section title={i18n.t('today.tasksTitle')}>
-      {rows.map(({ task, log, done, showMaterials }, index) => {
+      {rows.map(({ task, log, done, logged, showMaterials }, index) => {
         const photo =
           task.type === 'photo' && log?.text ? photos.find((p) => p.id === log.text) : undefined;
-        const progress =
-          task.type === 'counter'
+        // Reading tasks are a plain check: no page counter on the row.
+        const reading = Boolean(task.logMaterial) && task.type === 'counter';
+        const detailsKey = `${dayKey}:${task.id}`;
+        const detailsOpen = showMaterials && (openDetails[detailsKey] ?? false);
+        const progress = reading
+          ? undefined
+          : task.type === 'counter'
             ? (log?.value ?? 0) / taskTarget(task)
             : task.type === 'timer'
               ? (log?.value ?? 0) / (taskTarget(task) * 60)
@@ -171,15 +182,26 @@ export function DayChecklist({
             router.push({ pathname: '/note', params: { dayKey, taskId: task.id } });
             return;
           }
+          if (task.logMaterial && editable) setDetailsOpen(detailsKey, !done);
           run(() => toggleTask(task.id, dayKey));
         };
+        const detail = task.logMaterial
+          ? logged.length
+            ? logged
+                .map((material) => material.name)
+                .join(', ')
+                .slice(0, 80)
+            : reading
+              ? undefined
+              : taskDetail(task, log, i18n, live)
+          : taskDetail(task, log, i18n, live);
 
         return (
           <View key={task.id} style={{ gap: 8 }}>
             <ChecklistItem
-              type={task.type}
+              type={reading ? 'checkbox' : task.type}
               title={title}
-              detail={taskDetail(task, log, i18n, live)}
+              detail={detail}
               done={done}
               progress={progress}
               optional={task.optional}
@@ -204,21 +226,33 @@ export function DayChecklist({
                 timer: i18n.t(log?.timerStartedAt ? 'task.timerStop' : 'task.timerStart', {
                   task: title,
                 }),
+                details: i18n.t('reading.listLabel'),
               }}
+              onToggleDetails={
+                showMaterials ? () => setDetailsOpen(detailsKey, !detailsOpen) : undefined
+              }
+              detailsExpanded={detailsOpen}
+              details={
+                showMaterials ? (
+                  <>
+                    <Text variant="label" color="textMuted">
+                      {i18n.t('reading.listLabel')}
+                    </Text>
+                    <MaterialList
+                      key={detailsKey}
+                      dayKey={dayKey}
+                      taskId={task.id}
+                      editable={editable}
+                    />
+                  </>
+                ) : undefined
+              }
               onPress={onPress}
               onIncrement={() => run(() => stepCounter(task.id, dayKey, 1))}
               onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
               onTimer={() => run(() => toggleTimer(task.id, dayKey))}
             />
             {index === firstReadingIndex ? exerciseSection : null}
-            {showMaterials ? (
-              <MaterialList
-                key={`${dayKey}:${task.id}`}
-                dayKey={dayKey}
-                taskId={task.id}
-                editable={editable}
-              />
-            ) : null}
           </View>
         );
       })}

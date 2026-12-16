@@ -1,82 +1,65 @@
 ---
 plan: 024-inline-task-details
-status: proposed
+status: in-progress
 ---
 
-# 024 — Task details inside the checklist row
+# 024 — Reading log inside the reading task
 
 ## Problem
 
-On Today, the reading log and the exercise log sit between checklist rows
-as separate disclosures. They push the remaining tasks down and are not
-visually tied to the task they belong to.
+On Today, the reading log sits between checklist rows as a separate
+disclosure (`src/features/DayChecklist.tsx`). A task with `logMaterial`
+rendered `MaterialList` as a sibling _below_ its `ChecklistItem` once the
+counter moved, the task was done or materials existed. `MaterialList`
+started **expanded** with a full form card per book, so every task below
+it moved down, and the list read as its own section rather than part of
+the reading task. The row also carried a page counter with `−`/`+`
+steppers.
 
-What the code does today (`src/features/DayChecklist.tsx`):
+## Owner decisions (2026-12-15)
 
-- **Reading.** A task with `logMaterial` renders `MaterialList` as a
-  sibling _below_ its `ChecklistItem` once the counter is above 0, the task
-  is done or materials exist. `MaterialList` starts **expanded**
-  (`useState(true)`) and shows a full form card per book (name, link,
-  pages, genre, summary). Every task below it moves down by the card's
-  height.
-- **Exercise.** `ExerciseDay` is passed in from Today as `exerciseSection`
-  and rendered **after the first reading task's row**, between that row and
-  its reading list, or at the end of the list if no reading list shows.
-  It is not attached to the workout tasks at all: the exercise log sits
-  under "Read 10 pages", not under "Workout".
-- Both disclosures are styled as loose labels outside any card, so they
-  read as separate sections rather than as parts of a task.
+- **Reading only for now.** The exercise log keeps its current placement;
+  attaching it to workout tasks is a later plan (open question: two
+  workout tasks share one per-day exercise log).
+- **No page counter on the checklist.** The reading task row is a plain
+  check: no `x / 10 pages` detail, no steppers, no progress bar.
+- **Checking opens the drawer.** Checking the reading task completes it
+  (the existing `toggleTask` sets the counter to its target) and opens the
+  reading log inside the task card. Skipping the log is fine: the task
+  just stays checked. Unchecking closes the drawer.
+- **No pages field in the drawer.** The drawer form drops the pages field
+  and its "adds to the day's page counter" hint; pages saved earlier are
+  kept on edit. `/reading/add` keeps its pages field.
+- **20 entries per task per day.** The existing store limit
+  (`READING_LIMITS.maxMaterialsPerTaskDay`) is now visible: the drawer
+  and `/reading/add` say so at the limit instead of failing silently.
 
-## Proposal
+## Design
 
-Give `ChecklistItem` an optional **details drawer**: a chevron button at
-the trailing edge of the row and a collapsible area rendered **inside the
-same card**, under the title row. The task card grows when it is opened;
-nothing is wedged between cards.
-
-- **Collapsed by default.** The row's detail line carries a short
-  summary, e.g. "2 books · 34 pages" or "2 activities · 95 min", so
-  nothing needs opening just to check status.
-- **Reading task:** the drawer holds `MaterialList`'s content (header and
-  "see all" link folded into the drawer, form cards unchanged). It is
-  available whenever the task has `logMaterial`, not only after the
-  counter moves.
-- **Workout tasks** (`task.health.kind === 'workout'`): the drawer holds
-  the day's exercise rows, total, and "Add exercise".
-- **No workout task in the challenge:** the standalone exercise section
-  moves to the end of the checklist (after all tasks), never between them.
-- Tapping the row body keeps its current action (toggle, counter, photo,
-  note); only the chevron opens the drawer. Opening is per task and per
-  day, kept for the session, with a VoiceOver `expanded` state.
-- The past-day screen (`/day/[dayKey]`) gets the same drawers, so backfill
-  shows the same layout.
-
-## Open question — two workouts, one exercise log
-
-Exercise entries belong to a **day**, not a task (no `taskId` on
-`ExerciseRecord`). 75 Hard has two workout tasks. Options:
-
-1. **Drawer on the first workout task only** (recommended for this plan).
-   No data change; the second workout's row has no drawer.
-2. **Same drawer on every workout task.** No data change, but the same
-   entries appear twice.
-3. **Link entries to a task.** New migration adding `task_id` to exercise
-   entries, a task picker in the exercise form, and a rule for Apple Health
-   imports. Most accurate, much larger; a separate plan.
+- `ChecklistItem` gets an optional details drawer: a chevron button at the
+  trailing edge and a collapsible area rendered **inside the same card**,
+  under the row. VoiceOver announces the chevron's expanded state.
+- The drawer is available while the reading task is checked or has logged
+  entries; the chevron opens or closes it. The row's detail line lists the
+  logged titles.
+- `MaterialList` loses its own collapsible header; it renders its entries
+  and a "See all" link as drawer content.
+- Logged pages still add to the task counter (plan 019) in storage; the
+  engine is untouched. The same drawer shows on `/day/[dayKey]`.
 
 ## Commit checklist
 
-- [ ] `ChecklistItem`: optional `details` slot, chevron button, collapsed
-      area inside the card, `expanded` accessibility state.
-- [ ] Reading: move `MaterialList` into the drawer of its task, collapsed
-      by default, with a summary in the detail line.
-- [ ] Exercise: move `ExerciseDay` into the workout task's drawer (per the
-      chosen option); fall back to the end of the list without a workout
-      task. Remove the `firstReadingIndex` placement.
-- [ ] Same drawers on `/day/[dayKey]`.
-- [ ] New EN/ES strings for summaries and the chevron's label.
-- [ ] `npm run check` passes; verify on the simulator: 75 Hard, a custom
-      challenge without a workout task, VoiceOver.
-- [ ] Update living docs: `docs/screens.md` (Today, `/exercise`),
-      `docs/user-flows.md` (F15, reading log flow), `README.md` if it
-      describes the layout.
+- [x] `ChecklistItem`: optional `details`, `detailsExpanded`,
+      `onToggleDetails`; chevron with expanded state; `IconButton` takes
+      `expanded`.
+- [x] `DayChecklist`: reading task as a plain check, no counter; checking
+      opens the drawer, unchecking closes it; detail lists logged titles.
+- [x] `MaterialList`: drop the collapsible header; "See all" at the bottom.
+- [x] `MaterialList`: drop the pages field and `reading.pagesHint`.
+- [x] Show the 20-entry limit (`reading.limitReached`) in the drawer and
+      `/reading/add`.
+- [x] `npm run check` passes.
+- [ ] Verify on the simulator: check, skip logging, log a book, uncheck,
+      past day.
+- [x] Update living docs: `docs/user-flows.md` (Today, F12),
+      `docs/screens.md` (Today).

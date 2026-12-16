@@ -30,7 +30,8 @@ flowchart LR
    streak, tasks done, grace days left (when the rules allow misses).
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
    photo opens camera or library; note opens `/note`. Tasks with
-   `logMaterial: true` reveal an inline reading list once they have progress.
+   `logMaterial: true` show as a plain check (no page counter); checking one
+   opens its reading log inside the task card.
    Everything on the screen is free.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
@@ -127,18 +128,21 @@ and a share-grid button (gated for free users). Always available.
 
 ## F12 — Log what you read (inline under reading task)
 
-1. Once a `logMaterial` task has progress today (value > 0 or done) or
-   already has entries, a collapsible inline list appears below it
-   (starting with one blank entry when empty).
-2. Enter a book title and optional link, pages, genre, and summary. Draft
+1. Checking a `logMaterial` task completes it and opens a drawer inside
+   the task card with the reading log (starting with one blank entry when
+   empty). Skipping the log is fine: the task stays checked. Unchecking
+   closes the drawer. The chevron on the card opens or closes the drawer
+   while the task is checked or has entries; the row lists logged titles.
+2. Enter a book title and optional link, genre, and summary (no pages field). Draft
    fields stay local until Submit. Tapping `+ Add` appends another blank
-   entry on demand; tapping the list header collapses or expands the section.
+   entry on demand, up to 20 entries per task per day; at the limit the
+   button gives way to a note saying so. "See all" opens `/library`.
 3. Invalid links or submitted entries without a title show an inline
    hint/error and are not saved. Saved entries can be opened in Safari or
    removed with confirmation.
-4. A submitted entry's pages add to the task's counter (digits only,
-   4 max, with a hint under the field); editing an entry applies the
-   difference and removing one subtracts its pages.
+4. Pages are entered only in `/reading/add` (widget and Shortcuts) and
+   add to the task's counter; editing an entry here keeps its pages, and
+   removing one subtracts them.
 
 ## F13 — Reading log (`/library`)
 
