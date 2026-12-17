@@ -55,7 +55,7 @@ import { planReminders } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
 import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
-import { exerciseActivities, exerciseLimitError } from '@/features/exerciseLog';
+import { exerciseActivities, exerciseLimitError, isWorkoutTask } from '@/features/exerciseLog';
 import {
   counterValueAfterMaterial,
   normalizeGenre,
@@ -952,6 +952,10 @@ export const useAppStore = create<AppState>((set, get) => {
         input.minutes <= 0
       ) {
         throw new Error('Invalid exercise entry');
+      }
+      if (input.taskId) {
+        const task = get().attempt?.definition.tasks.find((t) => t.id === input.taskId);
+        if (!task || !isWorkoutTask(task)) throw new Error('Invalid exercise task');
       }
       const sameDay = get().exerciseEntries.filter(
         (item) => item.dayKey === input.dayKey && item.id !== input.id,

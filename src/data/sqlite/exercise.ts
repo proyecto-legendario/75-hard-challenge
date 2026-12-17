@@ -7,13 +7,14 @@ export function exerciseRepo(db: SqlDatabase): ExerciseRepository {
     list() {
       return db.getAllAsync<ExerciseRecord>(
         `SELECT id, created_at AS createdAt, updated_at AS updatedAt, deleted_at AS deletedAt,
-                day_key AS dayKey, activity, minutes, health_id AS healthId, started_at AS startedAt
+                day_key AS dayKey, activity, minutes, task_id AS taskId,
+                health_id AS healthId, started_at AS startedAt
            FROM exercise_entries WHERE deleted_at IS NULL
            ORDER BY day_key DESC, COALESCE(started_at, created_at) DESC, id`,
       );
     },
 
-    async save({ id, dayKey, activity, minutes }) {
+    async save({ id, dayKey, activity, minutes, taskId }) {
       const now = Date.now();
       if (id) {
         const result = await db.runAsync(
@@ -28,14 +29,15 @@ export function exerciseRepo(db: SqlDatabase): ExerciseRepository {
         if (!result.changes) throw new Error('Exercise entry is unavailable');
       } else {
         await db.runAsync(
-          `INSERT INTO exercise_entries (id, created_at, updated_at, day_key, activity, minutes)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO exercise_entries (id, created_at, updated_at, day_key, activity, minutes, task_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
           newId(),
           now,
           now,
           dayKey,
           activity,
           minutes,
+          taskId ?? null,
         );
       }
     },

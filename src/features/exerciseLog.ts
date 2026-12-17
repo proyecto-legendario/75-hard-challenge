@@ -1,6 +1,6 @@
 import type { IconName } from '@/components/Icon';
 import type { ExerciseRecord } from '@/data/repositories';
-import type { AttemptEvaluation } from '@/engine/types';
+import type { AttemptEvaluation, TaskDefinition } from '@/engine/types';
 
 import type { DayKey } from '@/engine/dayKey';
 
@@ -16,6 +16,20 @@ export const exerciseActivities = [
 ] as const;
 
 export type ExerciseActivity = (typeof exerciseActivities)[number];
+
+/** A task whose drawer logs exercise: one bound to Apple Health workouts. */
+export function isWorkoutTask(task: Pick<TaskDefinition, 'health'>): boolean {
+  return task.health?.kind === 'workout';
+}
+
+/** Entries logged under one workout task on one logical day, oldest first. */
+export function taskExerciseEntries<T extends Pick<ExerciseRecord, 'dayKey' | 'taskId'>>(
+  entries: readonly T[],
+  dayKey: DayKey,
+  taskId: string,
+): T[] {
+  return entries.filter((entry) => entry.dayKey === dayKey && entry.taskId === taskId).reverse();
+}
 
 /** Most exercise minutes one logical day can hold, across all its entries. */
 export const MAX_EXERCISE_MINUTES_PER_DAY = 18 * 60;

@@ -135,6 +135,30 @@ describe('repositories', () => {
     ]);
   });
 
+  it('links a manual entry to its workout task and keeps the link on edit', async () => {
+    const { repos } = await setup();
+    await repos.exercise.save({
+      dayKey: '2026-12-11',
+      activity: 'running',
+      minutes: 45,
+      taskId: 'workout-2',
+    });
+    await repos.exercise.save({ dayKey: '2026-12-11', activity: 'walking', minutes: 10 });
+    const entries = await repos.exercise.list();
+    const linked = entries.find((entry) => entry.activity === 'running');
+    expect(linked?.taskId).toBe('workout-2');
+    expect(entries.find((entry) => entry.activity === 'walking')?.taskId).toBeNull();
+    await repos.exercise.save({
+      id: linked!.id,
+      dayKey: '2026-12-11',
+      activity: 'hiking',
+      minutes: 50,
+    });
+    expect(await repos.exercise.list()).toContainEqual(
+      expect.objectContaining({ id: linked!.id, activity: 'hiking', taskId: 'workout-2' }),
+    );
+  });
+
   it('stores and reads settings as JSON', async () => {
     const { repos } = await setup();
     await repos.settings.set('dayEndMinutes', 180);

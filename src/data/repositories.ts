@@ -66,9 +66,15 @@ export interface ExerciseInput {
   dayKey: DayKey;
   activity: ExerciseActivity;
   minutes: number;
+  /**
+   * Workout task the entry was logged under, set on create only. Null for
+   * Apple Health imports and entries from the standalone form.
+   */
+  taskId?: string | null;
 }
 
 export interface ExerciseRecord extends BaseRecord, ExerciseInput {
+  taskId: string | null;
   healthId: string | null;
   startedAt: number | null;
 }

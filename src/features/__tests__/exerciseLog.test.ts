@@ -5,8 +5,10 @@ import { evaluateAttemptOnDay } from '@/engine/evaluate';
 import {
   exerciseLimitError,
   exerciseTotals,
+  isWorkoutTask,
   MAX_EXERCISES_PER_DAY,
   remainingExerciseMinutes,
+  taskExerciseEntries,
   topExercise,
 } from '../exerciseLog';
 
@@ -35,6 +37,7 @@ function entry(
     updatedAt: 1,
     startedAt: null,
     healthId: null,
+    taskId: null,
   };
 }
 
@@ -105,5 +108,29 @@ describe('daily exercise limits', () => {
   it('reports the minutes left and never goes below zero', () => {
     expect(remainingExerciseMinutes([entry('running', 60), entry('strength', 30)])).toBe(990);
     expect(remainingExerciseMinutes([entry('hiking', 1200)])).toBe(0);
+  });
+});
+
+describe('workout task entries', () => {
+  it('treats only Apple Health workout-bound tasks as workout tasks', () => {
+    const tasks = BUILTIN_TEMPLATES[0]!.tasks;
+    expect(tasks.filter(isWorkoutTask).map(({ id }) => id)).toEqual([
+      'workout-outdoor',
+      'workout-2',
+    ]);
+  });
+
+  it('keeps one task and day, oldest first, and skips unlinked entries', () => {
+    const list = [
+      { ...entry('running', 30, todayKey), id: 'c', taskId: 'workout-2' },
+      { ...entry('strength', 20, todayKey), id: 'b', taskId: 'workout-outdoor' },
+      { ...entry('walking', 15, todayKey), id: 'a', taskId: 'workout-2' },
+      { ...entry('cycling', 40, startDayKey), id: 'old', taskId: 'workout-2' },
+      { ...entry('hiking', 50, todayKey), id: 'health', taskId: null },
+    ];
+    expect(taskExerciseEntries(list, todayKey, 'workout-2').map(({ id }) => id)).toEqual([
+      'a',
+      'c',
+    ]);
   });
 });
