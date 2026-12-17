@@ -31,7 +31,8 @@ flowchart LR
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
    photo opens camera or library; note opens `/note`. Tasks with
    `logMaterial: true` show as a plain check (no page counter); checking one
-   opens its reading log inside the task card.
+   opens its reading log inside the task card. Workout tasks (bound to Apple
+   Health workouts) work the same way with an exercise log.
    Everything on the screen is free.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
@@ -167,10 +168,16 @@ and a share-grid button (gated for free users). Always available.
 
 ## F15 — Log and review exercise
 
-Expand the exercise section in Today above the reading log. Tap Add Exercise,
-choose an activity and day, enter minutes, and save. A day holds at most 50
-activities and 18 hours of exercise; the form says how many minutes are left. View All opens Exercise
-history, where each day shows its total minutes. Tap a row to edit a manual
+Check a workout task in Today (or open its chevron) to open its exercise
+drawer inside the task card. Pick an activity chip, enter minutes and tap Add
+exercise; the entry is saved under that task for the day and listed in the
+drawer with the task's total, and the row's detail line names the logged
+activities. Tap a listed entry to edit or delete it. A day holds at most 50
+activities and 18 hours of exercise across all tasks; the drawer says how many
+minutes are left. Challenges without a workout task keep the standalone
+exercise section after the checklist, whose Add Exercise opens the full form
+with an activity and day. See all opens Exercise history, where each day shows
+its total minutes. Tap a row to edit a manual
 entry or view and hide an Apple Health workout.
 
 Connect Apple Health in Settings to import workout samples. Refresh recent

@@ -229,7 +229,8 @@ English and Spanish (D06).
   so Claude Code follows the same rules.
 
 The Exercise tab groups manual entries and Apple Health workouts by logical day
-and shows the daily minutes. Add an activity from Today or the medium widget.
+and shows the daily minutes. Add an activity from a workout task's drawer in
+Today or from the medium widget.
 Progress and shared progress grids show the three activity types with the most
 logged minutes in the attempt.
 

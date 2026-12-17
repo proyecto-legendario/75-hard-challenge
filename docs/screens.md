@@ -182,6 +182,13 @@ UC-11, UC-15, UC-18, UC-20.
   on edit; removing an entry subtracts them from the task's counter.
   Up to 20 entries per task per day; at the limit "+ Add" is replaced by
   a note, and `/reading/add` shows the same note and disables Submit.
+- A workout task (`health.kind: workout`) gets the same drawer, opened by
+  checking it: the entries logged under that task for the day with their
+  total, activity chips, a minutes field and **Add exercise** (day limits
+  apply), and "See all" to `/exercise`. Its detail line lists the logged
+  activities and minutes. Without any workout task, the standalone
+  exercise disclosure renders after the whole checklist, never between
+  tasks.
 - Check-ins, the note and everything else on the screen are free
   (UC-18).
 - Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
@@ -458,7 +465,9 @@ Exercise, the medium widget, and **Log Workout** in Shortcuts. It includes an
 activity dropdown, minutes, and a day picker. Imported workout details offer a
 local hide action.
 
-Today places the exercise disclosure above the reading disclosure. Progress displays up to three exercise icons for the attempt. Grid share
+Today logs exercise inside each workout task's drawer; only challenges
+without a workout task show the standalone disclosure, after the
+checklist. Progress displays up to three exercise icons for the attempt. Grid share
 sheets can include workout minutes for each selected activity.
 
 ### `/check-in`

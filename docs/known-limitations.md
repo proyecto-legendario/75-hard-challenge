@@ -117,6 +117,12 @@ Manual entries are capped per logical day at 50 activities and 18 hours in
 total, counting imports already on that day. Apple Health imports are not
 capped, so an imported day can exceed the limit and then refuses further manual
 entries.
+Entries added from a workout task's drawer are linked to that task
+(`task_id`). Apple Health imports, and entries from `/exercise/add` (widget,
+Shortcuts, Exercise tab), are not linked to any task: they show in the
+Exercise tab but in no task drawer, and Health matching does not record which
+workout satisfied which task. Only tasks bound to Apple Health workouts count
+as workout tasks; a custom exercise task without that binding has no drawer.
 
 ### Daily check-in prototype
 
