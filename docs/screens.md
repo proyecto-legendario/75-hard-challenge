@@ -148,8 +148,8 @@ Serves UC-1, UC-7, UC-14, UC-18.
   default marked "Recommended".
 - Step 3 start day and day end: today or tomorrow (long-form dates), and
   a day-end segmented control (midnight, +1h, +2h, +3h offsets).
-- Step 4 reminders: end-of-day and morning check-in toggles, both on by
-  default; the morning time field appears when on; a permission note.
+- Step 4 reminders: choose Basic, Throughout the day, or By activity,
+  preview the selected schedule, or skip reminders.
 - Success replaces the stack with `/today`.
 
 ## Tab screens
@@ -424,7 +424,9 @@ Reminders. Serves UC-14.
 
 - Denied notification permission → warning banner with an
   open-settings action; re-checked on focus.
-- End-of-day reminder toggle; when on, a lead-time picker (30–180
+- Choose a reminder level, edit its schedule, and check how far ahead alerts
+  are queued.
+- Basic end-of-day reminder toggle; when on, a lead-time picker (30–180
   minutes) and a scheduling-horizon footnote.
 - Per-task reminders: a check-in row plus one row per task, with a time
   field when on; task titles localized.

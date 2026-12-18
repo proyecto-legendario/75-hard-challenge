@@ -36,6 +36,14 @@ export interface ReminderPlanInput {
   todayDone: Readonly<Record<string, boolean>>;
   todayRemaining: number;
   taskReminders: readonly { taskId: string; time: string; enabled: boolean }[];
+  groupedReminders?: readonly {
+    times: readonly string[];
+    title: string;
+    body: string;
+    todayBody?: string;
+    taskIds?: readonly string[];
+  }[];
+  combinedTitle?: string;
   endOfDay: { enabled: boolean; leadMinutes: number };
   horizonDays: number;
   maxPending: number;
@@ -117,6 +125,39 @@ export function planReminders(input: ReminderPlanInput): PlannedReminder[] {
         title: input.text.taskTitle(target.title),
         body: target.body ?? input.text.taskBody(target.title),
         data: { kind: 'task', dayKey: key, taskId: r.taskId },
+      });
+    }
+
+    const grouped = new Map<number, { titles: string[]; bodies: string[]; date: Date }>();
+    for (const reminder of input.groupedReminders ?? []) {
+      if (
+        isToday &&
+        (reminder.taskIds
+          ? reminder.taskIds.every((id) => input.todayDone[id])
+          : input.todayRemaining === 0)
+      )
+        continue;
+      for (const time of reminder.times) {
+        const minute = parseTime(time);
+        if (minute === null) continue;
+        const date = toInstant(civilForLogicalTime(key, minute, dayEnd));
+        if (date.getTime() <= nowMs) continue;
+        const slot = grouped.get(date.getTime()) ?? { titles: [], bodies: [], date };
+        const body = (isToday ? reminder.todayBody : undefined) ?? reminder.body;
+        if (!slot.bodies.includes(body)) {
+          slot.titles.push(reminder.title);
+          slot.bodies.push(body);
+        }
+        grouped.set(date.getTime(), slot);
+      }
+    }
+    for (const [instant, slot] of grouped) {
+      out.push({
+        id: `grouped-${key}-${instant}`,
+        date: slot.date,
+        title: slot.titles.length > 1 ? (input.combinedTitle ?? slot.titles[0]!) : slot.titles[0]!,
+        body: slot.bodies.join('\n'),
+        data: { kind: 'task', dayKey: key },
       });
     }
 

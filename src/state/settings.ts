@@ -1,3 +1,8 @@
+import {
+  DEFAULT_REMINDER_PREFERENCES,
+  parseReminderPreferences,
+  type ReminderPreferences,
+} from '@/services/reminderPreferences';
 import { clampDayEnd } from '@/engine/dayKey';
 import type { Locale } from '@/i18n';
 import { DEFAULT_PRESET, isThemePresetId, type ThemePresetId } from '@/theme/presets';
@@ -7,6 +12,7 @@ import type { ColorSchemePreference } from '@/theme/ThemeProvider';
 export interface Settings {
   /** null follows the device language. */
   locale: Locale | null;
+  reminderPreferences: ReminderPreferences;
   themePreset: ThemePresetId;
   colorScheme: ColorSchemePreference;
   /** Minutes from midnight at which the user's day ends (D11). */
@@ -22,6 +28,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   locale: null,
+  reminderPreferences: DEFAULT_REMINDER_PREFERENCES,
   themePreset: DEFAULT_PRESET,
   colorScheme: 'system',
   dayEndMinutes: 0,
@@ -35,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Merges stored values over defaults, discarding anything malformed. */
 export function parseSettings(raw: Record<string, unknown>): Settings {
   const s: Settings = { ...DEFAULT_SETTINGS };
+  s.reminderPreferences = parseReminderPreferences(raw.reminderPreferences);
   if (raw.locale === 'en' || raw.locale === 'es' || raw.locale === null) s.locale = raw.locale;
   if (isThemePresetId(raw.themePreset)) s.themePreset = raw.themePreset;
   if (raw.colorScheme === 'system' || raw.colorScheme === 'light' || raw.colorScheme === 'dark') {

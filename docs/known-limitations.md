@@ -42,8 +42,9 @@ described in the README.
    guarantee.** Apple has kept Keychain items after app deletion for years
    but does not document it as permanent. A user who resets their device
    loses the purchase record; Restore Purchases recovers it.
-10. **Reminders are scheduled 7 days ahead** (iOS allows 64 pending). If the
-    app is not opened for a week, reminders stop until the next launch.
+10. **The reminder queue holds up to 60 alerts over at most seven days.**
+    A full activity schedule can exhaust the queue in about four days. Open
+    Hardline to refill it and refresh local delivery times after travel.
 11. **Widgets refresh when the app writes a new summary** and at the day
     end. If the app is not opened, the widget shows a fresh day but cannot
     know whether yesterday counted. No background refresh in v1.

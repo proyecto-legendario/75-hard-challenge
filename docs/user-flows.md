@@ -8,8 +8,9 @@ Expo Router paths under `src/app/`.
 1. Pick a challenge (75 Hard preselected) → Continue.
 2. Pick a difficulty (template default preselected, marked "Recommended").
 3. Pick today or tomorrow, and the day end (midnight preselected).
-4. Reminders: "about to miss" and a morning check-in, both on by default.
-   Continuing asks iOS for notification permission only if one is on.
+4. Choose Basic, Throughout the day, or By activity. Check the proposed
+   schedule or skip reminders. Starting with an enabled schedule asks iOS for
+   permission. The challenge starts even if permission is denied.
 5. "Start Day 1" → `/today`. No account, no sign-up.
 
 ```mermaid

@@ -51,7 +51,12 @@ import { appleHealthProvider } from '@/services/health/appleHealth';
 import { groupByDay, healthTaskLinks, matchWorkouts } from '@/services/health/match';
 import { applyReminderPlan, cancelAllReminders } from '@/services/notifications';
 import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/photos';
-import { planReminders } from '@/services/reminderPlan';
+import { planReminders, type ReminderPlanInput } from '@/services/reminderPlan';
+import {
+  getReminderCategories,
+  reminderCategoryTaskIds,
+  type ReminderPreferences,
+} from '@/services/reminderPreferences';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
 import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
@@ -94,6 +99,7 @@ interface AppState {
   materials: MaterialRecord[];
   exerciseEntries: ExerciseRecord[];
   reminders: ReminderRecord[];
+  reminderCoverageThrough: Date | null;
   evaluation: AttemptEvaluation | null;
   now: number;
   entitlementSnapshot: EntitlementSnapshot;
@@ -112,6 +118,7 @@ interface AppState {
     startDayKey: DayKey;
     endOfDayReminder: boolean;
     morningReminderTime: string | null;
+    reminderPreferences?: ReminderPreferences;
   }): Promise<ActionResult>;
   startAttempt(input: {
     challengeId: string;
@@ -293,6 +300,7 @@ export const useAppStore = create<AppState>((set, get) => {
     // Remember the furthest day seen (clock-moved-back detection).
     if (!settings.lastSeenDayKey || compareDayKeys(todayKey, settings.lastSeenDayKey) > 0) {
       await get().updateSettings({ lastSeenDayKey: todayKey });
+      return;
     }
 
     // An attempt that reached its final closed day is archived as completed.
@@ -367,8 +375,10 @@ export const useAppStore = create<AppState>((set, get) => {
         attempt &&
         evaluation &&
         (evaluation.status === 'active' || evaluation.status === 'scheduled');
-      if (!active) {
+      const { level, general, activity } = settings.reminderPreferences;
+      if (!active || level === 'off') {
         await cancelAllReminders();
+        set({ reminderCoverageThrough: null });
         return;
       }
       const eod = reminders.find((r) => r.kind === 'end_of_day');
@@ -380,6 +390,65 @@ export const useAppStore = create<AppState>((set, get) => {
               evaluation.todayKey,
               Math.max(0, evaluation.remainingDays - (today?.passed ? 0 : 1)),
             );
+      const categories = getReminderCategories(attempt.definition);
+      const groupedReminders: NonNullable<ReminderPlanInput['groupedReminders']>[number][] = [];
+      if (level === 'general') {
+        groupedReminders.push({
+          times: general,
+          title: i18n.t('reminder.generalTitle'),
+          body: i18n.t('reminder.generalBody'),
+        });
+      }
+      if (level === 'activity') {
+        for (const category of categories) {
+          const taskIds = reminderCategoryTaskIds(attempt.definition, category);
+          const readingTarget = tasks.find((task) => task.id === 'reading')?.target;
+          const remainingExercise = taskIds.filter((id) => !today?.taskDone[id]);
+          const copy = {
+            water: i18n.t('reminder.waterBody'),
+            exercise: i18n.t('reminder.exerciseBody'),
+            diet: i18n.t('reminder.foodBody'),
+            reading: readingTarget
+              ? i18n.t('reminder.readingBody', { pages: readingTarget })
+              : i18n.t('reminder.readingGenericBody'),
+            photo: i18n.t('reminder.photoBody'),
+          };
+          const title = {
+            water: i18n.t('reminders.water'),
+            exercise: i18n.t('reminders.exercise'),
+            diet: i18n.t('reminders.food'),
+            reading: i18n.t('reminders.reading'),
+            photo: i18n.t('reminders.photo'),
+          };
+          groupedReminders.push({
+            times: activity[category],
+            title: title[category],
+            body: copy[category],
+            taskIds,
+            todayBody:
+              category === 'exercise' &&
+              remainingExercise.length === 1 &&
+              remainingExercise[0] === 'workout-outdoor'
+                ? i18n.t('reminder.outdoorBody')
+                : undefined,
+          });
+        }
+        if (categories.length === 0) {
+          for (const reminder of reminders) {
+            if (!reminder.enabled || reminder.kind !== 'task' || !reminder.taskId || !reminder.time)
+              continue;
+            const task = tasks.find((candidate) => candidate.id === reminder.taskId);
+            if (!task) continue;
+            const title = i18n.localize(task.title);
+            groupedReminders.push({
+              times: [reminder.time],
+              title,
+              body: i18n.t('reminder.taskBody', { task: title }),
+              taskIds: [task.id],
+            });
+          }
+        }
+      }
       const plan = planReminders({
         now: new Date(now),
         dayEndMinutes: settings.dayEndMinutes,
@@ -396,15 +465,17 @@ export const useAppStore = create<AppState>((set, get) => {
         ],
         todayDone: today?.taskDone ?? {},
         todayRemaining: today ? today.requiredCount - today.completedRequired : tasks.length,
+        groupedReminders,
+        combinedTitle: i18n.t('reminder.combinedTitle'),
         taskReminders: reminders
-          .filter((r) => r.kind === 'task' && r.time)
+          .filter((r) => level === 'basic' && r.kind === 'task' && r.time)
           .map((r) => ({
             taskId: r.taskId ?? CHECKIN_REMINDER_ID,
             time: r.time!,
             enabled: r.enabled,
           })),
         endOfDay: {
-          enabled: eod?.enabled ?? false,
+          enabled: level === 'basic' && (eod?.enabled ?? false),
           leadMinutes: eod?.leadMinutes ?? APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
         },
         horizonDays: APP_CONFIG.notifications.horizonDays,
@@ -419,7 +490,8 @@ export const useAppStore = create<AppState>((set, get) => {
           endOfDayBodyFuture: (at) => i18n.t('reminder.eodBodyFuture', { time: at }),
         },
       });
-      await applyReminderPlan(plan);
+      const applied = await applyReminderPlan(plan);
+      set({ reminderCoverageThrough: applied ? (plan.at(-1)?.date ?? null) : null });
     } catch (e) {
       console.warn('Reminder scheduling failed', e);
     }
@@ -499,6 +571,7 @@ export const useAppStore = create<AppState>((set, get) => {
     materials: [],
     exerciseEntries: [],
     reminders: [],
+    reminderCoverageThrough: null,
     evaluation: null,
     now: Date.now(),
     entitlementSnapshot: { purchased: false },
@@ -549,6 +622,7 @@ export const useAppStore = create<AppState>((set, get) => {
 
     async onForeground() {
       if (get().status !== 'ready') return;
+      recompute();
       await get().syncHealth();
     },
 
@@ -589,7 +663,10 @@ export const useAppStore = create<AppState>((set, get) => {
         leadMinutes: null,
         enabled: input.morningReminderTime !== null,
       });
-      await get().updateSettings({ onboardingComplete: true });
+      await get().updateSettings({
+        onboardingComplete: true,
+        ...(input.reminderPreferences ? { reminderPreferences: input.reminderPreferences } : {}),
+      });
       await reload();
       return OK;
     },

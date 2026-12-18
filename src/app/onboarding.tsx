@@ -22,7 +22,13 @@ import { addDays } from '@/engine/dayKey';
 import { useI18n } from '@/i18n';
 import { nowMs } from '@/services/clock';
 import { requestNotificationPermission } from '@/services/notifications';
-import { formatTime } from '@/services/reminderPlan';
+import { formatTime, parseTime } from '@/services/reminderPlan';
+import {
+  DEFAULT_REMINDER_PREFERENCES,
+  getReminderCategories,
+  type ReminderLevel,
+} from '@/services/reminderPreferences';
+import { ReminderLevels, reminderCategoryLabels } from '@/components/ReminderLevels';
 import { todayKeyFor, useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
@@ -50,6 +56,7 @@ export default function Onboarding() {
   const [eodReminder, setEodReminder] = useState(true);
   const [morningReminder, setMorningReminder] = useState(true);
   const [morningMinutes, setMorningMinutes] = useState(7 * 60);
+  const [level, setLevel] = useState<ReminderLevel>('basic');
   const [busy, setBusy] = useState(false);
 
   const todayKey = useMemo(
@@ -63,15 +70,23 @@ export default function Onboarding() {
     if (next) setDifficultyId(next.defaultDifficultyId);
   };
 
-  const finish = async () => {
+  const finish = async (chosenLevel = level) => {
+    if (busy) return;
     setBusy(true);
     try {
-      if (eodReminder || morningReminder) await requestNotificationPermission();
+      if (
+        chosenLevel === 'general' ||
+        (chosenLevel === 'activity' && getReminderCategories(challenge).length > 0) ||
+        (chosenLevel === 'basic' && (eodReminder || morningReminder))
+      ) {
+        await requestNotificationPermission();
+      }
       await updateSettings({ dayEndMinutes: dayEnd });
       const result = await completeOnboarding({
         challengeId,
         difficultyId,
         startDayKey: addDays(todayKey, startOffset),
+        reminderPreferences: { ...DEFAULT_REMINDER_PREFERENCES, level: chosenLevel },
         endOfDayReminder: eodReminder,
         morningReminderTime: morningReminder ? formatTime(morningMinutes) : null,
       });
@@ -95,6 +110,15 @@ export default function Onboarding() {
             loading={busy}
             block
           />
+          {step === 3 ? (
+            <Button
+              label={t('reminders.skip')}
+              variant="ghost"
+              disabled={busy}
+              onPress={() => void finish('off')}
+              block
+            />
+          ) : null}
         </>
       }
     >
@@ -215,31 +239,54 @@ export default function Onboarding() {
           <Text variant="callout" color="textMuted">
             {t('onboarding.step4Body')}
           </Text>
-          <Card padding="none">
-            <ListRow
-              title={t('onboarding.eodReminder')}
-              subtitle={t('onboarding.eodReminderBody', {
-                time: i18n.formatMinutes(
-                  dayEnd - APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
-                ),
-              })}
-              toggle={{ value: eodReminder, onChange: setEodReminder }}
-            />
-            <ListRow
-              title={t('onboarding.morningReminder')}
-              subtitle={t('onboarding.morningReminderBody')}
-              toggle={{ value: morningReminder, onChange: setMorningReminder }}
-            />
-            {morningReminder ? (
-              <View style={{ paddingHorizontal: theme.space.lg, paddingBottom: theme.space.sm }}>
-                <TimeField
-                  label={t('onboarding.morningTime')}
-                  minutes={morningMinutes}
-                  onChange={setMorningMinutes}
+          <ReminderLevels level={level} onChange={setLevel} />
+          {level === 'basic' ? (
+            <Card padding="none">
+              <ListRow
+                title={t('onboarding.eodReminder')}
+                subtitle={t('onboarding.eodReminderBody', {
+                  time: i18n.formatMinutes(
+                    dayEnd - APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
+                  ),
+                })}
+                toggle={{ value: eodReminder, onChange: setEodReminder }}
+              />
+              <ListRow
+                title={t('onboarding.morningReminder')}
+                subtitle={t('onboarding.morningReminderBody')}
+                toggle={{ value: morningReminder, onChange: setMorningReminder }}
+              />
+              {morningReminder ? (
+                <View style={{ paddingHorizontal: theme.space.lg, paddingBottom: theme.space.sm }}>
+                  <TimeField
+                    label={t('onboarding.morningTime')}
+                    minutes={morningMinutes}
+                    onChange={setMorningMinutes}
+                  />
+                </View>
+              ) : null}
+            </Card>
+          ) : null}
+          {level === 'general' ? (
+            <Text variant="callout" color="textMuted">
+              {DEFAULT_REMINDER_PREFERENCES.general
+                .map((time) => i18n.formatMinutes(parseTime(time)!))
+                .join(' · ')}
+            </Text>
+          ) : null}
+          {level === 'activity' ? (
+            <Card padding="none">
+              {getReminderCategories(challenge).map((category) => (
+                <ListRow
+                  key={category}
+                  title={t(reminderCategoryLabels[category])}
+                  subtitle={DEFAULT_REMINDER_PREFERENCES.activity[category]
+                    .map((time) => i18n.formatMinutes(parseTime(time)!))
+                    .join(' · ')}
                 />
-              </View>
-            ) : null}
-          </Card>
+              ))}
+            </Card>
+          ) : null}
           <Text variant="caption" color="textMuted">
             {t('onboarding.permissionNote')}
           </Text>
