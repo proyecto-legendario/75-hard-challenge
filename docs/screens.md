@@ -186,9 +186,9 @@ UC-11, UC-15, UC-18, UC-20.
   checking it: the entries logged under that task for the day with their
   total, activity chips, a minutes field and **Add exercise** (day limits
   apply), and "See all" to `/exercise`. Its detail line lists the logged
-  activities and minutes. Without any workout task, the standalone
-  exercise disclosure renders after the whole checklist, never between
-  tasks.
+  activities and minutes. Today has no standalone exercise section;
+  challenges without a workout task log exercise from the Exercise tab,
+  the widget or Shortcuts.
 - Check-ins, the note and everything else on the screen are free
   (UC-18).
 - Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
@@ -465,9 +465,8 @@ Exercise, the medium widget, and **Log Workout** in Shortcuts. It includes an
 activity dropdown, minutes, and a day picker. Imported workout details offer a
 local hide action.
 
-Today logs exercise inside each workout task's drawer; only challenges
-without a workout task show the standalone disclosure, after the
-checklist. Progress displays up to three exercise icons for the attempt. Grid share
+Today logs exercise only inside each workout task's drawer; there is no
+standalone exercise section on Today. Progress displays up to three exercise icons for the attempt. Grid share
 sheets can include workout minutes for each selected activity.
 
 ### `/check-in`

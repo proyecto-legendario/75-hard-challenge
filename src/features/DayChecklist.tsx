@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { ActionSheetIOS, Alert, View } from 'react-native';
 
 import { ChecklistItem, Section, Text } from '@/components';
@@ -100,13 +100,11 @@ export function DayChecklist({
   day,
   logs,
   editable,
-  exerciseSection,
 }: {
   tasks: readonly TaskDefinition[];
   day: DayEvaluation | null;
   logs: readonly TaskLogRecord[];
   editable: boolean;
-  exerciseSection?: ReactNode;
 }) {
   const i18n = useI18n();
   const feedback = useActionFeedback();
@@ -133,7 +131,7 @@ export function DayChecklist({
     return () => clearInterval(id);
   }, [anyRunning]);
 
-  if (!day || !dayKey) return exerciseSection ?? null;
+  if (!day || !dayKey) return null;
 
   const rows = tasks.map((task) => {
     const log = logs.find(
@@ -161,8 +159,6 @@ export function DayChecklist({
       showExercise: workout && (done || exercise.length > 0),
     };
   });
-  // Without a workout task, the day's exercise log follows the whole list.
-  const hasWorkoutTask = rows.some(({ workout }) => workout);
 
   return (
     <Section title={i18n.t('today.tasksTitle')}>
@@ -282,7 +278,6 @@ export function DayChecklist({
           </View>
         );
       })}
-      {hasWorkoutTask ? null : exerciseSection}
     </Section>
   );
 }

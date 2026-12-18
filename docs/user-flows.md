@@ -174,9 +174,9 @@ exercise; the entry is saved under that task for the day and listed in the
 drawer with the task's total, and the row's detail line names the logged
 activities. Tap a listed entry to edit or delete it. A day holds at most 50
 activities and 18 hours of exercise across all tasks; the drawer says how many
-minutes are left. Challenges without a workout task keep the standalone
-exercise section after the checklist, whose Add Exercise opens the full form
-with an activity and day. See all opens Exercise history, where each day shows
+minutes are left. Today has no other exercise section: challenges without a
+workout task log exercise from the Exercise tab, the widget or Shortcuts,
+which open the full form with an activity and day. See all opens Exercise history, where each day shows
 its total minutes. Tap a row to edit a manual
 entry or view and hide an Apple Health workout.
 

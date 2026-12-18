@@ -16,8 +16,10 @@ down and was not tied to the workout tasks it belongs to.
 ## Owner decisions (2026-12-17)
 
 - **Every exercise task gets its own drawer** with the exercise form, the
-  same pattern as the reading task (024). The standalone section no longer
-  sits between tasks.
+  same pattern as the reading task (024).
+- **No standalone section on Today**, with or without a workout task, in
+  any Today state. Exercise without a workout task is logged from the
+  Exercise tab, the widget or Shortcuts.
 - This settles 024's open question with option 3: entries are **linked to a
   task**, so the two 75 Hard workouts each show their own entries.
 
@@ -36,9 +38,9 @@ down and was not tied to the workout tasks it belongs to.
   (oldest first, tap to edit in `/exercise/add`) with their total, then an
   inline form: activity chips, minutes, **Add exercise**. "See all" opens
   `/exercise`. The row's detail line lists logged activities and minutes.
-- **Placement:** with a workout task in the challenge, the standalone
-  `ExerciseDay` section is not rendered in the checklist; without one, it
-  renders after the last task. Non-active Today states keep it as before.
+- **Placement:** the standalone `ExerciseDay` section is removed from
+  Today (checklist and every non-active state) and the component deleted,
+  with its `exercise.todayCount` string.
 - **Detail line:** a shared `summarize` helper cuts long lists with an
   ellipsis (fixes the cut-off reading subtitle noted in 024).
 
@@ -49,8 +51,9 @@ down and was not tied to the workout tasks it belongs to.
 - [x] `isWorkoutTask`, `taskExerciseEntries`, store validation of `taskId`;
       unit tests.
 - [x] `ExerciseTaskLog` drawer content (entries, total, inline form, limits).
-- [x] `DayChecklist`: workout drawers; standalone section only without a
-      workout task, after the list; `summarize` with ellipsis and tests.
+- [x] `DayChecklist`: workout drawers; `summarize` with ellipsis and tests.
+- [x] Remove the standalone exercise section from Today entirely; delete
+      `ExerciseDay`.
 - [x] `npm run check` passes.
 - [x] Verify on the simulator: check a workout, add an entry, edit it,
       second workout keeps its own list, validation, uncheck; record a GIF

@@ -488,7 +488,6 @@ export const en = {
   // Reading log
   'exercise.title': 'Exercise',
   'exercise.today': 'What exercise did you do?',
-  'exercise.todayCount': '{label} ({count})',
   'exercise.widgetAdd': 'Add exercise',
   'exercise.edit': 'Edit exercise',
   'exercise.details': 'Exercise details',

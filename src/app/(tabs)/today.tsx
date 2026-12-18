@@ -15,13 +15,10 @@ import {
   Text,
   TextField,
 } from '@/components';
-import { logicalDayKey } from '@/engine/dayKey';
 import { DayChecklist, useActionFeedback } from '@/features/DayChecklist';
-import { ExerciseDay } from '@/features/ExerciseDay';
 import { MILESTONES } from '@/features/milestones';
 import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
-import { now } from '@/services/clock';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
@@ -69,9 +66,6 @@ export default function Today() {
     }, [tick, syncHealth]),
   );
 
-  const exerciseDayKey = evaluation?.todayKey ?? logicalDayKey(now(), settings.dayEndMinutes);
-  const exerciseSection = <ExerciseDay key={exerciseDayKey} dayKey={exerciseDayKey} />;
-
   // No attempt in progress: celebrate a finished one or invite a new start.
   if (!attempt || !evaluation) {
     const last = attempts[0];
@@ -108,7 +102,6 @@ export default function Today() {
             block
             variant="secondary"
           />
-          {exerciseSection}
         </Screen>
       );
     }
@@ -122,7 +115,6 @@ export default function Today() {
           actionLabel={t('today.emptyAction')}
           onAction={() => router.push('/challenges')}
         />
-        {exerciseSection}
       </Screen>
     );
   }
@@ -154,7 +146,6 @@ export default function Today() {
             <Button label={t('today.startNow')} onPress={() => void startNow().then(feedback)} />
           </View>
         </Card>
-        {exerciseSection}
       </Screen>
     );
   }
@@ -175,7 +166,6 @@ export default function Today() {
           </View>
         </Card>
         {clockBanner}
-        {exerciseSection}
       </Screen>
     );
   }
@@ -264,13 +254,7 @@ export default function Today() {
         </Text>
       )}
 
-      <DayChecklist
-        tasks={attempt.definition.tasks}
-        day={today}
-        logs={logs}
-        editable
-        exerciseSection={exerciseSection}
-      />
+      <DayChecklist tasks={attempt.definition.tasks} day={today} logs={logs} editable />
       {/* Keyed by day so the draft resets when the day rolls over. */}
       {today ? <DayNote key={today.dayKey} dayKey={today.dayKey} /> : null}
     </Screen>

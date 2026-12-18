@@ -473,7 +473,6 @@ export const es: Record<MessageKey, string> = {
 
   'exercise.title': 'Ejercicio',
   'exercise.today': '¿Qué ejercicio hiciste?',
-  'exercise.todayCount': '{label} ({count})',
   'exercise.widgetAdd': 'Agregar ejercicio',
   'exercise.edit': 'Editar ejercicio',
   'exercise.details': 'Detalles del ejercicio',
