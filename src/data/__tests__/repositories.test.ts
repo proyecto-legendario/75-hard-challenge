@@ -159,6 +159,30 @@ describe('repositories', () => {
     );
   });
 
+  it('links Apple Health imports to the task they completed', async () => {
+    const { repos } = await setup();
+    const workout = {
+      healthId: 'health-run',
+      startedAt: 1,
+      dayKey: '2026-12-11',
+      activity: 'running' as const,
+      minutes: 50,
+    };
+    await repos.exercise.importWorkouts([workout, { ...workout, healthId: 'health-gym' }]);
+    await repos.exercise.linkHealthTasks([
+      { healthId: 'health-run', taskId: 'workout-outdoor' },
+      { healthId: 'health-gym', taskId: null },
+    ]);
+    const byHealth = async () =>
+      Object.fromEntries((await repos.exercise.list()).map((e) => [e.healthId, e.taskId]));
+    expect(await byHealth()).toEqual({ 'health-run': 'workout-outdoor', 'health-gym': null });
+    // Re-importing keeps the link; a later sync can move or clear it.
+    await repos.exercise.importWorkouts([{ ...workout, minutes: 55 }]);
+    expect((await byHealth())['health-run']).toBe('workout-outdoor');
+    await repos.exercise.linkHealthTasks([{ healthId: 'health-run', taskId: null }]);
+    expect(await byHealth()).toEqual({ 'health-run': null, 'health-gym': null });
+  });
+
   it('stores and reads settings as JSON', async () => {
     const { repos } = await setup();
     await repos.settings.set('dayEndMinutes', 180);

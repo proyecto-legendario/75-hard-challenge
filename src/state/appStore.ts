@@ -48,7 +48,7 @@ import { createTranslator, deviceLocale, type Locale } from '@/i18n';
 import { nowMs, setDevTimeOffset } from '@/services/clock';
 import { hapticCelebrate, hapticSuccess, hapticTap, setHapticsEnabled } from '@/services/haptics';
 import { appleHealthProvider } from '@/services/health/appleHealth';
-import { groupByDay, matchWorkouts } from '@/services/health/match';
+import { groupByDay, healthTaskLinks, matchWorkouts } from '@/services/health/match';
 import { applyReminderPlan, cancelAllReminders } from '@/services/notifications';
 import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/photos';
 import { planReminders } from '@/services/reminderPlan';
@@ -1021,6 +1021,17 @@ export const useAppStore = create<AppState>((set, get) => {
           ),
         );
         if (workouts.length > 0) await r.settings.set('exerciseHealthLastDay', today);
+        if (attempt && attempt.id === get().attempt?.id) {
+          // Show each import in the drawer of the task it completed. Health
+          // entries are never edited by hand, so the match alone decides.
+          const links = healthTaskLinks(
+            attempt.definition.tasks.filter(isWorkoutTask),
+            byDay,
+            attempt.startDayKey,
+            today,
+          );
+          if (links.length) await r.exercise.linkHealthTasks(links);
+        }
         set({ exerciseEntries: await r.exercise.list() });
         if (
           !attempt ||

@@ -85,6 +85,8 @@ export interface ExerciseRepository {
   importWorkouts(
     entries: readonly (ExerciseInput & { healthId: string; startedAt: number })[],
   ): Promise<void>;
+  /** Sets the workout task each Apple Health import counts toward (null: none). */
+  linkHealthTasks(links: readonly { healthId: string; taskId: string | null }[]): Promise<void>;
   remove(id: string): Promise<void>;
 }
 

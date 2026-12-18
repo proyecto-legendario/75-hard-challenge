@@ -118,11 +118,15 @@ total, counting imports already on that day. Apple Health imports are not
 capped, so an imported day can exceed the limit and then refuses further manual
 entries.
 Entries added from a workout task's drawer are linked to that task
-(`task_id`). Apple Health imports, and entries from `/exercise/add` (widget,
-Shortcuts, Exercise tab), are not linked to any task: they show in the
-Exercise tab but in no task drawer, and Health matching does not record which
-workout satisfied which task. Only tasks bound to Apple Health workouts count
-as workout tasks; a custom exercise task without that binding has no drawer.
+(`task_id`). Each Health sync links the attempt's Apple Health imports in the
+synced range (today and the two days before) to the task that workout
+completed, using the same match that checks the task off, and unlinks the
+rest; extra or too-short workouts show only in the Exercise tab. A manual
+check or uncheck does not change these links. Entries from `/exercise/add`
+(widget, Shortcuts, Exercise tab) are not linked to any task: they show in the
+Exercise tab but in no task drawer. Only tasks bound to Apple Health workouts
+count as workout tasks; a custom exercise task without that binding has no
+drawer.
 
 ### Daily check-in prototype
 

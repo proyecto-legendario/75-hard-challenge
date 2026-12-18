@@ -63,6 +63,20 @@ export function exerciseRepo(db: SqlDatabase): ExerciseRepository {
       }
     },
 
+    async linkHealthTasks(links) {
+      const now = Date.now();
+      for (const { healthId, taskId } of links) {
+        await db.runAsync(
+          `UPDATE exercise_entries SET task_id = ?, updated_at = ?
+            WHERE health_id = ? AND task_id IS NOT ?`,
+          taskId,
+          now,
+          healthId,
+          taskId,
+        );
+      }
+    },
+
     async remove(id) {
       const now = Date.now();
       await db.runAsync(
