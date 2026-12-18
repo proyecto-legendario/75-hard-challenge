@@ -176,12 +176,20 @@ implementation work.
 **One worktree per plan.** After approval the orchestrator runs each plan
 in its own git worktree on a feature branch:
 `git worktree add ../75hard-NNN-slug -b feat/NNN-slug`. All edits land
-there; merge back to `main` with `--no-ff`, then remove the worktree. Never
-build two plans in the same checkout — the main checkout stays the
-integration view. Before delegating, the orchestrator maps the work into
-independent and dependent units, states the planned parallel agents (count,
-units, dependency order) in the approval reply, and launches every
-independent unit in one tool block.
+there; never build two plans in the same checkout — the main checkout
+stays the integration view. When the plan's commit checklist is complete
+and `npm run check` passes, merge back to `main` with `--no-ff`, push the
+branch and `main` to `origin`, then remove the worktree. Removing a completed, merged plan's worktree is
+pre-authorized by the owner; it overrides the global "keep worktrees"
+rule. Only an unmerged or failed plan keeps its worktree.
+
+**Swarm as much as possible.** Before delegating, the orchestrator maps
+the work into independent and dependent units, states the planned
+parallel agents (count, units, dependency order) in the approval reply,
+launches every independent unit in one tool block, and launches each
+dependent unit the moment its dependency reports. Serialize only on a
+real dependency (same file, shared build gate, ordering); independent
+units never run one-by-one.
 
 ## Architecture
 
