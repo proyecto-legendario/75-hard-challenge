@@ -6,6 +6,8 @@ import {
   Banner,
   Button,
   Card,
+  Icon,
+  IconButton,
   ListGroup,
   ListRow,
   Screen,
@@ -46,6 +48,8 @@ export default function Reminders() {
   const coverage = useAppStore((s) => s.reminderCoverageThrough);
   const tick = useAppStore((s) => s.tick);
   const savingPreferences = useRef(false);
+  const [openSchedule, setOpenSchedule] = useState<string | null>(null);
+  const toggleSchedule = (key: string) => setOpenSchedule((open) => (open === key ? null : key));
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
 
   useFocusEffect(
@@ -137,6 +141,8 @@ export default function Reminders() {
       {preferences.level === 'general' ? (
         <ScheduleEditor
           title={t('reminders.general')}
+          expanded={openSchedule === 'general'}
+          onToggle={() => toggleSchedule('general')}
           times={preferences.general}
           cap={3}
           onChange={(general) => void writePreferences({ ...preferences, general })}
@@ -148,6 +154,8 @@ export default function Reminders() {
             <ScheduleEditor
               key={category}
               title={t(reminderCategoryLabels[category])}
+              expanded={openSchedule === category}
+              onToggle={() => toggleSchedule(category)}
               times={preferences.activity[category]}
               cap={REMINDER_CAPS[category]}
               onChange={(times) =>
@@ -284,47 +292,77 @@ function ScheduleEditor({
   title,
   times,
   cap,
+  expanded,
+  onToggle,
   onChange,
 }: {
   title: string;
   times: readonly string[];
   cap: number;
+  expanded: boolean;
+  onToggle: () => void;
   onChange: (times: string[]) => void;
 }) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
   const theme = useTheme();
+  const labels = times.map((time) => i18n.formatMinutes(parseTime(time)!));
+  const summary = labels.length ? labels.join(' · ') : t('common.off');
   const spareTime = Array.from({ length: 24 }, (_, index) => formatTime((9 + index) * 60)).find(
     (time) => !times.includes(time),
   );
+
   return (
-    <Card>
-      <Text variant="heading">{title}</Text>
-      {times.map((time, index) => (
-        <View key={index} style={{ gap: theme.space.xs }}>
-          <TimeField
-            label={t('reminders.at')}
-            minutes={parseTime(time)!}
-            onChange={(minutes) => {
-              const next = formatTime(minutes);
-              if (!times.includes(next))
-                onChange(times.map((value, slot) => (slot === index ? next : value)));
-            }}
-          />
-          <Button
-            label={t('reminders.removeTime')}
-            variant="ghost"
-            size="small"
-            onPress={() => onChange(times.filter((_, slot) => slot !== index))}
-          />
+    <Card padding="none">
+      <ListRow
+        title={title}
+        subtitle={expanded ? undefined : summary}
+        accessibilityHint={expanded ? undefined : summary}
+        accessibilityState={{ expanded }}
+        onPress={onToggle}
+        showChevron={false}
+        right={<Icon name={expanded ? 'chevron.up' : 'chevron.down'} color="textMuted" />}
+      />
+      {expanded ? (
+        <View style={{ paddingHorizontal: theme.space.lg, paddingBottom: theme.space.sm }}>
+          {times.map((time, index) => (
+            <View
+              key={index}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderTopWidth: theme.sizes.border,
+                borderTopColor: theme.colors.border,
+              }}
+            >
+              <TimeField
+                hideLabel
+                label={`${title}, ${labels[index]}`}
+                minutes={parseTime(time)!}
+                onChange={(minutes) => {
+                  const next = formatTime(minutes);
+                  if (!times.includes(next))
+                    onChange(times.map((value, slot) => (slot === index ? next : value)));
+                }}
+              />
+              <IconButton
+                icon="minus.circle"
+                color="danger"
+                label={`${t('reminders.removeTime')}, ${labels[index]}`}
+                onPress={() => onChange(times.filter((_, slot) => slot !== index))}
+              />
+            </View>
+          ))}
+          {times.length < cap && spareTime ? (
+            <Button
+              label={t('reminders.addTime')}
+              variant="ghost"
+              size="small"
+              onPress={() => onChange([...times, spareTime])}
+            />
+          ) : null}
         </View>
-      ))}
-      {times.length < cap && spareTime ? (
-        <Button
-          label={t('reminders.addTime')}
-          variant="secondary"
-          size="small"
-          onPress={() => onChange([...times, spareTime])}
-        />
       ) : null}
     </Card>
   );
