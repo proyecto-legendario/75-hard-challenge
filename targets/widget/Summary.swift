@@ -18,6 +18,10 @@ struct WidgetPalette: Codable {
 }
 
 struct WidgetLabels: Codable {
+  let taskCount: String?
+  let resetTaskCount: String?
+  let tasksRemaining: String?
+  let resetTasksRemaining: String?
   let day: String
   let of: String
   let streak: String
@@ -54,6 +58,7 @@ struct WidgetSummary: Codable {
   let total: Int
   let tasks: [WidgetTaskItem]
   let grid: String
+  let todayGridIndex: Int?
   let labels: WidgetLabels
   let colors: WidgetColors
 

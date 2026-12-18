@@ -1,3 +1,5 @@
+import type { DayStatus } from '@/engine/types';
+
 /** Pick fixed heatmap cells that fit the measured vertical space. */
 export function fitHeatmapCellSize(
   availableHeight: number,
@@ -34,4 +36,13 @@ export function fitShareGrid(
     ),
   );
   return { columns, gap, cellSize };
+}
+
+export function posterCellMarks(status: DayStatus, todayHasActivity: boolean) {
+  return {
+    full: status === 'complete',
+    half: status === 'partial' || (status === 'today' && todayHasActivity),
+    cross: status === 'missed',
+    dot: status === 'today',
+  };
 }

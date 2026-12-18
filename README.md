@@ -12,14 +12,16 @@ forever; a one-time purchase unlocks sharing your progress grid.
   day, no resets). Custom challenges set their own rules.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
   streaks, resets, reminders and widgets follow it.
+- Ember uses a six-stroke checkmark icon, daily task marks in Today and the
+  small Home Screen widget, and slanted day marks in Progress and Original shares.
 - Progress photos with before/after, book reading log with summaries and a
   Reading tab and widget add shortcut; logged pages add to the day's
   reading counter. Progress and attempt history show reading categories,
   pages logged, and water averages. Share milestone cards
   or choose Classic, black-background Recap, or a transparent grid with
-  white or black text for grid sharing. Swipe vertically to switch between
-  Original, Abstract, and Sketch sets, and horizontally to browse designs
-  within a set.
+  white or black text for grid sharing. Use the theme tabs to choose Original,
+  Abstract, Sketch, or one of four color posters. Swipe the preview horizontally
+  to browse variants within Original, Abstract, and Sketch.
 - Reminders,
   Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.

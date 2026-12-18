@@ -39,7 +39,7 @@ export function Screen({
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       {scroll ? (
         <ScrollView
-          contentInsetAdjustmentBehavior="automatic"
+          contentInsetAdjustmentBehavior={edgeTop ? 'never' : 'automatic'}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[padding, contentStyle]}
           refreshControl={
@@ -91,11 +91,13 @@ export function ScreenTitle({
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.space.md }}>
       <View style={{ flex: 1, gap: theme.space.xxs }}>
         {eyebrow ? (
-          <Text variant="label" color="textMuted">
+          <Text variant="label" color={theme.presetId === 'ember' ? 'accent' : 'textMuted'}>
             {eyebrow}
           </Text>
         ) : null}
-        <Text variant="title">{title}</Text>
+        <Text variant="title" accessibilityRole="header">
+          {title}
+        </Text>
       </View>
       {right}
     </View>

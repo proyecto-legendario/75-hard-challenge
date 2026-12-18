@@ -76,6 +76,11 @@ export const en = {
   'onboarding.begin': 'Start Day 1',
 
   // Today
+  'today.graceRemaining': 'Grace days left: {count}',
+  'today.taskCount': '{done} of {total} done',
+  'today.finished': 'Done',
+  'today.pending': 'Pending',
+  'today.dayHeading': 'Day {day}',
   'today.eyebrow': '{name} · Attempt {number}',
   'today.day': 'Day',
   'today.ofDuration': 'of {duration}',
@@ -151,6 +156,7 @@ export const en = {
   'note.label': 'Your note',
 
   // Progress
+  'progress.dayCount': '{done} of {total} days',
   'progress.daysDone': 'Days done',
   'progress.daysLeft': 'Days left',
   'progress.currentStreak': 'Current streak',
@@ -178,6 +184,7 @@ export const en = {
   'progress.history': 'Attempt history',
   'progress.emptyTitle': 'Nothing to chart yet',
   'progress.emptyBody': 'Start a challenge and every day lands on your grid.',
+  'heatmap.today': 'Today',
   'heatmap.complete': 'Complete',
   'heatmap.partial': 'Partial',
   'heatmap.missed': 'Missed',
@@ -260,6 +267,10 @@ export const en = {
   'share.workoutMinutes': 'Workout minutes',
   'share.fontFailed': 'The fonts for this set could not be loaded.',
   'share.setOriginal': 'Original',
+  'share.setDoomed': 'Doomed',
+  'share.setEditorial': 'Editorial',
+  'share.setImpacto': 'Impacto',
+  'share.setNocturno': 'Nocturno',
   'share.setSketch': 'Sketch',
   'share.setAbstract': 'Abstract',
   'share.setLabel': 'Design set',
@@ -475,6 +486,7 @@ export const en = {
     'Check-ins made while the date was ahead are ignored until that day really comes.',
 
   // Widget labels (written to the App Group for the WidgetKit extension)
+  'widget.tasksRemaining': '{count} remaining',
   'widget.day': 'Day',
   'widget.of': 'of',
   'widget.streak': 'Streak',

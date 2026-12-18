@@ -1,6 +1,6 @@
 import { sizes, spacing } from '@/theme/tokens';
 
-import { fitHeatmapCellSize, fitShareGrid } from '../shareGridLayout';
+import { fitHeatmapCellSize, fitShareGrid, posterCellMarks } from '../shareGridLayout';
 
 describe('share grid layout', () => {
   it('fits 75 cells in the available height, including reduced space for genres', () => {
@@ -59,4 +59,16 @@ describe('share grid layout', () => {
   it('keeps cells visible in a narrow preview', () => {
     expect(fitHeatmapCellSize(24, 75, 10, 4)).toBe(8);
   });
+});
+
+test.each([
+  ['complete', false, [true, false, false, false]],
+  ['partial', false, [false, true, false, false]],
+  ['missed', false, [false, false, true, false]],
+  ['upcoming', false, [false, false, false, false]],
+  ['today', false, [false, false, false, true]],
+  ['today', true, [false, true, false, true]],
+] as const)('poster cell marks for %s with activity %s', (status, activity, expected) => {
+  const { full, half, cross, dot } = posterCellMarks(status, activity);
+  expect([full, half, cross, dot]).toEqual(expected);
 });

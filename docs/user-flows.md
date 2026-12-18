@@ -26,8 +26,8 @@ flowchart LR
 
 ## F2 — Daily check-in (`/today`)
 
-1. Header: challenge · attempt number, date, progress ring with day number,
-   streak, tasks done, grace days left (when the rules allow misses).
+1. See the challenge, attempt number, current day, and date. Curved lines
+   track required tasks and pending tasks appear above completed tasks.
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
    photo opens camera or library; note opens `/note`. Tasks with
    `logMaterial: true` show as a plain check (no page counter); checking one
@@ -58,8 +58,8 @@ flowchart LR
 
 ## F4 — Progress (`/progress`)
 
-Heatmap of the attempt (complete / partial / missed / upcoming, with shapes
-as well as colors), stats, milestone and grid share buttons, the last seven
+Slanted marks show the attempt's day statuses and today's task completion.
+Progress also shows counts, stats, milestone and grid share buttons, the last seven
 days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
 Progress and attempt detail show the top three logged reading categories,
 average water per day with a water entry, and total pages below the category
@@ -76,7 +76,8 @@ Preview the card (milestone, grid, photo or compare), then open the iOS
 share sheet. Grid sharing offers Classic, black-background Recap, and two
 transparent designs with white or black text. Both export a transparent
 portrait PNG or a composite with a photo chosen on the device. Swipe the
-preview to change designs and tap Share to export the current card.
+preview to change designs and tap Share to export the current card. Original
+uses the same slanted marks in its preview and exported PNG.
 
 ## F7 — Challenges (`/challenges`)
 

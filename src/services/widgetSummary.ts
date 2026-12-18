@@ -39,7 +39,12 @@ export interface WidgetSummary {
   tasks: { title: string; done: boolean }[];
   /** One char per cell: c complete, p partial, m missed, t today, u upcoming. */
   grid: string;
+  todayGridIndex?: number;
   labels: {
+    taskCount?: string;
+    resetTaskCount?: string;
+    tasksRemaining?: string;
+    resetTasksRemaining?: string;
     day: string;
     of: string;
     streak: string;
@@ -83,7 +88,7 @@ export function widgetPalette(c: ColorTokens): WidgetPalette {
  * Grid window of 28 cells (4 weeks). Today sits on the third row once enough
  * history exists, so the widget shows recent history plus a week ahead.
  */
-export function widgetGrid(evaluation: AttemptEvaluation): string {
+function widgetGridWindow(evaluation: AttemptEvaluation) {
   const cells = evaluation.timeline;
   const todayIndex = cells.findIndex((c) => c.dayKey === evaluation.todayKey);
   const anchor = todayIndex >= 0 ? todayIndex : cells.length - 1;
@@ -91,10 +96,15 @@ export function widgetGrid(evaluation: AttemptEvaluation): string {
     0,
     Math.min(anchor - (WIDGET_GRID_CELLS - 8), cells.length - WIDGET_GRID_CELLS),
   );
-  return cells
+  const grid = cells
     .slice(start, start + WIDGET_GRID_CELLS)
     .map((c) => CELL[c.status])
     .join('');
+  return { grid, todayGridIndex: todayIndex >= 0 ? todayIndex - start : undefined };
+}
+
+export function widgetGrid(evaluation: AttemptEvaluation): string {
+  return widgetGridWindow(evaluation).grid;
 }
 
 export interface BuildWidgetInput {
@@ -122,8 +132,10 @@ export function buildWidgetSummary(input: BuildWidgetInput): WidgetSummary {
     streak: e?.currentStreak ?? 0,
     done: e?.today?.completedRequired ?? required.filter((t) => t.done).length,
     total: e?.today?.requiredCount ?? required.length,
-    tasks: input.tasks.slice(0, WIDGET_MAX_TASKS).map((t) => ({ title: t.title, done: t.done })),
-    grid: e ? widgetGrid(e) : '',
+    tasks: [...required.filter((t) => !t.done), ...required.filter((t) => t.done)]
+      .slice(0, WIDGET_MAX_TASKS)
+      .map((t) => ({ title: t.title, done: t.done })),
+    ...(e ? widgetGridWindow(e) : { grid: '' }),
     labels: input.labels,
     colors: { light: widgetPalette(input.light), dark: widgetPalette(input.dark) },
   };

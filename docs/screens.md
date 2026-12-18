@@ -167,11 +167,10 @@ UC-11, UC-15, UC-18, UC-20.
 - Failed attempt → failure card (day and date) with a restart button,
   plus a clock-warning banner when the device clock moved.
 - Active attempt: pull-to-refresh syncs Health when enabled; eyebrow with
-  challenge · attempt number; progress ring with the day number (green
-  when the day is done); stats for streak, tasks done, grace misses
-  left; a day-complete card (final day gets its own copy) with a
+  challenge and attempt, the current day and date, and a fan of curves
+  with one line per required task; stats for streak and grace misses left; a day-complete card (final day gets its own copy) with a
   milestone share button on milestone days, or a "day ends at" caption;
-  the day checklist (editable); the day note (2000 chars, saved on
+  the editable checklist with pending tasks above completed tasks; the day note (2000 chars, saved on
   blur, draft reset per day).
 - A `logMaterial` counter task renders as a plain check with no page
   counter or steppers; its detail line lists logged titles. Checking it
@@ -200,7 +199,8 @@ UC-11, UC-15, UC-18, UC-20.
 Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
 
 - No attempt → empty state with a link to attempt history.
-- With an attempt: title with eyebrow, attempt overview, milestone
+- With an attempt: title with eyebrow, slanted day marks with a fill for
+  today's task progress, completed and remaining counts, streak, milestone
   buttons (reached primary, upcoming secondary, locked disabled), a
   share-grid button, free attempt insights (water average, top reads, and
   total pages below the genre list when available), the last seven closed days (rows open `/day/[dayKey]`;
@@ -377,11 +377,17 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
-- Swipe vertically or use the set buttons for Original, Abstract, or Sketch. Swipe
-  horizontally for Classic, black-background Recap, Transparent White, or
-  Transparent Black. Abstract uses a monochrome sheet, custom typography, and
-  horizontal line art. Sketch uses handwriting and pencil-hatched cells.
-  Transparent sheets support alpha or a local photo.
+- Choose Original, Abstract, Sketch, Doomed, Editorial, Impacto, or
+  Nocturno from the horizontal text tabs. Original, Abstract, and Sketch offer
+  Classic, black-background Recap, Transparent White, and Transparent Black
+  via horizontal swipe. Transparent sheets support alpha or a local photo.
+  Original uses slanted day marks in all variants and Ember paper and ink
+  in light and dark Classic. Sketch pairs
+  Ember paper and ink with orange pencil marks on opaque sheets. Its transparent
+  variants use light or dark ink with contrasting outlines over photos.
+- Each poster has one full-color design. Fill, half fills, crosses,
+  dots, and outlines distinguish grid states in grayscale. Scroll down for
+  customization.
 - Use **Customize sheet** to choose available hydration, reading, and workout
   metrics. Workout minutes can be selected by activity. The layout adapts to
   the selection and the grid shows progress without a best-streak row.
@@ -483,6 +489,6 @@ reviewed value. Cancel discards the request.
 
 ## Home Screen widgets
 
-The small widget shows the day count, today's completion ring, and a status
-headline. The medium widget shows the day count and up to 28 progress squares
-alongside today's checklist, streak, and reading and workout shortcuts.
+The small widget shows the current day, required task marks, and the task
+completion count. The medium widget shows the current day and four weeks of
+slanted day marks alongside pending tasks and reading and workout shortcuts.

@@ -100,11 +100,13 @@ export function DayChecklist({
   day,
   logs,
   editable,
+  groupByCompletion = false,
 }: {
   tasks: readonly TaskDefinition[];
   day: DayEvaluation | null;
   logs: readonly TaskLogRecord[];
   editable: boolean;
+  groupByCompletion?: boolean;
 }) {
   const i18n = useI18n();
   const feedback = useActionFeedback();
@@ -160,124 +162,137 @@ export function DayChecklist({
     };
   });
 
+  const renderRows = (items: typeof rows) =>
+    items.map(({ task, log, done, logged, workout, exercise, showMaterials, showExercise }) => {
+      const photo =
+        task.type === 'photo' && log?.text ? photos.find((p) => p.id === log.text) : undefined;
+      // Reading tasks are a plain check: no page counter on the row.
+      const reading = Boolean(task.logMaterial) && task.type === 'counter';
+      const detailsKey = `${dayKey}:${task.id}`;
+      const showDetails = showMaterials || showExercise;
+      const detailsOpen = showDetails && (openDetails[detailsKey] ?? false);
+      const detailsLabel = i18n.t(workout ? 'exercise.today' : 'reading.listLabel');
+      const progress = reading
+        ? undefined
+        : task.type === 'counter'
+          ? (log?.value ?? 0) / taskTarget(task)
+          : task.type === 'timer'
+            ? (log?.value ?? 0) / (taskTarget(task) * 60)
+            : undefined;
+      const title = i18n.localize(task.title);
+      const run = (fn: () => Promise<ActionResult>) => void fn().then(feedback);
+
+      const onPress = () => {
+        if (task.type === 'photo') {
+          if (done && photo) router.push({ pathname: '/photos/[id]', params: { id: photo.id } });
+          else capture(dayKey, task.id);
+          return;
+        }
+        if (task.type === 'note') {
+          router.push({ pathname: '/note', params: { dayKey, taskId: task.id } });
+          return;
+        }
+        if ((task.logMaterial || workout) && editable) setDetailsOpen(detailsKey, !done);
+        run(() => toggleTask(task.id, dayKey));
+      };
+      const detail =
+        task.logMaterial && logged.length
+          ? summarize(logged.map((material) => material.name))
+          : workout && exercise.length
+            ? summarize(
+                exercise.map(
+                  (entry) =>
+                    `${i18n.t(`exercise.${entry.activity}`)} ${i18n.t('exercise.minutes', {
+                      minutes: i18n.formatNumber(entry.minutes),
+                    })}`,
+                ),
+              )
+            : reading
+              ? undefined
+              : taskDetail(task, log, i18n, live);
+
+      return (
+        <View key={task.id} style={{ gap: 8 }}>
+          <ChecklistItem
+            type={reading ? 'checkbox' : task.type}
+            title={title}
+            detail={detail}
+            done={done}
+            progress={progress}
+            optional={task.optional}
+            optionalLabel={i18n.t('task.optional')}
+            badge={
+              log?.source === 'health' && done
+                ? { icon: 'heart.fill', label: i18n.t('task.fromHealth') }
+                : undefined
+            }
+            thumbnailUri={photo ? photoUri(photo.fileName) : null}
+            timerRunning={Boolean(log?.timerStartedAt)}
+            disabled={!editable}
+            labels={{
+              hint:
+                task.type === 'photo'
+                  ? i18n.t(done ? 'task.hintViewPhoto' : 'task.hintAddPhoto')
+                  : task.type === 'note'
+                    ? i18n.t('task.hintNote')
+                    : i18n.t(done ? 'task.hintUndo' : 'task.hintDone'),
+              increment: i18n.t('task.increment', { task: title }),
+              decrement: i18n.t('task.decrement', { task: title }),
+              timer: i18n.t(log?.timerStartedAt ? 'task.timerStop' : 'task.timerStart', {
+                task: title,
+              }),
+              details: detailsLabel,
+            }}
+            onToggleDetails={
+              showDetails ? () => setDetailsOpen(detailsKey, !detailsOpen) : undefined
+            }
+            detailsExpanded={detailsOpen}
+            details={
+              showDetails ? (
+                <>
+                  <Text variant="label" color="textMuted">
+                    {detailsLabel}
+                  </Text>
+                  {showExercise ? (
+                    <ExerciseTaskLog
+                      key={detailsKey}
+                      dayKey={dayKey}
+                      taskId={task.id}
+                      editable={editable}
+                    />
+                  ) : (
+                    <MaterialList
+                      key={detailsKey}
+                      dayKey={dayKey}
+                      taskId={task.id}
+                      editable={editable}
+                    />
+                  )}
+                </>
+              ) : undefined
+            }
+            onPress={onPress}
+            onIncrement={() => run(() => stepCounter(task.id, dayKey, 1))}
+            onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
+            onTimer={() => run(() => toggleTimer(task.id, dayKey))}
+          />
+        </View>
+      );
+    });
+
+  if (!groupByCompletion)
+    return <Section title={i18n.t('today.tasksTitle')}>{renderRows(rows)}</Section>;
+
+  const pending = rows.filter((row) => !row.done);
+  const completed = rows.filter((row) => row.done);
   return (
-    <Section title={i18n.t('today.tasksTitle')}>
-      {rows.map(({ task, log, done, logged, workout, exercise, showMaterials, showExercise }) => {
-        const photo =
-          task.type === 'photo' && log?.text ? photos.find((p) => p.id === log.text) : undefined;
-        // Reading tasks are a plain check: no page counter on the row.
-        const reading = Boolean(task.logMaterial) && task.type === 'counter';
-        const detailsKey = `${dayKey}:${task.id}`;
-        const showDetails = showMaterials || showExercise;
-        const detailsOpen = showDetails && (openDetails[detailsKey] ?? false);
-        const detailsLabel = i18n.t(workout ? 'exercise.today' : 'reading.listLabel');
-        const progress = reading
-          ? undefined
-          : task.type === 'counter'
-            ? (log?.value ?? 0) / taskTarget(task)
-            : task.type === 'timer'
-              ? (log?.value ?? 0) / (taskTarget(task) * 60)
-              : undefined;
-        const title = i18n.localize(task.title);
-        const run = (fn: () => Promise<ActionResult>) => void fn().then(feedback);
-
-        const onPress = () => {
-          if (task.type === 'photo') {
-            if (done && photo) router.push({ pathname: '/photos/[id]', params: { id: photo.id } });
-            else capture(dayKey, task.id);
-            return;
-          }
-          if (task.type === 'note') {
-            router.push({ pathname: '/note', params: { dayKey, taskId: task.id } });
-            return;
-          }
-          if ((task.logMaterial || workout) && editable) setDetailsOpen(detailsKey, !done);
-          run(() => toggleTask(task.id, dayKey));
-        };
-        const detail =
-          task.logMaterial && logged.length
-            ? summarize(logged.map((material) => material.name))
-            : workout && exercise.length
-              ? summarize(
-                  exercise.map(
-                    (entry) =>
-                      `${i18n.t(`exercise.${entry.activity}`)} ${i18n.t('exercise.minutes', {
-                        minutes: i18n.formatNumber(entry.minutes),
-                      })}`,
-                  ),
-                )
-              : reading
-                ? undefined
-                : taskDetail(task, log, i18n, live);
-
-        return (
-          <View key={task.id} style={{ gap: 8 }}>
-            <ChecklistItem
-              type={reading ? 'checkbox' : task.type}
-              title={title}
-              detail={detail}
-              done={done}
-              progress={progress}
-              optional={task.optional}
-              optionalLabel={i18n.t('task.optional')}
-              badge={
-                log?.source === 'health' && done
-                  ? { icon: 'heart.fill', label: i18n.t('task.fromHealth') }
-                  : undefined
-              }
-              thumbnailUri={photo ? photoUri(photo.fileName) : null}
-              timerRunning={Boolean(log?.timerStartedAt)}
-              disabled={!editable}
-              labels={{
-                hint:
-                  task.type === 'photo'
-                    ? i18n.t(done ? 'task.hintViewPhoto' : 'task.hintAddPhoto')
-                    : task.type === 'note'
-                      ? i18n.t('task.hintNote')
-                      : i18n.t(done ? 'task.hintUndo' : 'task.hintDone'),
-                increment: i18n.t('task.increment', { task: title }),
-                decrement: i18n.t('task.decrement', { task: title }),
-                timer: i18n.t(log?.timerStartedAt ? 'task.timerStop' : 'task.timerStart', {
-                  task: title,
-                }),
-                details: detailsLabel,
-              }}
-              onToggleDetails={
-                showDetails ? () => setDetailsOpen(detailsKey, !detailsOpen) : undefined
-              }
-              detailsExpanded={detailsOpen}
-              details={
-                showDetails ? (
-                  <>
-                    <Text variant="label" color="textMuted">
-                      {detailsLabel}
-                    </Text>
-                    {showExercise ? (
-                      <ExerciseTaskLog
-                        key={detailsKey}
-                        dayKey={dayKey}
-                        taskId={task.id}
-                        editable={editable}
-                      />
-                    ) : (
-                      <MaterialList
-                        key={detailsKey}
-                        dayKey={dayKey}
-                        taskId={task.id}
-                        editable={editable}
-                      />
-                    )}
-                  </>
-                ) : undefined
-              }
-              onPress={onPress}
-              onIncrement={() => run(() => stepCounter(task.id, dayKey, 1))}
-              onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
-              onTimer={() => run(() => toggleTimer(task.id, dayKey))}
-            />
-          </View>
-        );
-      })}
-    </Section>
+    <>
+      {pending.length > 0 ? (
+        <Section title={i18n.t('today.pending')}>{renderRows(pending)}</Section>
+      ) : null}
+      {completed.length > 0 ? (
+        <Section title={i18n.t('today.finished')}>{renderRows(completed)}</Section>
+      ) : null}
+    </>
   );
 }

@@ -7,14 +7,12 @@ import {
   Button,
   Card,
   EmptyState,
-  ProgressRing,
-  Row,
   Screen,
   ScreenTitle,
-  Stat,
   Text,
   TextField,
 } from '@/components';
+import { TaskProgressLines } from '@/components/TaskProgressLines';
 import { DayChecklist, useActionFeedback } from '@/features/DayChecklist';
 import { MILESTONES } from '@/features/milestones';
 import { isUnlocked } from '@/entitlement/machine';
@@ -170,7 +168,7 @@ export default function Today() {
     );
   }
 
-  const ratio = today ? today.completedRequired / Math.max(1, today.requiredCount) : 0;
+  const requiredTasks = attempt.definition.tasks.filter((task) => !task.optional);
   const dayDone = Boolean(today?.passed);
   const milestone = MILESTONES.find((m) => m === evaluation.dayNumber && dayDone);
 
@@ -180,45 +178,40 @@ export default function Today() {
       refreshing={healthSyncing}
       onRefresh={settings.healthEnabled ? () => void syncHealth() : undefined}
     >
-      <ScreenTitle eyebrow={eyebrow} title={i18n.formatDay(evaluation.todayKey, 'long')} />
+      <View style={{ gap: theme.space.sm }}>
+        <TaskProgressLines
+          completed={today?.completedRequired ?? 0}
+          total={requiredTasks.length}
+          label={t('today.ringLabel', {
+            done: today?.completedRequired ?? 0,
+            total: today?.requiredCount ?? 0,
+            day: evaluation.dayNumber,
+            duration: evaluation.durationDays,
+          })}
+        >
+          <Text variant="label" color="accent">
+            {eyebrow}
+          </Text>
+          <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
+            {t('today.dayHeading', { day: i18n.formatNumber(evaluation.dayNumber) })}
+          </Text>
+          <Text variant="callout" color="textMuted">
+            {i18n.formatDay(evaluation.todayKey, 'long')}
+          </Text>
+        </TaskProgressLines>
+        <Text variant="caption" color="textMuted">
+          {t('today.taskCount', {
+            done: today?.completedRequired ?? 0,
+            total: today?.requiredCount ?? 0,
+          })}
+        </Text>
+        {evaluation.missesAllowed > 0 ? (
+          <Text color="textMuted" variant="caption">
+            {t('today.graceRemaining', { count: evaluation.missesAllowed - evaluation.missesUsed })}
+          </Text>
+        ) : null}
+      </View>
       {clockBanner}
-
-      <Card>
-        <Row gap="lg">
-          <ProgressRing
-            progress={ratio}
-            color={dayDone ? 'success' : 'accent'}
-            accessibilityLabel={t('today.ringLabel', {
-              done: today?.completedRequired ?? 0,
-              total: today?.requiredCount ?? 0,
-              day: evaluation.dayNumber,
-              duration: evaluation.durationDays,
-            })}
-          >
-            <Text variant="label" color="textMuted">
-              {t('today.day')}
-            </Text>
-            <Text variant="display">{evaluation.dayNumber}</Text>
-            <Text variant="caption" color="textMuted">
-              {t('today.ofDuration', { duration: evaluation.durationDays })}
-            </Text>
-          </ProgressRing>
-          <View style={{ flex: 1, gap: theme.space.md }}>
-            <Stat value={String(evaluation.currentStreak)} label={t('today.streak')} />
-            <Stat
-              value={`${today?.completedRequired ?? 0}/${today?.requiredCount ?? 0}`}
-              label={t('today.doneToday')}
-              color={dayDone ? 'success' : 'text'}
-            />
-            {evaluation.missesAllowed > 0 ? (
-              <Stat
-                value={String(evaluation.missesAllowed - evaluation.missesUsed)}
-                label={t('today.graceLeft')}
-              />
-            ) : null}
-          </View>
-        </Row>
-      </Card>
 
       {dayDone ? (
         <Card tone="accentMuted">
@@ -254,7 +247,13 @@ export default function Today() {
         </Text>
       )}
 
-      <DayChecklist tasks={attempt.definition.tasks} day={today} logs={logs} editable />
+      <DayChecklist
+        tasks={attempt.definition.tasks}
+        day={today}
+        logs={logs}
+        editable
+        groupByCompletion
+      />
       {/* Keyed by day so the draft resets when the day rolls over. */}
       {today ? <DayNote key={today.dayKey} dayKey={today.dayKey} /> : null}
     </Screen>

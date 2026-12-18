@@ -47,6 +47,8 @@ described in the README.
 11. **Widgets refresh when the app writes a new summary** and at the day
     end. If the app is not opened, the widget shows a fresh day but cannot
     know whether yesterday counted. No background refresh in v1.
+    Medium shows up to three pending required tasks and four weeks of the
+    current challenge. Open Today for the full checklist.
 12. **Timers only count when stopped.** A running timer shows live time but
     is credited to its day when stopped; it is attributed to the day it was
     started on.

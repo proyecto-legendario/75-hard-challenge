@@ -119,7 +119,8 @@ flowchart LR
 - **UC-1 Start an attempt** — Pick a challenge (75 Hard, 75 Medium, 75 Soft
   or a custom one), a difficulty and a start day (today or tomorrow). One
   active attempt at a time; starting another archives the current one.
-- **UC-2 Daily check-in** — Tick off today's tasks. Checkbox and counter
+- **UC-2 Daily check-in** — Tick off today's tasks. Required tasks appear as
+  curved lines. Pending tasks appear above completed tasks. Checkbox and counter
   tasks complete in one tap; counters also step with − / +; timers run in
   the app; photo tasks open camera/library; note tasks open an editor.
 - **UC-3 Day complete** — When a day meets its rule (all required tasks for
@@ -158,7 +159,8 @@ flowchart LR
 - **UC-11 Share** — Milestone cards (Day 1, 25, 50, 75), the progress grid,
   a single photo or a before/after pair, rendered to PNG for the share sheet.
   Grid designs include Classic, black-background Recap, and transparent
-  variants with white or black text and an optional local photo.
+  variants with white or black text and an optional local photo. Original
+  uses slanted day marks in every variant.
 
 ## Customisation
 
@@ -171,8 +173,9 @@ flowchart LR
   miss" reminder before the day ends, only when tasks remain.
 - **UC-15 Apple Health** — Optional; logged workouts tick workout tasks.
   Manual changes always win.
-- **UC-16 Widgets** — Home screen (small, medium) and lock screen (circular,
-  rectangular, inline) show day count, today's progress and the grid.
+- **UC-16 Widgets** — The small Home Screen widget shows day and task progress.
+  The medium shows four weeks of day marks, pending tasks, and shortcuts to
+  log reading and workouts. Lock Screen families show compact day progress.
 - **UC-17 Appearance and language** — Three theme presets, light/dark/system,
   English or Spanish.
 
