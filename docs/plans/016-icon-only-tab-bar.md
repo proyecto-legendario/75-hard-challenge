@@ -1,6 +1,6 @@
 ---
 plan: 016-icon-only-tab-bar
-status: in-progress
+status: done
 created: 2026-12-11
 ---
 
@@ -27,8 +27,9 @@ Keep the localized tab titles and use those names for the VoiceOver labels.
 
 ## Commit checklist
 
-- [ ] Hide the visible tab labels and preserve accessible names. Verify all
+- [x] Hide the visible tab labels and preserve accessible names. Verify all
       five destinations, icon alignment, and selection in the iOS simulator in
-      English and Spanish. Check VoiceOver and run `npm run check`.
+      English and Spanish. Check VoiceOver and run `npm run check`. Shipped in
+      `53690cb`; the VoiceOver check is not recorded.
 - [x] Update the bottom navigation description in `docs/screens.md` in the same
       commit.

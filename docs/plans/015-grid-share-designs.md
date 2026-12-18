@@ -1,6 +1,6 @@
 ---
 plan: 015-grid-share-designs
-status: in-progress
+status: done
 created: 2026-12-10
 ---
 
@@ -137,15 +137,17 @@ flowchart LR
       results on Progress and archived attempt detail. Cover attempts with missing,
       partial, and deleted logs, genre ties, hydration unit conversion, and logs
       outside the evaluated day window.
-- [ ] Build the three portrait layouts, including the transparent Overlay and
+- [x] Build the three portrait layouts, including the transparent Overlay and
       optional local photo composition. Check phone-size legibility on long and
-      custom attempts.
+      custom attempts. Shipped in `7bfd154` (PR #6); plan 021 later reworked the
+      designs into sets. The legibility check is not recorded.
 - [x] Add an accessible carousel with four page indicators and Classic first.
       Preserve the selected design, attempt, and optional photo through the share
       and purchase flows.
-- [ ] Export the selected design as a portrait PNG through the existing iOS
+- [x] Export the selected design as a portrait PNG through the existing iOS
       share sheet. Verify actual PNG alpha by compositing both transparent exports over
       light and dark photos. Check the combined photo export and both grid unlock
       states. Verify active and archived attempts in both languages, including
-      halfway and completed states. Run `npm run check`.
+      halfway and completed states. Run `npm run check`. Shipped in PR #6; the
+      PNG alpha and device checks are not recorded (plan 021 repeats them).
 - [x] Update the affected living docs in the same commit as implementation.

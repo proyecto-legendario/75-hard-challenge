@@ -62,7 +62,8 @@ reference while adapting layouts to device and widget widths.
 - [x] Ship the checkmark icon and verify its Home Screen rendering.
 - [x] Apply the Ember screen hierarchy and implement Today and Progress marks.
 - [x] Apply slanted marks to the Original preview and PNG export.
-- [ ] Implement the small and medium widget layouts and verify both shortcuts.
+- [x] Implement the small and medium widget layouts and verify both shortcuts.
+      Shipped in `a48ff84`; the shortcut check is not recorded.
 - [ ] Compare the light and dark builds to the concepts on an iPhone simulator.
       Verify English and Spanish, VoiceOver labels, large text, built-in and
       custom challenges, and Original PNGs with and without a photo. Run

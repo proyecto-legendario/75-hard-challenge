@@ -1,6 +1,6 @@
 ---
 plan: 024-inline-task-details
-status: in-progress
+status: done
 ---
 
 # 024 — Reading log inside the reading task

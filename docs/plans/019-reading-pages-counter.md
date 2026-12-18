@@ -1,6 +1,6 @@
 ---
 plan: 019-reading-pages-counter
-status: in-progress
+status: done
 created: 2026-12-12
 scope: reading-log pages feed the day's reading task counter (add on save, delta on edit, subtract on remove); digits-only page input hardened and tested.
 ---

@@ -1,6 +1,6 @@
 ---
 plan: 025-exercise-task-drawer
-status: in-progress
+status: done
 ---
 
 # 025 — Exercise log inside each workout task
