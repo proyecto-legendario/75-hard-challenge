@@ -4,6 +4,7 @@ import { View, type LayoutChangeEvent } from 'react-native';
 import type { DayStatus, HeatmapCell } from '@/engine/types';
 import { useTheme, type ColorTokens } from '@/theme';
 
+import { DayMark } from './DayMark';
 import { Text } from './Text';
 
 export const HEAT_COLOR: Record<DayStatus, keyof ColorTokens> = {
@@ -26,6 +27,10 @@ export function HeatmapGrid({
   accessibilityLabel,
   monochromeInk,
   cellColors,
+  slanted,
+  currentDay,
+  graceDays,
+  outlineInk,
 }: {
   cells: readonly HeatmapCell[];
   columns?: number;
@@ -35,10 +40,14 @@ export function HeatmapGrid({
   accessibilityLabel: string;
   monochromeInk?: string;
   cellColors?: ColorTokens;
+  slanted?: boolean;
+  currentDay?: { key: string; progress: number };
+  graceDays?: ReadonlySet<string>;
+  outlineInk?: string;
 }) {
   const theme = useTheme();
   const colors = cellColors ?? theme.colors;
-  const gap = cellGap ?? theme.sizes.heatGap;
+  const gap = cellGap ?? (slanted ? 0 : theme.sizes.heatGap);
   const [width, setWidth] = useState(0);
   const size =
     cellSize ??
@@ -56,11 +65,46 @@ export function HeatmapGrid({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap,
+        rowGap: slanted && !cellSize ? theme.space.xs : gap,
         width: cellSize ? columns * size + (columns - 1) * gap : '100%',
       }}
     >
       {cells.map((cell) => {
         const bg = colors[HEAT_COLOR[cell.status]];
+        if (slanted) {
+          const current = currentDay?.key === cell.dayKey ? currentDay : undefined;
+          const today = Boolean(current) || cell.status === 'today';
+          const grace = graceDays?.has(cell.dayKey);
+          const fill =
+            current?.progress ??
+            (cell.status === 'complete' ? 1 : cell.status === 'partial' ? 0.5 : 0);
+          const stroke = monochromeInk ?? colors.heatToday;
+          return (
+            <DayMark
+              key={cell.dayKey}
+              size={size}
+              height={cellSize ?? Math.round((size * 34) / 24)}
+              track={
+                monochromeInk
+                  ? 'transparent'
+                  : grace
+                    ? colors.heatPartial
+                    : cell.status === 'missed'
+                      ? bg
+                      : colors.heatUpcoming
+              }
+              ink={monochromeInk ?? colors.heatComplete}
+              fill={fill}
+              outline={today || grace || monochromeInk ? stroke : undefined}
+              strike={
+                cell.status === 'missed' && !grace
+                  ? (monochromeInk ?? colors.background)
+                  : undefined
+              }
+              halo={outlineInk}
+            />
+          );
+        }
         return (
           <View
             key={cell.dayKey}
@@ -119,8 +163,13 @@ export function HeatmapGrid({
 
 export function HeatmapLegend({
   labels,
+  slanted,
 }: {
-  labels: Record<'complete' | 'partial' | 'missed' | 'upcoming', string>;
+  slanted?: boolean;
+  labels: Record<'complete' | 'partial' | 'missed' | 'upcoming', string> & {
+    today?: string;
+    grace?: string;
+  };
 }) {
   const theme = useTheme();
   const s = theme.sizes.heatCell - 2;
@@ -130,21 +179,39 @@ export function HeatmapLegend({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {(['complete', 'partial', 'missed', 'upcoming'] as const).map((k) => (
-        <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
-          <View
-            style={{
-              width: s,
-              height: s,
-              borderRadius: theme.radii.sm / 2,
-              backgroundColor: theme.colors[HEAT_COLOR[k]],
-            }}
-          />
-          <Text variant="caption" color="textMuted">
-            {labels[k]}
-          </Text>
-        </View>
-      ))}
+      {Object.entries(labels).map(([key, label]) => {
+        const k = key as DayStatus | 'grace';
+        return (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
+            {slanted ? (
+              <DayMark
+                size={s}
+                track={
+                  theme.colors[
+                    k === 'grace' ? 'heatPartial' : k === 'partial' ? 'heatUpcoming' : HEAT_COLOR[k]
+                  ]
+                }
+                fill={k === 'partial' || k === 'today' ? 0.5 : undefined}
+                ink={theme.colors.heatComplete}
+                outline={k === 'today' || k === 'grace' ? theme.colors.heatToday : undefined}
+                strike={k === 'missed' ? theme.colors.background : undefined}
+              />
+            ) : (
+              <View
+                style={{
+                  width: s,
+                  height: s,
+                  borderRadius: theme.radii.sm / 2,
+                  backgroundColor: theme.colors[k === 'grace' ? 'heatPartial' : HEAT_COLOR[k]],
+                }}
+              />
+            )}
+            <Text variant="caption" color="textMuted">
+              {label}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }

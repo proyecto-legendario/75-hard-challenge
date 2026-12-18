@@ -43,6 +43,7 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
       outline: undefined,
       accent: undefined,
       cellColors: undefined,
+      markOutline: undefined,
     };
   }
   const abstract = set === 'abstract';
@@ -51,33 +52,25 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
     design === 'recap' || design === 'overlayWhite' || (design === 'classic' && theme.isDark);
   const overlay = isGridOverlay(design);
   const blackText = design === 'overlayBlack';
-  const originalClassic = set === 'original' && design === 'classic';
+  const original = set === 'original';
+
   const ember = THEME_PRESETS.ember;
   const emberColors = light ? ember.dark : ember.light;
-  const accent = originalClassic || (sketch && !overlay) ? emberColors.accent : undefined;
-  const ink = sketch
-    ? emberColors.text
-    : abstract
-      ? light
+  const accent = (original || sketch) && !overlay ? emberColors.accent : undefined;
+  const ink =
+    sketch || original
+      ? emberColors.text
+      : light
         ? abstractShareColors.white
-        : abstractShareColors.black
-      : design === 'classic'
-        ? emberColors.text
-        : blackText
-          ? shareMonochrome.black
-          : shareMonochrome.white;
+        : abstractShareColors.black;
   return {
     background: overlay
       ? 'transparent'
-      : sketch || originalClassic
-        ? emberColors.background
-        : abstract
-          ? light
-            ? abstractShareColors.black
-            : abstractShareColors.white
-          : design === 'recap'
-            ? shareMonochrome.black
-            : theme.colors.background,
+      : abstract
+        ? light
+          ? abstractShareColors.black
+          : abstractShareColors.white
+        : emberColors.background,
     value: {
       color: ink,
       ...(sketch
@@ -104,9 +97,10 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
             : abstractShareColors.white
           : undefined,
     accent,
-    cellColors: originalClassic ? emberColors : undefined,
+    cellColors: original ? emberColors : undefined,
+    markOutline: original && overlay && photoUri ? emberColors.background : undefined,
     label: {
-      color: originalClassic ? emberColors.textMuted : ink,
+      color: original && !overlay ? emberColors.textMuted : ink,
       opacity: abstract || sketch || design === 'classic' ? 1 : 0.85,
     },
   };
@@ -161,6 +155,8 @@ export interface GridShareContent {
   headline?: string;
   cells: readonly HeatmapCell[];
   todayHasActivity?: boolean;
+  currentDay?: { key: string; progress: number };
+  graceDays?: ReadonlySet<string>;
   water?: GridMetric;
   workouts?: readonly (GridMetric & { icon: IconName })[];
   pages?: GridMetric;
@@ -351,7 +347,15 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
             cellGap={grid.gap}
             accessibilityLabel=""
             cellColors={palette.cellColors}
-            monochromeInk={abstract ? palette.value.color : undefined}
+            slanted={content.set === 'original'}
+            currentDay={content.currentDay}
+            graceDays={content.graceDays}
+            outlineInk={palette.markOutline}
+            monochromeInk={
+              abstract || (content.set === 'original' && isGridOverlay(content.design))
+                ? palette.value.color
+                : undefined
+            }
           />
         ) : null}
       </View>

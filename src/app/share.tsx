@@ -232,6 +232,16 @@ export default function Share() {
       headline: recapHeadline,
       cells: evaluation.timeline,
       todayHasActivity: (evaluation.today?.completedTotal ?? 0) > 0,
+      currentDay: evaluation.today
+        ? {
+            key: evaluation.today.dayKey,
+            progress:
+              evaluation.today.completedRequired / Math.max(1, evaluation.today.requiredCount),
+          }
+        : undefined,
+      graceDays: new Set(
+        evaluation.days.filter((day) => day.outcome === 'grace').map((day) => day.dayKey),
+      ),
       workouts: sections.workouts
         ? workouts
             .filter(({ activity }) => !hiddenActivities.includes(activity))

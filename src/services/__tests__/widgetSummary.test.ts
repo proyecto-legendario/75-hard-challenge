@@ -76,6 +76,8 @@ describe('buildWidgetSummary', () => {
       dark: THEME_PRESETS.ember.dark,
     });
     expect(s).toMatchObject({ state: 'active', dayNumber: 3, done: 1, total: 1, streak: 1 });
+    expect(s.todayGridIndex).toBe(2);
+    expect(s.grid[2]).toBe('c');
     expect(s.colors.dark.complete).toBe(THEME_PRESETS.ember.dark.heatComplete);
   });
 });

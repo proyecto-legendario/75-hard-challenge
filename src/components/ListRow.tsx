@@ -101,12 +101,15 @@ export function ListRow({
 /** Grouped list container with hairline separators. */
 export function ListGroup({ children }: { children: ReactNode }) {
   const theme = useTheme();
+  const ember = theme.presetId === 'ember';
   const items = (Array.isArray(children) ? children : [children]).filter(Boolean);
   return (
     <View
       style={{
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.radii.lg,
+        backgroundColor: ember ? theme.colors.background : theme.colors.surface,
+        borderRadius: ember ? 0 : theme.radii.lg,
+        borderTopWidth: ember ? theme.sizes.hairline : undefined,
+        borderBottomWidth: ember ? theme.sizes.hairline : undefined,
         overflow: 'hidden',
         borderWidth: theme.presetId === 'hardline' ? theme.sizes.hairline : 0,
         borderColor: theme.colors.border,

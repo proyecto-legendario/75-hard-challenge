@@ -29,31 +29,73 @@ export function heatmapSummary(
 export function AttemptOverview({ evaluation }: { evaluation: AttemptEvaluation }) {
   const { t } = useI18n();
   const theme = useTheme();
+  const today = evaluation.today;
+  const graceDays = new Set(
+    evaluation.days.filter((day) => day.outcome === 'grace').map((day) => day.dayKey),
+  );
+  const gridLabel = [
+    heatmapSummary(evaluation, t),
+    today &&
+      t('today.ringLabel', {
+        day: today.dayNumber,
+        duration: evaluation.durationDays,
+        done: today.completedRequired,
+        total: today.requiredCount,
+      }),
+    graceDays.size > 0 &&
+      t('progress.graceUsed', {
+        used: evaluation.missesUsed,
+        allowed: evaluation.missesAllowed,
+      }),
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <>
-      <Card>
-        <View style={{ gap: theme.space.md }}>
-          <HeatmapGrid
-            cells={evaluation.timeline}
-            columns={15}
-            accessibilityLabel={heatmapSummary(evaluation, t)}
-          />
-          <HeatmapLegend
-            labels={{
-              complete: t('heatmap.complete'),
-              partial: t('heatmap.partial'),
-              missed: t('heatmap.missed'),
-              upcoming: t('heatmap.upcoming'),
-            }}
-          />
-        </View>
-      </Card>
+      <View style={{ gap: theme.space.md }}>
+        <Row
+          gap="sm"
+          style={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline' }}
+        >
+          <Text variant="heading">
+            {t('progress.dayCount', {
+              done: evaluation.creditedDays,
+              total: evaluation.durationDays,
+            })}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            {t('progress.daysLeft')} · {evaluation.remainingDays}
+          </Text>
+        </Row>
+        <HeatmapGrid
+          cells={evaluation.timeline}
+          columns={15}
+          accessibilityLabel={gridLabel}
+          slanted
+          graceDays={graceDays}
+          currentDay={
+            today
+              ? {
+                  key: today.dayKey,
+                  progress: today.completedRequired / Math.max(1, today.requiredCount),
+                }
+              : undefined
+          }
+        />
+        <HeatmapLegend
+          slanted
+          labels={{
+            complete: t('heatmap.complete'),
+            partial: t('heatmap.partial'),
+            missed: t('heatmap.missed'),
+            upcoming: t('heatmap.upcoming'),
+            ...(today ? { today: t('heatmap.today') } : {}),
+            ...(graceDays.size > 0 ? { grace: t('progress.dayGrace') } : {}),
+          }}
+        />
+      </View>
       <Card>
         <View style={{ gap: theme.space.lg }}>
-          <Row gap="lg">
-            <Stat value={String(evaluation.creditedDays)} label={t('progress.daysDone')} />
-            <Stat value={String(evaluation.remainingDays)} label={t('progress.daysLeft')} />
-          </Row>
           <Row gap="lg">
             <Stat value={String(evaluation.currentStreak)} label={t('progress.currentStreak')} />
             <Stat value={String(evaluation.bestStreak)} label={t('progress.bestStreak')} />
