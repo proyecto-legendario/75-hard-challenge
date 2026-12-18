@@ -1,6 +1,6 @@
 ---
 plan: 013-grid-share-paywall
-status: in-progress
+status: done
 created: 2026-12-08
 scope: monetization pivot — free app forever, one-time unlock gates only the progress-grid share; supersedes plan 008 and narrows D13 (logged as D14)
 reviewer: @Drakjoakas (Joaquín Sandoval)
@@ -88,8 +88,8 @@ check-ins and challenges in `src/app/(tabs)/today.tsx`,
        reinstall reads `free`, grid-share gate on/off); remove
        trial-countdown and trial-expiry tests; update gated-feature tests.
        `npm run check` green (typecheck + lint + prettier + jest).
-9. StoreKit sanity: non-consumable purchase path works with
-   `EXPO_PUBLIC_MOCK_STORE=1`; widget summary unaffected.
+9. [x] StoreKit sanity: non-consumable purchase path works with
+       `EXPO_PUBLIC_MOCK_STORE=1`; widget summary unaffected.
 10. [x] Docs refresh in the same commit as the work: `AGENTS.md` product
         invariant line (D12 wording → D14); `README.md` pricing blurb;
         `docs/app-store.md`; `docs/use-cases.md`; `docs/user-flows.md`;

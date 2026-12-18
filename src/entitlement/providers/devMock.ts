@@ -14,7 +14,7 @@ export function createDevMockProvider(productId: string): PurchaseProvider {
     async getProduct() {
       return {
         id: productId,
-        displayPrice: '$14.99 (dev)',
+        displayPrice: '$9.99 (dev)',
         title: 'Lifetime unlock',
         description: 'Dev mock product',
       };
