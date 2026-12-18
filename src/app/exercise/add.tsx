@@ -19,9 +19,11 @@ import type { ExerciseRecord } from '@/data/repositories';
 import { compareDayKeys, logicalDayKey } from '@/engine/dayKey';
 import { ExerciseRows } from '@/features/ExerciseDay';
 import {
+  defaultExerciseTask,
   exerciseActivities,
   exerciseIcons,
   exerciseLimitError,
+  isWorkoutTask,
   MAX_EXERCISE_MINUTES_PER_DAY,
   MAX_EXERCISES_PER_DAY,
   remainingExerciseMinutes,
@@ -52,8 +54,9 @@ export default function ExerciseEntry() {
 }
 
 function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => void }) {
-  const { t, formatDay, formatNumber } = useI18n();
+  const { t, formatDay, formatNumber, localize } = useI18n();
   const entries = useAppStore((s) => s.exerciseEntries);
+  const attempt = useAppStore((s) => s.attempt);
   const saveExercise = useAppStore((s) => s.saveExercise);
   const removeExercise = useAppStore((s) => s.removeExercise);
   const dayEndMinutes = useAppStore((s) => s.settings.dayEndMinutes);
@@ -62,6 +65,11 @@ function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => v
   const [chosenDay, setChosenDay] = useState<string | undefined>(entry?.dayKey);
   const [minutes, setMinutes] = useState(entry ? String(entry.minutes) : '');
   const [expanded, setExpanded] = useState(false);
+  // undefined: not picked yet, so the task follows the activity default.
+  const [taskChoice, setTaskChoice] = useState<string | null | undefined>(
+    entry ? entry.taskId : undefined,
+  );
+  const [taskExpanded, setTaskExpanded] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const imported = Boolean(entry?.healthId);
@@ -71,13 +79,37 @@ function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => v
     /^\d+$/.test(minutes) && Number.isSafeInteger(Number(minutes)) && Number(minutes) > 0;
   const dayEntries = entries.filter((item) => item.dayKey === dayKey && item.id !== entry?.id);
   const limitError = validMinutes ? exerciseLimitError(dayEntries, Number(minutes)) : null;
+  const workoutTasks = attempt?.definition.tasks.filter(isWorkoutTask) ?? [];
+  const showTask =
+    !imported &&
+    workoutTasks.length > 0 &&
+    validDay &&
+    attempt !== null &&
+    compareDayKeys(dayKey, attempt.startDayKey) >= 0;
+  const taskId =
+    taskChoice === undefined
+      ? defaultExerciseTask(workoutTasks, dayEntries, dayKey, activity)
+      : workoutTasks.some((task) => task.id === taskChoice)
+        ? taskChoice
+        : null;
+  const taskTitle = (id: string | null) => {
+    const task = workoutTasks.find((item) => item.id === id);
+    return task ? localize(task.title) : t('exercise.noTask');
+  };
 
   const save = async () => {
     setSubmitted(true);
     if (!activity || !validMinutes || limitError || !validDay || saving) return;
     setSaving(true);
     try {
-      await saveExercise({ id: entry?.id, dayKey, activity, minutes: Number(minutes) });
+      await saveExercise({
+        id: entry?.id,
+        dayKey,
+        activity,
+        minutes: Number(minutes),
+        // Off-attempt days link to nothing; an untouched old entry keeps its link.
+        taskId: showTask ? taskId : entry && entry.dayKey === dayKey ? undefined : null,
+      });
       close();
     } catch {
       setSaving(false);
@@ -177,6 +209,39 @@ function ExerciseForm({ entry, close }: { entry?: ExerciseRecord; close: () => v
             onChange={setChosenDay}
           />
           {submitted && !validDay ? <Text color="danger">{t('exercise.invalidDay')}</Text> : null}
+          {showTask ? (
+            <Section title={t('exercise.task')}>
+              <ListGroup>
+                <ListRow
+                  title={taskTitle(taskId)}
+                  onPress={() => setTaskExpanded((shown) => !shown)}
+                  right={
+                    <Icon name={taskExpanded ? 'chevron.up' : 'chevron.down'} color="textMuted" />
+                  }
+                  accessibilityHint={t('exercise.chooseTask')}
+                  showChevron={false}
+                  accessibilityState={{ expanded: taskExpanded }}
+                />
+                {taskExpanded
+                  ? [...workoutTasks.map((task) => task.id), null].map((option) => (
+                      <ListRow
+                        key={option ?? 'none'}
+                        title={taskTitle(option)}
+                        onPress={() => {
+                          setTaskChoice(option);
+                          setTaskExpanded(false);
+                        }}
+                        right={
+                          option === taskId ? <Icon name="checkmark" color="accent" /> : undefined
+                        }
+                        showChevron={false}
+                        accessibilityState={{ selected: option === taskId }}
+                      />
+                    ))
+                  : null}
+              </ListGroup>
+            </Section>
+          ) : null}
           {dayEntries.length ? (
             <Section title={t('exercise.existing', { count: formatNumber(dayEntries.length) })}>
               <ExerciseRows entries={dayEntries} editable={false} />

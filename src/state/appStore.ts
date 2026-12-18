@@ -954,8 +954,11 @@ export const useAppStore = create<AppState>((set, get) => {
         throw new Error('Invalid exercise entry');
       }
       if (input.taskId) {
-        const task = get().attempt?.definition.tasks.find((t) => t.id === input.taskId);
-        if (!task || !isWorkoutTask(task)) throw new Error('Invalid exercise task');
+        const attempt = get().attempt;
+        const task = attempt?.definition.tasks.find((t) => t.id === input.taskId);
+        if (!attempt || !task || !isWorkoutTask(task) || input.dayKey < attempt.startDayKey) {
+          throw new Error('Invalid exercise task');
+        }
       }
       const sameDay = get().exerciseEntries.filter(
         (item) => item.dayKey === input.dayKey && item.id !== input.id,

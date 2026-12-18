@@ -186,9 +186,9 @@ UC-11, UC-15, UC-18, UC-20.
   checking it: the entries logged under that task for the day with their
   total, activity chips, a minutes field and **Add exercise** (day limits
   apply), and "See all" to `/exercise`. Its detail line lists the logged
-  activities and minutes. Today has no standalone exercise section;
-  challenges without a workout task log exercise from the Exercise tab,
-  the widget or Shortcuts.
+  activities and minutes. Apple Health workouts that completed the task
+  show there too. Today has no standalone exercise section; the Exercise
+  tab, the widget and Shortcuts open `/exercise/add`.
 - Check-ins, the note and everything else on the screen are free
   (UC-18).
 - Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
@@ -462,8 +462,13 @@ Developer tools, dev builds only. Serves UC-23.
 The Exercise tab shows activity rows grouped by logical day, including source,
 duration, and total daily minutes. The manual form is accessible from Today,
 Exercise, the medium widget, and **Log Workout** in Shortcuts. It includes an
-activity dropdown, minutes, and a day picker. Imported workout details offer a
-local hide action.
+activity dropdown, minutes, a day picker and, when the day belongs to the
+current attempt and the challenge has workout tasks, a **Task** dropdown (each
+workout task plus No task). The task defaults from the activity: outdoor
+activities (walking, running, hiking, cycling) go to the first empty outdoor
+workout task, others to the first empty task without an outdoor rule, then to
+any empty task, else No task. Editing a manual entry can move it to another
+task. Imported workout details offer a local hide action.
 
 Today logs exercise only inside each workout task's drawer; there is no
 standalone exercise section on Today. Progress displays up to three exercise icons for the attempt. Grid share

@@ -3,6 +3,7 @@ import type { ExerciseRecord } from '@/data/repositories';
 import { evaluateAttemptOnDay } from '@/engine/evaluate';
 
 import {
+  defaultExerciseTask,
   exerciseLimitError,
   exerciseTotals,
   isWorkoutTask,
@@ -132,5 +133,45 @@ describe('workout task entries', () => {
       'a',
       'c',
     ]);
+  });
+});
+
+describe('default task for a standalone entry', () => {
+  const hard = BUILTIN_TEMPLATES[0]!.tasks;
+  const linked = (taskId: string) => ({ dayKey: todayKey, taskId });
+
+  it('sends outdoor activities to the outdoor task and the rest to the other', () => {
+    expect(defaultExerciseTask(hard, [], todayKey, 'running')).toBe('workout-outdoor');
+    expect(defaultExerciseTask(hard, [], todayKey, 'cycling')).toBe('workout-outdoor');
+    expect(defaultExerciseTask(hard, [], todayKey, 'strength')).toBe('workout-2');
+    expect(defaultExerciseTask(hard, [], todayKey, 'swimming')).toBe('workout-2');
+    expect(defaultExerciseTask(hard, [], todayKey)).toBe('workout-outdoor');
+  });
+
+  it('falls back to any open task, then to none', () => {
+    expect(defaultExerciseTask(hard, [linked('workout-2')], todayKey, 'strength')).toBe(
+      'workout-outdoor',
+    );
+    expect(defaultExerciseTask(hard, [linked('workout-outdoor')], todayKey, 'running')).toBe(
+      'workout-2',
+    );
+    expect(
+      defaultExerciseTask(
+        hard,
+        [linked('workout-outdoor'), linked('workout-2')],
+        todayKey,
+        'running',
+      ),
+    ).toBeNull();
+    // Entries on another day do not fill today's tasks.
+    expect(defaultExerciseTask(hard, [linked('workout-2')], startDayKey, 'strength')).toBe(
+      'workout-2',
+    );
+  });
+
+  it('uses the single workout task of challenges without an outdoor rule', () => {
+    const tasks = [{ id: 'workout', health: { kind: 'workout' as const, minMinutes: 45 } }];
+    expect(defaultExerciseTask(tasks, [], todayKey, 'running')).toBe('workout');
+    expect(defaultExerciseTask([{ id: 'diet' }], [], todayKey, 'running')).toBeNull();
   });
 });

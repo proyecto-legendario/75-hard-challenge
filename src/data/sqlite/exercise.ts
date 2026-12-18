@@ -17,13 +17,17 @@ export function exerciseRepo(db: SqlDatabase): ExerciseRepository {
     async save({ id, dayKey, activity, minutes, taskId }) {
       const now = Date.now();
       if (id) {
+        const keepTask = taskId === undefined;
         const result = await db.runAsync(
-          `UPDATE exercise_entries SET day_key = ?, activity = ?, minutes = ?, updated_at = ?
+          `UPDATE exercise_entries SET day_key = ?, activity = ?, minutes = ?, updated_at = ?,
+                  task_id = CASE WHEN ? THEN task_id ELSE ? END
             WHERE id = ? AND health_id IS NULL AND deleted_at IS NULL`,
           dayKey,
           activity,
           minutes,
           now,
+          keepTask ? 1 : 0,
+          taskId ?? null,
           id,
         );
         if (!result.changes) throw new Error('Exercise entry is unavailable');

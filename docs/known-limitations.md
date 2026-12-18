@@ -123,8 +123,11 @@ synced range (today and the two days before) to the task that workout
 completed, using the same match that checks the task off, and unlinks the
 rest; extra or too-short workouts show only in the Exercise tab. A manual
 check or uncheck does not change these links. Entries from `/exercise/add`
-(widget, Shortcuts, Exercise tab) are not linked to any task: they show in the
-Exercise tab but in no task drawer. Only tasks bound to Apple Health workouts
+(widget, Shortcuts, Exercise tab) are linked through its Task field, which
+appears only on days of the current attempt; on other days, or with No task,
+they show only in the Exercise tab. Manual entries carry no indoor/outdoor
+flag, so the Task default guesses from the activity type. Linking a manual
+entry never checks the task off. Only tasks bound to Apple Health workouts
 count as workout tasks; a custom exercise task without that binding has no
 drawer.
 

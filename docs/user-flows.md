@@ -174,11 +174,16 @@ exercise; the entry is saved under that task for the day and listed in the
 drawer with the task's total, and the row's detail line names the logged
 activities. Tap a listed entry to edit or delete it. A day holds at most 50
 activities and 18 hours of exercise across all tasks; the drawer says how many
-minutes are left. Today has no other exercise section: challenges without a
-workout task log exercise from the Exercise tab, the widget or Shortcuts,
-which open the full form with an activity and day. See all opens Exercise history, where each day shows
-its total minutes. Tap a row to edit a manual
-entry or view and hide an Apple Health workout.
+minutes are left. Today has no other exercise section: the Exercise tab, the
+widget and Shortcuts open the full form with an activity, minutes, a day and,
+on days of the current attempt with workout tasks, a **Task** field. It
+defaults to the first workout task with nothing logged that day whose outdoor
+rule fits the activity (walking, running, hiking and cycling go to the outdoor
+task), else any empty workout task, else No task; the user can pick another,
+also when editing. Apple Health workouts that check off a task appear in that
+task's drawer. See all opens Exercise history, where each day shows its total
+minutes. Tap a row to edit a manual entry or view and hide an Apple Health
+workout.
 
 Connect Apple Health in Settings to import workout samples. Refresh recent
 entries from Today or use Refresh Apple Health in Exercise to check history.

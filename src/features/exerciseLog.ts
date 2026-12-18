@@ -31,6 +31,36 @@ export function taskExerciseEntries<T extends Pick<ExerciseRecord, 'dayKey' | 't
   return entries.filter((entry) => entry.dayKey === dayKey && entry.taskId === taskId).reverse();
 }
 
+/** Activities usually done outdoors; they default to an outdoor workout task. */
+const outdoorActivities: ReadonlySet<ExerciseActivity> = new Set([
+  'walking',
+  'running',
+  'hiking',
+  'cycling',
+]);
+
+/**
+ * The workout task a new standalone entry defaults to: the first task with
+ * nothing logged on `dayKey` whose outdoor rule fits the activity (walking,
+ * running, hiking and cycling go outdoors), else the first task with nothing
+ * logged, else none. The user can always pick another.
+ */
+export function defaultExerciseTask(
+  tasks: readonly Pick<TaskDefinition, 'id' | 'health'>[],
+  entries: readonly Pick<ExerciseRecord, 'dayKey' | 'taskId'>[],
+  dayKey: DayKey,
+  activity?: ExerciseActivity,
+): string | null {
+  const open = tasks.filter(
+    (task) =>
+      isWorkoutTask(task) &&
+      !entries.some((entry) => entry.dayKey === dayKey && entry.taskId === task.id),
+  );
+  const outdoor = activity !== undefined && outdoorActivities.has(activity);
+  const fitting = activity ? open.find((task) => Boolean(task.health?.outdoor) === outdoor) : null;
+  return (fitting ?? open[0])?.id ?? null;
+}
+
 /** Most exercise minutes one logical day can hold, across all its entries. */
 export const MAX_EXERCISE_MINUTES_PER_DAY = 18 * 60;
 /** Most exercise entries one logical day can hold. */

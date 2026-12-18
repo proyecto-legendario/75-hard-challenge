@@ -230,7 +230,9 @@ English and Spanish (D06).
 
 The Exercise tab groups manual entries and Apple Health workouts by logical day
 and shows the daily minutes. Add an activity from a workout task's drawer in
-Today or from the medium widget.
+Today, or from the Exercise tab or medium widget, where a Task field files it
+under a workout task. Apple Health workouts appear under the task they
+checked off.
 Progress and shared progress grids show the three activity types with the most
 logged minutes in the attempt.
 

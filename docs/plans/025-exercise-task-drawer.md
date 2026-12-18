@@ -22,6 +22,9 @@ down and was not tied to the workout tasks it belongs to.
   Exercise tab, the widget or Shortcuts.
 - This settles 024's open question with option 3: entries are **linked to a
   task**, so the two 75 Hard workouts each show their own entries.
+- **Later the same day:** no entry stays unlinked by design. Apple Health
+  imports are linked to the task they completed, and the standalone form
+  gets a Task field whose default follows the activity type.
 
 ## Design
 
@@ -29,7 +32,8 @@ down and was not tied to the workout tasks it belongs to.
   (`isWorkoutTask`). In 75 Hard: `workout-outdoor` and `workout-2`.
 - **Data:** migration 6 adds a nullable `task_id` to `exercise_entries`.
   `ExerciseInput.taskId` is set on create only; edits keep it. Apple Health
-  imports and entries from `/exercise/add` stay unlinked (null). The store
+  imports and entries from `/exercise/add` stay unlinked (null) (see the
+  follow-up below). The store
   rejects a `taskId` that is not a workout task of the active attempt. Day
   limits (50 activities, 18 hours) still count every entry of the day.
 - **Checklist:** a workout task keeps its checkbox. Checking it opens the
@@ -62,3 +66,35 @@ down and was not tied to the workout tasks it belongs to.
 - [x] Update living docs: `docs/user-flows.md` (Today, F15),
       `docs/screens.md` (Today, `/exercise`), `docs/known-limitations.md`
       (Exercise log), `README.md`.
+
+### Follow-up: link every entry to a task (owner request, 2026-12-17)
+
+Health imports and `/exercise/add` entries were unlinked, so a task checked
+off by Health showed an empty drawer, inviting a duplicate manual entry.
+
+- **Health:** `assignWorkouts` returns the task → workout pairing that
+  `matchWorkouts` used to drop. Each sync calls `healthTaskLinks` for the
+  attempt's days in range and stores it through
+  `ExerciseRepository.linkHealthTasks`; workouts that complete nothing are
+  unlinked. Health entries are never edited by hand, so the match alone
+  decides, and a manual check or uncheck does not change it. No migration.
+- **Standalone form:** a **Task** dropdown (each workout task plus No task)
+  shows when the day belongs to the current attempt and the challenge has
+  workout tasks. `defaultExerciseTask` picks the first workout task with
+  nothing logged that day whose outdoor rule fits the activity (walking,
+  running, hiking, cycling → outdoor), else any empty workout task, else
+  none. Editing can move or clear the link (`taskId` undefined on update
+  keeps it). The store also rejects a task on a day before the attempt.
+
+- [x] `assignWorkouts`, `healthTaskLinks`, `linkHealthTasks`, sync wiring;
+      tests.
+- [x] `defaultExerciseTask`, task edits in the repository, Task field in
+      `/exercise/add`; tests.
+- [x] `npm run check` passes.
+- [x] Verify the Task field on the simulator: Strength defaults to the
+      second workout, then falls back to the outdoor one once the second has
+      an entry; the saved entry shows in that task's drawer; editing keeps
+      the task. Health linking is covered by unit tests only: the simulator
+      has no Health workouts.
+- [x] Update living docs: `docs/user-flows.md` (F15), `docs/screens.md`
+      (Today, `/exercise/add`), `docs/known-limitations.md`, `README.md`.
