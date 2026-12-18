@@ -20,7 +20,7 @@ export interface PlannedReminder {
   date: Date;
   title: string;
   body: string;
-  data: { kind: 'task' | 'end_of_day'; dayKey: DayKey; taskId?: string };
+  data: { kind: 'task' | 'end_of_day'; dayKey: DayKey; taskId?: string } | { kind: 'backup' };
 }
 
 export interface ReminderPlanInput {

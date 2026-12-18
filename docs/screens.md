@@ -143,7 +143,8 @@ Serves UC-1, UC-7, UC-14, UC-18.
 - Step dots with accessibility labels; back button after step 1;
   continue / begin button with loading state.
 - Step 1 challenge: choice cards from the built-in templates (75 Hard
-  preselected), with a "custom later" note.
+  preselected), with a "custom later" note and a **Restore from a backup**
+  button under Continue (UC-26); a successful restore goes to `/today`.
 - Step 2 difficulty: choice cards from the challenge's difficulties, the
   default marked "Recommended".
 - Step 3 start day and day end: today or tomorrow (long-form dates), and
@@ -238,14 +239,18 @@ a page count adds those pages to the reading counter.
 
 ### `/settings` — `src/app/(tabs)/settings.tsx`
 
-Four list sections: purchase, challenges, day, app. Serves UC-7,
-UC-14, UC-15, UC-17 – UC-20.
+Five list sections: purchase, challenges, day, data, app. Serves UC-7,
+UC-14, UC-15, UC-17 – UC-20, UC-26.
 
 - Purchase: lifetime-unlock status row (free opens `/paywall`),
   restore with an alert result.
 - Challenges: challenges list, attempt history, "end attempt" (only with
   an active attempt; confirmation alert).
 - Day: day end, reminders, Apple Health rows with their current values.
+- Data: **Back up data** (subtitle: last backup date or "No backup yet";
+  opens the share sheet with the backup ZIP) and **Restore from backup**
+  (document picker, validation, a replace confirmation), with a footer
+  explaining what the file holds and that it is not encrypted.
 - App: appearance, privacy, version footer; a developer tools row in dev
   builds only.
 
@@ -428,6 +433,8 @@ Reminders. Serves UC-14.
   minutes) and a scheduling-horizon footnote.
 - Per-task reminders: a check-in row plus one row per task, with a time
   field when on; task titles localized.
+- Data: the monthly **Backup reminder** toggle (on by default; turning it
+  on asks for notification permission).
 
 ### `/settings/health` — `src/app/settings/health.tsx`
 

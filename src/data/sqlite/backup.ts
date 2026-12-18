@@ -26,6 +26,12 @@ export function schemaVersion(db: SqlDatabase): Promise<number> {
   return userVersion(db, 'main');
 }
 
+/** True when SQLite's quick integrity check finds no problems. */
+export async function passesQuickCheck(db: SqlDatabase): Promise<boolean> {
+  const rows = await db.getAllAsync<Record<string, unknown>>('PRAGMA quick_check');
+  return rows.length === 1 && Object.values(rows[0]!)[0] === 'ok';
+}
+
 /** Writes a consistent copy of the whole database (WAL folded in) to `path`. */
 export async function snapshotDatabase(db: SqlDatabase, path: string): Promise<void> {
   await db.runAsync('VACUUM INTO ?', path);

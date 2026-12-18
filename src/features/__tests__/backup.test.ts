@@ -71,7 +71,7 @@ describe('photo names', () => {
 });
 
 it('names the file after the local date', () => {
-  expect(backupFileName(new Date(2026, 11, 8, 23, 59))).toBe('hardline-backup-2026-12-08.hardline');
+  expect(backupFileName(new Date(2026, 11, 8, 23, 59))).toBe('hardline-backup-2026-12-08.zip');
 });
 
 describe('nextBackupReminder', () => {

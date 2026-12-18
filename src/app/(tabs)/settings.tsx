@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { ListGroup, ListRow, Screen, ScreenTitle, Section, Text } from '@/components';
-import { formatDayEnd } from '@/engine/dayKey';
+import { formatDayEnd, logicalDayKey } from '@/engine/dayKey';
+import { useBackupActions } from '@/features/useBackupActions';
 import { useI18n } from '@/i18n';
 import { DEV_TOOLS_ENABLED } from '@/services/clock';
 import { useAppStore } from '@/state/appStore';
@@ -16,6 +17,7 @@ export default function Settings() {
   const settings = useAppStore((s) => s.settings);
   const restore = useAppStore((s) => s.restorePurchases);
   const abandonAttempt = useAppStore((s) => s.abandonAttempt);
+  const backup = useBackupActions();
 
   const status = entitlement.kind === 'purchased' ? t('settings.unlocked') : t('settings.free');
 
@@ -106,6 +108,31 @@ export default function Settings() {
             onPress={() => router.push('/settings/health')}
           />
         </ListGroup>
+      </Section>
+
+      <Section title={t('settings.data')}>
+        <ListGroup>
+          <ListRow
+            icon="square.and.arrow.up"
+            title={t('backup.backUp')}
+            subtitle={
+              settings.lastBackupAt
+                ? t('backup.lastBackup', {
+                    date: i18n.formatDay(logicalDayKey(new Date(settings.lastBackupAt), 0), 'full'),
+                  })
+                : t('backup.never')
+            }
+            onPress={() => void backup.backUp()}
+          />
+          <ListRow
+            icon="arrow.down.doc"
+            title={t('backup.restore')}
+            onPress={() => void backup.restore()}
+          />
+        </ListGroup>
+        <Text variant="caption" color="textMuted">
+          {t('backup.footer')}
+        </Text>
       </Section>
 
       <Section title={t('settings.app')}>

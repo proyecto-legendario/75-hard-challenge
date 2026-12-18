@@ -22,11 +22,13 @@ import { createSqliteRepositories } from '@/data/sqlite/repositories';
 import { deleteAppDatabase, openAppDatabase } from '@/data/sqlite/open';
 import {
   addDays,
+  civilToDeviceDate,
   compareDayKeys,
   dayEndInstant,
   formatDayEnd,
   isDayKey,
   logicalDayKey,
+  parseDayKey,
   type DayKey,
 } from '@/engine/dayKey';
 import { evaluateAttempt, evaluateAttemptOnDay, taskTarget } from '@/engine/evaluate';
@@ -42,18 +44,29 @@ import {
   type EntitlementSnapshot,
   type EntitlementState,
 } from '@/entitlement/machine';
+import type { SqlDatabase } from '@/data/database';
 import type { ProductInfo, PurchaseOutcome } from '@/entitlement/providers/types';
 import { entitlementService } from '@/entitlement/service';
 import { createTranslator, deviceLocale, type Locale } from '@/i18n';
 import { nowMs, setDevTimeOffset } from '@/services/clock';
 import { hapticCelebrate, hapticSuccess, hapticTap, setHapticsEnabled } from '@/services/haptics';
+import {
+  applyStagedBackup,
+  createBackupFile,
+  discardStagedBackup,
+  pickBackup as pickBackupFile,
+  shareBackupFile,
+  type PickBackupResult,
+  type StagedBackup,
+} from '@/services/backup';
 import { appleHealthProvider } from '@/services/health/appleHealth';
 import { groupByDay, healthTaskLinks, matchWorkouts } from '@/services/health/match';
 import { applyReminderPlan, cancelAllReminders } from '@/services/notifications';
 import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/photos';
-import { planReminders } from '@/services/reminderPlan';
+import { planReminders, type PlannedReminder } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
+import { nextBackupReminder } from '@/features/backup';
 import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
 import { exerciseActivities, exerciseLimitError, isWorkoutTask } from '@/features/exerciseLog';
 import {
@@ -169,12 +182,22 @@ interface AppState {
   loadProduct(): Promise<void>;
   purchase(): Promise<PurchaseOutcome>;
   restorePurchases(): Promise<boolean>;
+  /** Builds the backup file and opens the share sheet (plan 029). */
+  exportBackup(dialogTitle: string): Promise<void>;
+  /** Picks and validates a backup; on 'ok' it waits for `restoreBackup`. */
+  pickBackup(): Promise<PickBackupResult>;
+  /** Replaces all data with the picked backup. */
+  restoreBackup(): Promise<void>;
+  cancelRestore(): void;
   devSetTimeOffset(ms: number): Promise<void>;
   devResetAll(): Promise<void>;
   devSeedDemo(): Promise<void>;
 }
 
 let repos: Repositories | null = null;
+let database: SqlDatabase | null = null;
+/** A validated backup waiting for the user to confirm the restore. */
+let pendingRestore: StagedBackup | null = null;
 let sideEffectTimer: ReturnType<typeof setTimeout> | null = null;
 
 function requireRepos(): Repositories {
@@ -367,58 +390,80 @@ export const useAppStore = create<AppState>((set, get) => {
         attempt &&
         evaluation &&
         (evaluation.status === 'active' || evaluation.status === 'scheduled');
-      if (!active) {
-        await cancelAllReminders();
-        return;
+      const plan: PlannedReminder[] = [];
+      if (active) {
+        const eod = reminders.find((r) => r.kind === 'end_of_day');
+        // Final logical day still to be lived (today counts unless it already passed).
+        const lastDayKey =
+          evaluation.status === 'scheduled'
+            ? addDays(evaluation.startDayKey, evaluation.durationDays - 1)
+            : addDays(
+                evaluation.todayKey,
+                Math.max(0, evaluation.remainingDays - (today?.passed ? 0 : 1)),
+              );
+        plan.push(
+          ...planReminders({
+            now: new Date(now),
+            dayEndMinutes: settings.dayEndMinutes,
+            todayKey,
+            firstDayKey: attempt.startDayKey,
+            lastDayKey,
+            tasks: [
+              ...tasks.map((t) => ({ id: t.id, title: i18n.localize(t.title) })),
+              {
+                id: CHECKIN_REMINDER_ID,
+                title: i18n.t('reminder.checkinTitle'),
+                body: i18n.t('reminder.checkinBody'),
+              },
+            ],
+            todayDone: today?.taskDone ?? {},
+            todayRemaining: today ? today.requiredCount - today.completedRequired : tasks.length,
+            taskReminders: reminders
+              .filter((r) => r.kind === 'task' && r.time)
+              .map((r) => ({
+                taskId: r.taskId ?? CHECKIN_REMINDER_ID,
+                time: r.time!,
+                enabled: r.enabled,
+              })),
+            endOfDay: {
+              enabled: eod?.enabled ?? false,
+              leadMinutes: eod?.leadMinutes ?? APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
+            },
+            horizonDays: APP_CONFIG.notifications.horizonDays,
+            // One slot stays free for the backup reminder.
+            maxPending: APP_CONFIG.notifications.maxPending - 1,
+            formatDayEnd: i18n.formatMinutes(settings.dayEndMinutes),
+            text: {
+              taskTitle: (title) => title,
+              taskBody: (title) => i18n.t('reminder.taskBody', { task: title }),
+              endOfDayTitle: i18n.t('reminder.eodTitle'),
+              endOfDayBodyToday: (remaining, at) =>
+                i18n.tp('reminder.eodBodyToday', remaining, { time: at }),
+              endOfDayBodyFuture: (at) => i18n.t('reminder.eodBodyFuture', { time: at }),
+            },
+          }),
+        );
       }
-      const eod = reminders.find((r) => r.kind === 'end_of_day');
-      // Final logical day still to be lived (today counts unless it already passed).
-      const lastDayKey =
-        evaluation.status === 'scheduled'
-          ? addDays(evaluation.startDayKey, evaluation.durationDays - 1)
-          : addDays(
-              evaluation.todayKey,
-              Math.max(0, evaluation.remainingDays - (today?.passed ? 0 : 1)),
-            );
-      const plan = planReminders({
+      const firstStart = get()
+        .attempts.map((a) => a.startDayKey)
+        .sort(compareDayKeys)[0];
+      const backupAt = nextBackupReminder({
         now: new Date(now),
-        dayEndMinutes: settings.dayEndMinutes,
-        todayKey,
-        firstDayKey: attempt.startDayKey,
-        lastDayKey,
-        tasks: [
-          ...tasks.map((t) => ({ id: t.id, title: i18n.localize(t.title) })),
-          {
-            id: CHECKIN_REMINDER_ID,
-            title: i18n.t('reminder.checkinTitle'),
-            body: i18n.t('reminder.checkinBody'),
-          },
-        ],
-        todayDone: today?.taskDone ?? {},
-        todayRemaining: today ? today.requiredCount - today.completedRequired : tasks.length,
-        taskReminders: reminders
-          .filter((r) => r.kind === 'task' && r.time)
-          .map((r) => ({
-            taskId: r.taskId ?? CHECKIN_REMINDER_ID,
-            time: r.time!,
-            enabled: r.enabled,
-          })),
-        endOfDay: {
-          enabled: eod?.enabled ?? false,
-          leadMinutes: eod?.leadMinutes ?? APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
-        },
-        horizonDays: APP_CONFIG.notifications.horizonDays,
-        maxPending: APP_CONFIG.notifications.maxPending,
-        formatDayEnd: i18n.formatMinutes(settings.dayEndMinutes),
-        text: {
-          taskTitle: (title) => title,
-          taskBody: (title) => i18n.t('reminder.taskBody', { task: title }),
-          endOfDayTitle: i18n.t('reminder.eodTitle'),
-          endOfDayBodyToday: (remaining, at) =>
-            i18n.tp('reminder.eodBodyToday', remaining, { time: at }),
-          endOfDayBodyFuture: (at) => i18n.t('reminder.eodBodyFuture', { time: at }),
-        },
+        enabled: settings.backupReminderEnabled,
+        lastBackupAt: settings.lastBackupAt,
+        firstUse: firstStart
+          ? civilToDeviceDate({ ...parseDayKey(firstStart), hour: 0, minute: 0 })
+          : null,
       });
+      if (backupAt) {
+        plan.push({
+          id: 'backup',
+          date: backupAt,
+          title: i18n.t('reminder.backupTitle'),
+          body: i18n.t('reminder.backupBody'),
+          data: { kind: 'backup' },
+        });
+      }
       await applyReminderPlan(plan);
     } catch (e) {
       console.warn('Reminder scheduling failed', e);
@@ -511,6 +556,7 @@ export const useAppStore = create<AppState>((set, get) => {
       set({ status: 'booting', bootError: null });
       try {
         const db = await openAppDatabase();
+        database = db;
         repos = createSqliteRepositories(db);
         for (const template of BUILTIN_TEMPLATES) await repos.challenges.save(template, 'builtin');
         const settings = parseSettings(await repos.settings.getAll());
@@ -1126,6 +1172,46 @@ export const useAppStore = create<AppState>((set, get) => {
       } catch {
         return false;
       }
+    },
+
+    async exportBackup(dialogTitle) {
+      if (!database) throw new Error('Database not ready');
+      const { file } = await createBackupFile(database, new Date(nowMs()));
+      await shareBackupFile(file, dialogTitle);
+      // iOS does not report whether the file was saved; a closed share counts.
+      await get().updateSettings({ lastBackupAt: nowMs() });
+    },
+
+    async pickBackup() {
+      get().cancelRestore();
+      const result = await pickBackupFile();
+      if (result.kind === 'ok') pendingRestore = result.backup;
+      return result;
+    },
+
+    async restoreBackup() {
+      const backup = pendingRestore;
+      if (!backup || !database) throw new Error('No backup to restore');
+      pendingRestore = null;
+      await applyStagedBackup(database, backup);
+      const r = requireRepos();
+      for (const template of BUILTIN_TEMPLATES) await r.challenges.save(template, 'builtin');
+      // This install has no HealthKit permission yet: the user turns Health on again.
+      await r.settings.set('healthEnabled', false);
+      await r.settings.set('lastBackupAt', backup.manifest.createdAt);
+      await r.settings.set('onboardingComplete', true);
+      const settings = parseSettings(await r.settings.getAll());
+      setDevTimeOffset(settings.devTimeOffsetMs);
+      setHapticsEnabled(settings.hapticsEnabled);
+      set({ settings });
+      // Reloading recomputes, which rewrites the widget and reschedules reminders.
+      await reload();
+    },
+
+    cancelRestore() {
+      if (!pendingRestore) return;
+      pendingRestore = null;
+      discardStagedBackup();
     },
 
     async devSetTimeOffset(ms) {

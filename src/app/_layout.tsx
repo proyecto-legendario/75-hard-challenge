@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
+import { BackupReminderInbox } from '@/features/BackupReminderInbox';
 import { DailyCheckInInbox } from '@/features/DailyCheckInInbox';
 import { OpenFormInbox } from '@/features/OpenFormInbox';
 import { I18nProvider, useI18n } from '@/i18n';
@@ -83,6 +84,7 @@ function AppStack() {
       </Stack>
       <DailyCheckInInbox />
       <OpenFormInbox />
+      <BackupReminderInbox />
     </>
   );
 }

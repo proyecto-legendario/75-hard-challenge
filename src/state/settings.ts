@@ -18,6 +18,10 @@ export interface Settings {
   lastSeenDayKey: string | null;
   /** Dev builds only: shifts the app clock for testing. Ignored in production. */
   devTimeOffsetMs: number;
+  /** Monthly reminder to back up all data (plan 029). */
+  backupReminderEnabled: boolean;
+  /** When a backup was last shared (epoch ms), or null before the first. */
+  lastBackupAt: number | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -30,6 +34,8 @@ export const DEFAULT_SETTINGS: Settings = {
   hapticsEnabled: true,
   lastSeenDayKey: null,
   devTimeOffsetMs: 0,
+  backupReminderEnabled: true,
+  lastBackupAt: null,
 };
 
 /** Merges stored values over defaults, discarding anything malformed. */
@@ -47,6 +53,16 @@ export function parseSettings(raw: Record<string, unknown>): Settings {
   if (typeof raw.lastSeenDayKey === 'string') s.lastSeenDayKey = raw.lastSeenDayKey;
   if (typeof raw.devTimeOffsetMs === 'number' && Number.isFinite(raw.devTimeOffsetMs)) {
     s.devTimeOffsetMs = raw.devTimeOffsetMs;
+  }
+  if (typeof raw.backupReminderEnabled === 'boolean') {
+    s.backupReminderEnabled = raw.backupReminderEnabled;
+  }
+  if (
+    typeof raw.lastBackupAt === 'number' &&
+    Number.isSafeInteger(raw.lastBackupAt) &&
+    raw.lastBackupAt > 0
+  ) {
+    s.lastBackupAt = raw.lastBackupAt;
   }
   return s;
 }

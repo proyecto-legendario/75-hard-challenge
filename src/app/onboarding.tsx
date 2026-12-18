@@ -19,6 +19,7 @@ import {
 } from '@/components';
 import { APP_CONFIG } from '@/config/app';
 import { addDays } from '@/engine/dayKey';
+import { useBackupActions } from '@/features/useBackupActions';
 import { useI18n } from '@/i18n';
 import { nowMs } from '@/services/clock';
 import { requestNotificationPermission } from '@/services/notifications';
@@ -42,6 +43,7 @@ export default function Onboarding() {
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
 
   const [step, setStep] = useState(0);
+  const backup = useBackupActions();
   const [challengeId, setChallengeId] = useState(BUILTIN_TEMPLATES[0]!.id);
   const challenge = BUILTIN_TEMPLATES.find((c) => c.id === challengeId) ?? BUILTIN_TEMPLATES[0]!;
   const [difficultyId, setDifficultyId] = useState(challenge.defaultDifficultyId);
@@ -95,6 +97,15 @@ export default function Onboarding() {
             loading={busy}
             block
           />
+          {step === 0 ? (
+            <Button
+              label={t('onboarding.restore')}
+              variant="ghost"
+              loading={backup.busy}
+              onPress={() => void backup.restore(() => router.replace('/today'))}
+              block
+            />
+          ) : null}
         </>
       }
     >

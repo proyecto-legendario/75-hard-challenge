@@ -181,7 +181,10 @@ the entitlement state machine — is in
 
 ## Privacy
 
-Everything stays on the device unless the user shares it. App Store privacy
+Everything stays on the device unless the user shares it. Settings → Data
+saves all data and photos as one backup file through the share sheet and
+restores it on a new install (deleting the app otherwise deletes the data;
+offloading keeps it). App Store privacy
 answer: **Data Not Collected**. Details and the privacy policy to host:
 [`docs/app-store.md`](./docs/app-store.md),
 [`docs/privacy-policy.md`](./docs/privacy-policy.md).

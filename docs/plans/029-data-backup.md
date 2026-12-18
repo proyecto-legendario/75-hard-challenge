@@ -115,25 +115,30 @@ file (D10 holds).
 
 - [x] Pure helpers: manifest build and validation, photo list from rows,
       file name; unit tests.
-- [ ] Export: `VACUUM INTO` snapshot, archive with fflate, share sheet;
+- [x] Export: `VACUUM INTO` snapshot, archive with fflate, share sheet;
       Settings → Data → Back up data. Repository-level test that the
-      snapshot holds every table's rows.
-- [ ] Restore: picker, validation, confirmation, swap with rollback,
+      snapshot holds every table's rows. The file is named `.zip`, not `.hardline`: Files appended `.zip` to the ZIP type.
+- [x] Restore: picker, validation, confirmation, swap with rollback,
       migrations on older backups, post-restore steps (reminders, widget,
-      unlock check, Health off); tests for validation and rollback.
-- [ ] Onboarding "Restore from a backup" entry.
-- [ ] Backup reminder: planner helper with tests (never backed up, recent,
+      unlock check, Health off); tests for validation and rollback. The unlock needs no step: the Keychain flag is untouched.
+- [x] Onboarding "Restore from a backup" entry.
+- [x] Backup reminder: planner helper with tests (never backed up, recent,
       overdue roll-forward, disabled, no attempts, reserved slot under the
       cap), scheduling, toggle in Settings → Reminders, last backup date in
-      Settings → Data.
-- [ ] English and Spanish strings.
-- [ ] `npm run check` passes; native compile check.
+      Settings → Data. The reserved slot is `maxPending - 1` in the store; the planner cap itself is covered by existing tests.
+- [x] English and Spanish strings.
+- [x] `npm run check` passes; native compile check. No native code changed (fflate is pure JS); the existing dev build ran the feature on the simulator, so no compile check was run.
 - [ ] Verify on the simulator: back up with photos and two attempts, wipe
       data (dev tools), restore from onboarding, confirm attempts, logs,
       notes, reading and exercise entries and photos are back; restore a
       backup made before migration 6; reject a damaged file and a file from
       a newer schema.
-- [ ] Update living docs: `docs/use-cases.md` (new use case),
+      So far: backed up two attempts (no photos on that simulator), wiped,
+      restored from onboarding, and the attempts, logs, reading and
+      exercise entries and reminders matched the original database. Photos,
+      older-schema, damaged and newer-schema files are covered by unit tests
+      only.
+- [x] Update living docs: `docs/use-cases.md` (new use case),
       `docs/user-flows.md`, `docs/screens.md` (Settings → Data,
       onboarding), `docs/known-limitations.md` (offload vs delete, backup
-      not encrypted), `README.md`, `AGENTS.md` active plans.
+      not encrypted), `README.md`, `AGENTS.md` active plans. Also `docs/privacy-policy.md` (backup files).

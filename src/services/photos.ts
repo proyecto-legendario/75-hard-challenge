@@ -16,7 +16,7 @@ export type PickResult =
   | { kind: 'cancelled' }
   | { kind: 'denied' };
 
-function photoDirectory(): Directory {
+export function photoDirectory(): Directory {
   const dir = new Directory(Paths.document, APP_CONFIG.photos.directory);
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   return dir;

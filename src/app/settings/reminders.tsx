@@ -35,6 +35,8 @@ export default function Reminders() {
   const dayEnd = useAppStore((s) => s.settings.dayEndMinutes);
   const saveReminder = useAppStore((s) => s.saveReminder);
   const tick = useAppStore((s) => s.tick);
+  const backupReminder = useAppStore((s) => s.settings.backupReminderEnabled);
+  const updateSettings = useAppStore((s) => s.updateSettings);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
 
   useFocusEffect(
@@ -181,6 +183,22 @@ export default function Reminders() {
               </View>
             );
           })}
+        </ListGroup>
+      </Section>
+      <Section title={t('settings.data')}>
+        <ListGroup>
+          <ListRow
+            title={t('reminders.backup')}
+            subtitle={t('reminders.backupBody')}
+            toggle={{
+              value: backupReminder,
+              onChange: (enabled) =>
+                void (async () => {
+                  if (enabled && !(await ensurePermission())) return;
+                  await updateSettings({ backupReminderEnabled: enabled });
+                })(),
+            }}
+          />
         </ListGroup>
       </Section>
       <Text variant="caption" color="textMuted">

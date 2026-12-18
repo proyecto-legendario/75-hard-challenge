@@ -5,7 +5,7 @@
 
 export const BACKUP_FORMAT = 'hardline-backup';
 export const BACKUP_FORMAT_VERSION = 1;
-export const BACKUP_EXTENSION = 'hardline';
+export const BACKUP_EXTENSION = 'zip';
 export const MANIFEST_ENTRY = 'manifest.json';
 export const DATABASE_ENTRY = 'hardline.db';
 export const PHOTOS_PREFIX = 'photos/';
@@ -86,7 +86,7 @@ export function backupPhotoNames(rows: readonly { fileName: string }[]): string[
   return [...new Set(rows.map((row) => row.fileName))].filter(isSafePhotoName).sort();
 }
 
-/** `hardline-backup-2026-12-18.hardline`, using the device's local date. */
+/** `hardline-backup-2026-12-18.zip`, using the device's local date. */
 export function backupFileName(at: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const day = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;

@@ -7,6 +7,7 @@ import { BUILTIN_TEMPLATES } from '@/challenges/templates';
 import { MIGRATIONS } from '../migrations';
 import {
   backupCounts,
+  passesQuickCheck,
   photoFileNames,
   replaceAllData,
   schemaVersion,
@@ -87,6 +88,7 @@ describe('backup snapshot and restore', () => {
     expect(await live.repos.settings.getAll()).toEqual({ dayEndMinutes: 120 });
     expect(await photoFileNames(live.db)).toEqual([{ fileName: `${attempt.id}.jpg` }]);
     expect(await backupCounts(live.db)).toEqual({ attempts: 1, logs: 1 });
+    expect(await passesQuickCheck(live.db)).toBe(true);
     // The backup is detached again.
     await expect(live.db.getAllAsync('SELECT * FROM backup.attempts')).rejects.toThrow();
   });
