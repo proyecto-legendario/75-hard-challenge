@@ -5,21 +5,30 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plan:** [`019`](./docs/plans/019-reading-pages-counter.md)
-(reading-log pages feed the day counter), in progress. Plan
-[`013`](./docs/plans/013-grid-share-paywall.md)
-(grid-share-only paywall per D14, superseding proposed 008) is done —
-StoreKit sanity verified with the mock store, price set at US$9.99. Plan
-[`011`](./docs/plans/011-reading-log.md)
-(reading log per task and day), in progress. Plan
+**Active plans:** [`018`](./docs/plans/018-siri-daily-check-in.md)
+(Siri daily check-in) has the only open build work; its prototype shipped.
+[`028`](./docs/plans/028-ember-app-design.md) (Ember app design),
+[`027`](./docs/plans/027-ember-share-grids.md),
+[`026`](./docs/plans/026-grid-share-poster-themes.md),
+[`022`](./docs/plans/022-widget-progress.md),
+[`021`](./docs/plans/021-grid-share-sets.md) and
+[`014`](./docs/plans/014-consistent-share-access.md) are built and await
+simulator or device verification. [`011`](./docs/plans/011-reading-log.md)
+(reading log) awaits its manual simulator pass and the grid-card overlap fix.
+Plans [`002`](./docs/plans/002-english-docs-and-product-baseline.md),
+[`004`](./docs/plans/004-doc-reinforcement.md),
+[`006`](./docs/plans/006-human-context-docs.md) and
+[`007`](./docs/plans/007-docs-diagrams.md) await the owner's cerebro review to
+close their last checklist item.
+
+Done: [`005`](./docs/plans/005-expo-ios-app.md) (the v1 app, superseding
+[`003`](./docs/plans/003-mvp.md)); [`013`](./docs/plans/013-grid-share-paywall.md)
+(grid-share-only paywall per D14, superseding 008; StoreKit sanity verified
+with the mock store, price US$9.99);
 [`011`](./docs/plans/011-hardline-webpage.md) (marketing repo
-`hardline-webpage` + landing site, superseding 009 and 010) is done —
-the landing is live at
-`https://hardline-webpage.vercel.app`. [`005`](./docs/plans/005-expo-ios-app.md)
-(the v1 app) is done; it superseded [`003`](./docs/plans/003-mvp.md). Plan
-[`004`](./docs/plans/004-doc-reinforcement.md) and plan
-[`002`](./docs/plans/002-english-docs-and-product-baseline.md) await the
-owner's cerebro review to close their last checklist item.
+`hardline-webpage`, live at `https://hardline-webpage.vercel.app`); and
+015–017, 019, 020 and 023–025. A ticked item that says a check "is not
+recorded" shipped without that verification on record.
 
 ## Product invariants
 
