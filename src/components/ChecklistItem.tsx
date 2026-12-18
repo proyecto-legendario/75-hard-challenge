@@ -59,15 +59,18 @@ export function ChecklistItem(props: ChecklistItemProps) {
   const theme = useTheme();
   const { type, title, detail, done, progress, disabled, labels } = props;
   const circle = theme.sizes.checkCircle;
+  const ember = theme.presetId === 'ember';
   const showProgress = !done && progress !== undefined && progress > 0 && progress < 1;
   const hasDetails = Boolean(props.onToggleDetails);
   return (
     <View
       style={{
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.radii.lg,
+        backgroundColor: ember ? theme.colors.background : theme.colors.surface,
+        borderRadius: ember ? 0 : theme.radii.lg,
         paddingRight: theme.space.sm,
-        borderWidth: theme.sizes.border,
+        borderWidth: ember ? 0 : theme.sizes.border,
+        borderBottomWidth: ember ? theme.sizes.hairline : undefined,
+        borderBottomColor: ember ? theme.colors.border : undefined,
         borderColor: done
           ? theme.colors.accent
           : theme.presetId === 'hardline'

@@ -22,12 +22,14 @@ export function SketchShareGrid({
   size,
   gap,
   ink,
+  accent = ink,
 }: {
   cells: readonly HeatmapCell[];
   columns: number;
   size: number;
   gap: number;
   ink: string;
+  accent?: string;
 }) {
   const pitch = size + gap;
   const width = columns * pitch - gap;
@@ -52,6 +54,7 @@ export function SketchShareGrid({
           {pencilMarks[status] ? (
             <Path
               d={pencilMarks[status]}
+              stroke={status === 'missed' ? ink : accent}
               strokeWidth={status === 'complete' ? 1.45 : status === 'today' ? 2.4 : 1.2}
             />
           ) : null}

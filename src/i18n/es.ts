@@ -71,6 +71,11 @@ export const es: Record<MessageKey, string> = {
     'iOS pedirá permiso para notificaciones al continuar. Los recordatorios se programan en tu iPhone; no se envía nada a ningún lado.',
   'onboarding.begin': 'Empezar el Día 1',
 
+  'today.graceRemaining': 'Días de gracia restantes: {count}',
+  'today.taskCount': '{done} de {total} hechas',
+  'today.finished': 'Hechas',
+  'today.pending': 'Pendientes',
+  'today.dayHeading': 'Día {day}',
   'today.eyebrow': '{name} · Intento {number}',
   'today.day': 'Día',
   'today.ofDuration': 'de {duration}',
@@ -143,6 +148,7 @@ export const es: Record<MessageKey, string> = {
   'note.title': 'Nota',
   'note.label': 'Tu nota',
 
+  'progress.dayCount': '{done} de {total} días',
   'progress.daysDone': 'Días hechos',
   'progress.daysLeft': 'Días restantes',
   'progress.currentStreak': 'Racha actual',
@@ -170,6 +176,7 @@ export const es: Record<MessageKey, string> = {
   'progress.history': 'Historial de intentos',
   'progress.emptyTitle': 'Aún no hay nada que mostrar',
   'progress.emptyBody': 'Empieza un reto y cada día aparecerá en tu cuadrícula.',
+  'heatmap.today': 'Hoy',
   'heatmap.complete': 'Completo',
   'heatmap.partial': 'Parcial',
   'heatmap.missed': 'Fallado',
@@ -465,6 +472,7 @@ export const es: Record<MessageKey, string> = {
   'clock.warningBody':
     'Los registros hechos con la fecha adelantada se ignoran hasta que llegue ese día de verdad.',
 
+  'widget.tasksRemaining': 'Faltan {count}',
   'widget.day': 'Día',
   'widget.of': 'de',
   'widget.streak': 'Racha',

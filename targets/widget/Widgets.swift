@@ -74,6 +74,29 @@ struct WidgetModel {
     return Array(s.grid)
   }
 
+  var taskCount: String {
+    let label = rolledOver ? summary?.labels.resetTaskCount : summary?.labels.taskCount
+    return label ?? "\(done)/\(total)"
+  }
+
+  var pendingHeadline: String {
+    let pending = max(0, total - done)
+    guard isActive, pending > 0 else { return headline }
+    let label = rolledOver ? summary?.labels.resetTasksRemaining : summary?.labels.tasksRemaining
+    return label ?? taskCount
+  }
+
+  var challengeTitle: String {
+    guard let name = summary?.challengeName, !name.isEmpty else { return "Hardline" }
+    return name
+  }
+
+  var todayCell: Int? {
+    guard isActive else { return nil }
+    guard let index = summary?.todayGridIndex else { return grid.firstIndex(of: "t") }
+    return index + (rolledOver && summary?.dayNumber != dayNumber ? 1 : 0)
+  }
+
   var headline: String {
     guard let s = summary else { return "" }
     switch s.state {
@@ -100,20 +123,25 @@ struct WidgetModel {
 struct DayCount: View {
   let model: WidgetModel
   let big: CGFloat
+  var showsDuration = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text((model.summary?.labels.day ?? "Day").uppercased())
-        .font(.system(size: 11, weight: .bold))
-        .tracking(1.2)
-        .foregroundStyle(model.palette.textMuted)
-      Text("\(model.dayNumber)")
-        .font(.system(size: big, weight: .heavy))
-        .monospacedDigit()
-        .minimumScaleFactor(0.5)
+      Text(model.challengeTitle)
+        .font(.system(size: 11, weight: .heavy))
+        .tracking(0.8)
+        .textCase(.uppercase)
         .lineLimit(1)
-        .foregroundStyle(model.palette.text)
-      if let s = model.summary, s.durationDays > 0 {
+        .foregroundStyle(model.palette.accent)
+      if let s = model.summary, s.dayNumber > 0 {
+        Text("\(s.labels.day) \(model.dayNumber)")
+          .font(.system(size: big, weight: .heavy))
+          .monospacedDigit()
+          .minimumScaleFactor(0.5)
+          .lineLimit(1)
+          .foregroundStyle(model.palette.text)
+      }
+      if let s = model.summary, showsDuration, s.durationDays > 0 {
         Text("\(s.labels.of) \(s.durationDays)")
           .font(.system(size: 12, weight: .semibold))
           .foregroundStyle(model.palette.textMuted)
@@ -123,25 +151,38 @@ struct DayCount: View {
   }
 }
 
-struct Ring: View {
-  let model: WidgetModel
-  let size: CGFloat
+struct TaskMark: Shape {
+  let index: Int
+  let count: Int
 
-  var body: some View {
-    ZStack {
-      Circle().stroke(model.palette.upcoming, lineWidth: size / 7)
-      Circle()
-        .trim(from: 0, to: model.progress)
-        .stroke(model.palette.accent, style: StrokeStyle(lineWidth: size / 7, lineCap: .round))
-        .rotationEffect(.degrees(-90))
-      Text("\(model.done)/\(model.total)")
-        .font(.system(size: size / 3.6, weight: .bold))
-        .monospacedDigit()
-        .foregroundStyle(model.palette.text)
-    }
-    .frame(width: size, height: size)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(model.done) / \(model.total)")
+  func path(in rect: CGRect) -> Path {
+    let scaleX = rect.width / 170
+    let scaleY = rect.height / 170
+    let step = min(1, 5 / CGFloat(max(1, count - 1)))
+    let start = (91 + 6 * CGFloat(index) * step) * scaleY
+    let end = (16 + 13 * CGFloat(index) * step) * scaleY
+    var path = Path()
+    path.move(to: CGPoint(x: -5 * scaleX, y: start))
+    path.addLine(to: CGPoint(x: 55 * scaleX, y: start))
+    path.addCurve(
+      to: CGPoint(x: 185 * scaleX, y: end),
+      control1: CGPoint(x: 134 * scaleX, y: start),
+      control2: CGPoint(x: 133 * scaleX, y: end)
+    )
+    return path
+  }
+}
+
+struct DayMark: Shape {
+  func path(in rect: CGRect) -> Path {
+    let slant = rect.width * 0.18
+    var path = Path()
+    path.move(to: CGPoint(x: rect.minX + slant, y: rect.minY))
+    path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+    path.addLine(to: CGPoint(x: rect.maxX - slant, y: rect.maxY))
+    path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+    path.closeSubpath()
+    return path
   }
 }
 
@@ -159,13 +200,22 @@ struct Grid: View {
         HStack(spacing: cell / 4) {
           ForEach(rows[r].indices, id: \.self) { i in
             let c = rows[r][i]
-            RoundedRectangle(cornerRadius: cell / 5)
-              .fill(model.cellColor(c))
-              .overlay(
-                RoundedRectangle(cornerRadius: cell / 5)
-                  .stroke(model.palette.today, lineWidth: c == "t" ? 2 : 0)
-              )
-              .frame(width: cell, height: cell)
+            let index = max(0, model.grid.count - maxCells) + r * columns + i
+            let isToday = model.todayCell == index
+            let previousToday = model.grid.firstIndex(of: "t") == index
+            let color = previousToday && !isToday && model.rolledOver ? model.palette.complete : model.cellColor(c)
+            ZStack {
+              DayMark().fill(isToday ? model.palette.upcoming : color)
+              if isToday {
+                DayMark()
+                  .fill(model.palette.complete)
+                  .mask(alignment: .bottom) {
+                    Rectangle().frame(height: cell * model.progress)
+                  }
+                DayMark().stroke(model.palette.today, lineWidth: 1)
+              }
+            }
+            .frame(width: cell + 1, height: cell)
           }
         }
       }
@@ -180,17 +230,30 @@ struct SmallView: View {
   let model: WidgetModel
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(alignment: .top) {
-        DayCount(model: model, big: 40)
-        Spacer(minLength: 0)
-        if model.isActive { Ring(model: model, size: 42) }
+    GeometryReader { bounds in
+      ZStack(alignment: .topLeading) {
+        if model.isActive, model.total > 0 {
+          ForEach(0..<model.total, id: \.self) { index in
+            TaskMark(index: index, count: model.total)
+              .stroke(index < model.done ? model.palette.accent : model.palette.upcoming,
+                      style: StrokeStyle(lineWidth: min(4, 20 / CGFloat(max(1, model.total - 1))),
+                                         lineCap: .round))
+          }
+          .accessibilityHidden(true)
+        }
+        VStack(alignment: .leading, spacing: 0) {
+          DayCount(model: model, big: 34, showsDuration: false)
+            .frame(width: bounds.size.width * 0.58, alignment: .leading)
+          Spacer(minLength: 0)
+          Text(model.isActive ? model.taskCount : model.headline)
+            .font(.system(size: 14, weight: .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(model.palette.text)
+        }
+        .padding(16)
       }
-      Spacer(minLength: 0)
-      Text(model.headline)
-        .font(.system(size: 11, weight: .semibold))
-        .lineLimit(1)
-        .foregroundStyle(model.dayComplete ? model.palette.accent : model.palette.textMuted)
+      .frame(width: bounds.size.width, height: bounds.size.height, alignment: .topLeading)
     }
   }
 }
@@ -201,34 +264,28 @@ struct MediumView: View {
   var body: some View {
     HStack(alignment: .top, spacing: 14) {
       VStack(alignment: .leading, spacing: 8) {
-        DayCount(model: model, big: 40)
+        DayCount(model: model, big: 32)
         Spacer(minLength: 0)
         Grid(model: model, columns: 7, cell: 7, maxCells: 28)
       }
       VStack(alignment: .leading, spacing: 2) {
-        Text(model.headline)
-          .font(.system(size: 12, weight: .bold))
+        Text(model.pendingHeadline)
+          .font(.system(size: 15, weight: .bold))
           .lineLimit(1)
           .foregroundStyle(model.dayComplete ? model.palette.accent : model.palette.text)
-        ForEach(Array(model.tasks.prefix(5).enumerated()), id: \.offset) { _, task in
+        ForEach(Array(model.tasks.filter { !$0.done }.prefix(3).enumerated()), id: \.offset) { _, task in
           HStack(spacing: 6) {
-            Image(systemName: task.done ? "checkmark.circle.fill" : "circle")
+            Image(systemName: "circle")
               .font(.system(size: 12, weight: .semibold))
-              .foregroundStyle(task.done ? model.palette.accent : model.palette.textMuted)
+              .foregroundStyle(model.palette.accent)
             Text(task.title)
               .font(.system(size: 11, weight: .medium))
               .lineLimit(1)
-              .strikethrough(task.done)
-              .foregroundStyle(task.done ? model.palette.textMuted : model.palette.text)
+              .foregroundStyle(model.palette.textMuted)
           }
           .accessibilityElement(children: .combine)
         }
         Spacer(minLength: 0)
-        if let s = model.summary, model.isActive {
-          Text("\(s.labels.streak) \(s.streak)")
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(model.palette.textMuted)
-        }
         if let s = model.summary {
           HStack(spacing: 12) {
             addShortcut(s.labels.readingAdd, icon: "book.closed.fill", url: "hardline://reading/add")
@@ -312,7 +369,7 @@ struct HardlineWidgetView: View {
     let model = WidgetModel(entry: entry, dark: scheme == .dark)
     Group {
       switch family {
-      case .systemMedium: MediumView(model: model)
+      case .systemMedium: MediumView(model: model).padding(16)
       case .accessoryCircular: CircularView(model: model)
       case .accessoryRectangular: RectangularView(model: model)
       case .accessoryInline: InlineView(model: model)
@@ -335,6 +392,7 @@ struct HardlineWidget: Widget {
     StaticConfiguration(kind: kind, provider: HardlineProvider()) { entry in
       HardlineWidgetView(entry: entry)
     }
+    .contentMarginsDisabled()
     .configurationDisplayName("Hardline")
     .description("Today's checklist, day count and streak.")
     .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])

@@ -325,6 +325,23 @@ export const useAppStore = create<AppState>((set, get) => {
             optional: Boolean(t.optional),
           })),
           labels: {
+            taskCount: today
+              ? i18n.t('today.taskCount', {
+                  done: today.completedRequired,
+                  total: today.requiredCount,
+                })
+              : undefined,
+            resetTaskCount: today
+              ? i18n.t('today.taskCount', { done: 0, total: today.requiredCount })
+              : undefined,
+            tasksRemaining: today
+              ? i18n.t('widget.tasksRemaining', {
+                  count: today.requiredCount - today.completedRequired,
+                })
+              : undefined,
+            resetTasksRemaining: today
+              ? i18n.t('widget.tasksRemaining', { count: today.requiredCount })
+              : undefined,
             day: i18n.t('widget.day'),
             of: i18n.t('widget.of'),
             streak: i18n.t('widget.streak'),

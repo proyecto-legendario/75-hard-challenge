@@ -12,6 +12,8 @@ forever; a one-time purchase unlocks sharing your progress grid.
   day, no resets). Custom challenges set their own rules.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
   streaks, resets, reminders and widgets follow it.
+- Ember uses a six-stroke checkmark icon, daily task marks in Today and the
+  small Home Screen widget, and slanted day marks in Progress and Original shares.
 - Progress photos with before/after, book reading log with summaries and a
   Reading tab and widget add shortcut; logged pages add to the day's
   reading counter. Progress and attempt history show reading categories,

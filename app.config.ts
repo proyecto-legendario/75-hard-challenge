@@ -17,10 +17,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: APP_CONFIG.scheme,
   version: APP_CONFIG.version,
   orientation: 'portrait',
-  icon: './assets/icon.png',
+  icon: './assets/ember-icon-oscuro.png',
   userInterfaceStyle: 'automatic',
   platforms: ['ios'],
   ios: {
+    icon: { light: './assets/ember-icon-claro.png', dark: './assets/ember-icon-oscuro.png' },
     bundleIdentifier: APP_CONFIG.bundleIdentifier,
     supportsTablet: false,
     appleTeamId: process.env.APPLE_TEAM_ID,

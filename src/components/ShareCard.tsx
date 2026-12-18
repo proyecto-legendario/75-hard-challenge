@@ -97,7 +97,7 @@ export function ShareCard({
           style={{
             width: theme.space.lg,
             height: theme.space.xs,
-            backgroundColor: theme.colors.accent,
+            backgroundColor: palette?.accent ?? theme.colors.accent,
           }}
         />
       ) : null}
