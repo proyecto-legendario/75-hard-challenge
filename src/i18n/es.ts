@@ -394,6 +394,41 @@ export const es: Record<MessageKey, string> = {
   'dayEnd.note':
     'El cambio se aplica desde ahora. Los registros anteriores conservan el día en que se hicieron.',
 
+  'reminders.levelTitle': 'Elige tus recordatorios',
+  'reminders.levelBasic': 'Básico',
+  'reminders.levelBasicBody':
+    'Revisa tu lista por la mañana y recibe un aviso si queda algo pendiente al final del día.',
+  'reminders.levelGeneral': 'Durante el día',
+  'reminders.levelGeneralBody': 'Tres avisos al día para revisar tu lista.',
+  'reminders.levelActivity': 'Por actividad',
+  'reminders.levelActivityBody':
+    'Horarios para tomar agua, entrenar, comer, leer y sacar fotos. Hasta 17 avisos al día.',
+  'reminders.levelOff': 'Desactivados',
+  'reminders.levelOffBody': 'Pausa todos los recordatorios.',
+  'reminders.skip': 'Omitir recordatorios',
+  'reminders.editSchedule': 'Editar horarios',
+  'reminders.addTime': 'Agregar hora',
+  'reminders.removeTime': 'Quitar hora',
+  'reminders.coverage':
+    'Hay avisos programados hasta el {date}. Abre Hardline para renovar la agenda.',
+  'reminders.coverageEmpty': 'Por ahora no hay avisos programados.',
+  'reminders.water': 'Agua',
+  'reminders.exercise': 'Ejercicio',
+  'reminders.food': 'Comida',
+  'reminders.reading': 'Lectura',
+  'reminders.photo': 'Foto de progreso',
+  'reminders.general': 'Revisiones de la lista',
+  'reminder.waterBody': 'Si tienes la botella a la mano, échate unos tragos.',
+  'reminder.exerciseBody': 'Anda, date la oportunidad de salir a caminar, correr o cargar fierros.',
+  'reminder.outdoorBody': '¿Te falta entrenar al aire libre? Sal a caminar o a correr.',
+  'reminder.foodBody':
+    'Recuerda: hoy sin alcohol, con la menor cantidad de azúcar posible y mételes verduras a tus comidas.',
+  'reminder.readingBody': 'Deja el scroll un rato. Lee {pages} páginas de algo que te rete.',
+  'reminder.readingGenericBody': 'Deja el scroll un rato y lee algo que te rete.',
+  'reminder.photoBody': 'Tómate la foto de hoy. Con la luz que haya.',
+  'reminder.generalTitle': 'La lista de hoy',
+  'reminder.generalBody': 'Abre tu lista y mira qué puedes sacar adelante ahora.',
+  'reminder.combinedTitle': 'Un par de pendientes para hoy',
   'reminders.title': 'Recordatorios',
   'reminders.body':
     'Los recordatorios siguen la hora de fin de tu día y omiten las tareas ya terminadas.',

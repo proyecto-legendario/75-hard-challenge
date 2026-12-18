@@ -160,8 +160,10 @@ export function TimeField({
   label,
   minutes,
   onChange,
+  hideLabel = false,
 }: {
   label: string;
+  hideLabel?: boolean;
   minutes: number;
   onChange: (m: number) => void;
 }) {
@@ -178,9 +180,11 @@ export function TimeField({
         minHeight: theme.sizes.hitTarget,
       }}
     >
-      <Text variant="body" style={{ flex: 1 }}>
-        {label}
-      </Text>
+      {hideLabel ? null : (
+        <Text variant="body" style={{ flex: 1 }}>
+          {label}
+        </Text>
+      )}
       <DateTimePicker
         accessibilityLabel={label}
         value={value}

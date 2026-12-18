@@ -410,6 +410,42 @@ export const en = {
   'dayEnd.note':
     'Changing this applies from now on. Past check-ins keep the day they were logged on.',
 
+  'reminders.levelTitle': 'Choose your reminders',
+  'reminders.levelBasic': 'Basic',
+  'reminders.levelBasicBody':
+    'A morning check-in and a heads-up if your day is about to end unfinished.',
+  'reminders.levelGeneral': 'Throughout the day',
+  'reminders.levelGeneralBody': 'Three scheduled check-ins to look at your list.',
+  'reminders.levelActivity': 'By activity',
+  'reminders.levelActivityBody':
+    'Separate times for water, workouts, food, reading and photos. Up to 17 alerts a day.',
+  'reminders.levelOff': 'Off',
+  'reminders.levelOffBody': 'Pause all scheduled reminders.',
+  'reminders.skip': 'Skip reminders',
+  'reminders.editSchedule': 'Edit schedule',
+  'reminders.addTime': 'Add time',
+  'reminders.removeTime': 'Remove time',
+  'reminders.coverage':
+    'Reminders are scheduled through {date}. Open Hardline to renew the schedule.',
+  'reminders.coverageEmpty': 'No reminders are scheduled right now.',
+  'reminders.water': 'Water',
+  'reminders.exercise': 'Exercise',
+  'reminders.food': 'Food',
+  'reminders.reading': 'Reading',
+  'reminders.photo': 'Progress photo',
+  'reminders.general': 'Checklist check-ins',
+  'reminder.waterBody': 'If your bottle is nearby, take a few sips.',
+  'reminder.exerciseBody': 'Get out for a walk or a run, or go lift something heavy.',
+  'reminder.outdoorBody': 'Still have an outdoor workout left? Head out for a walk or a run.',
+  'reminder.foodBody':
+    'Skip the alcohol today, go easy on the sugar, and get some vegetables on your plate.',
+  'reminder.readingBody':
+    'Put the scroll on pause. Read {pages} pages of something that makes you think.',
+  'reminder.readingGenericBody': 'Put the scroll on pause and read something that makes you think.',
+  'reminder.photoBody': 'Take today’s progress photo. Whatever light you have is fine.',
+  'reminder.generalTitle': 'Today’s checklist',
+  'reminder.generalBody': 'Open your list and see what you can get done next.',
+  'reminder.combinedTitle': 'A few things for today',
   'reminders.title': 'Reminders',
   'reminders.body': 'Reminders follow your day end and skip tasks you have already finished.',
   'reminders.endOfDay': 'Before your day ends',

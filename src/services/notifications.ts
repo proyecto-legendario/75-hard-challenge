@@ -39,19 +39,61 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   return p.granted ? 'granted' : 'denied';
 }
 
-/** Replaces every pending reminder with the plan. No-op without permission. */
-export async function applyReminderPlan(plan: readonly PlannedReminder[]): Promise<void> {
-  if ((await getNotificationPermission()) !== 'granted') return;
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const r of plan) {
-    await Notifications.scheduleNotificationAsync({
-      identifier: r.id,
-      content: { title: r.title, body: r.body, data: r.data, sound: true },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.date },
-    });
-  }
+let pendingUpdate: Promise<unknown> = Promise.resolve();
+
+function queueReminderUpdate<T>(update: () => Promise<T>): Promise<T> {
+  const next = pendingUpdate.then(update, update);
+  pendingUpdate = next;
+  return next;
 }
 
-export async function cancelAllReminders(): Promise<void> {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+function isReminderIdentifier(id: string): boolean {
+  return id.startsWith('task-') || id.startsWith('eod-') || id.startsWith('grouped-');
+}
+
+/** Reconciles pending reminders and preserves unrelated notification requests. */
+export function applyReminderPlan(plan: readonly PlannedReminder[]): Promise<boolean> {
+  return queueReminderUpdate(async () => {
+    if ((await getNotificationPermission()) !== 'granted') return false;
+    const desired = new Map(plan.map((reminder) => [reminder.id, reminder]));
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    for (const request of scheduled) {
+      if (!isReminderIdentifier(request.identifier)) continue;
+      const reminder = desired.get(request.identifier);
+      if (
+        reminder &&
+        request.content.data?.scheduledAt === reminder.date.getTime() &&
+        request.content.title === reminder.title &&
+        request.content.body === reminder.body
+      ) {
+        desired.delete(request.identifier);
+      } else {
+        await Notifications.cancelScheduledNotificationAsync(request.identifier);
+      }
+    }
+    for (const reminder of desired.values()) {
+      if (reminder.date.getTime() <= Date.now()) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier: reminder.id,
+        content: {
+          title: reminder.title,
+          body: reminder.body,
+          data: { ...reminder.data, scheduledAt: reminder.date.getTime() },
+          sound: true,
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
+      });
+    }
+    return true;
+  });
+}
+
+export function cancelAllReminders(): Promise<void> {
+  return queueReminderUpdate(async () => {
+    for (const request of await Notifications.getAllScheduledNotificationsAsync()) {
+      if (isReminderIdentifier(request.identifier)) {
+        await Notifications.cancelScheduledNotificationAsync(request.identifier);
+      }
+    }
+  });
 }

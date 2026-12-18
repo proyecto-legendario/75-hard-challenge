@@ -169,8 +169,8 @@ flowchart LR
   rules (pass ratio, grace misses, restart/rollback/continue).
 - **UC-13 Export / import** — Send a challenge as a versioned JSON file
   through the share sheet; import one from Files.
-- **UC-14 Reminders** — Daily check-in, per-task times, and an "about to
-  miss" reminder before the day ends, only when tasks remain.
+- **UC-14 Reminders** — Choose Basic, three editable checklist reviews, or
+  reminders by activity. Pause reminders or edit the schedule in Settings.
 - **UC-15 Apple Health** — Optional; logged workouts tick workout tasks.
   Manual changes always win.
 - **UC-16 Widgets** — The small Home Screen widget shows day and task progress.

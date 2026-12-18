@@ -143,3 +143,67 @@ describe('planReminders', () => {
     expect(plan.map((r) => r.date.getHours())).toEqual([9, 9]);
   });
 });
+
+describe('grouped reminders', () => {
+  const input: ReminderPlanInput = {
+    ...base,
+    taskReminders: [],
+    endOfDay: { enabled: false, leadMinutes: 0 },
+    groupedReminders: [
+      {
+        times: ['09:30', '10:30'],
+        title: 'Water',
+        body: 'Take a sip.',
+        taskIds: ['water'],
+      },
+      {
+        times: ['09:30'],
+        title: 'Exercise',
+        body: 'Make time to move.',
+        todayBody: 'Go outside.',
+        taskIds: ['outdoor', 'indoor'],
+      },
+    ],
+    combinedTitle: 'Your checklist',
+    horizonDays: 2,
+  };
+
+  it('combines the same minute and keeps separate alerts for separate times', () => {
+    const plan = planReminders(input);
+    expect(plan).toHaveLength(4);
+    expect(plan[0]).toMatchObject({
+      title: 'Your checklist',
+      body: 'Take a sip.\nGo outside.',
+      date: new Date(2027, 0, 10, 9, 30),
+    });
+    expect(plan[2]?.body).toBe('Take a sip.\nMake time to move.');
+    expect(new Set(plan.map((entry) => entry.id)).size).toBe(plan.length);
+  });
+
+  it('skips completed categories today and keeps exercise when one workout remains', () => {
+    const plan = planReminders({ ...input, todayDone: { water: true, indoor: true } });
+    expect(plan[0]?.body).toBe('Go outside.');
+    expect(plan[1]?.data.dayKey).toBe('2027-01-11');
+    const complete = planReminders({
+      ...input,
+      todayDone: { water: true, indoor: true, outdoor: true },
+    });
+    expect(complete.every((reminder) => reminder.data.dayKey === '2027-01-11')).toBe(true);
+  });
+
+  it('skips general reviews on a complete day and caps the queue', () => {
+    const plan = planReminders({
+      ...input,
+      todayRemaining: 0,
+      groupedReminders: [
+        {
+          times: ['09:00', '14:00', '19:00'],
+          title: 'Review',
+          body: 'Check your list.',
+        },
+      ],
+      maxPending: 1,
+    });
+    expect(plan.map((entry) => entry.date)).toEqual([new Date(2027, 0, 11, 9)]);
+  });
+});
