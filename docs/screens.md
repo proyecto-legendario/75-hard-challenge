@@ -381,6 +381,9 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
   Nocturno from the horizontal text tabs. Original, Abstract, and Sketch offer
   Classic, black-background Recap, Transparent White, and Transparent Black
   via horizontal swipe. Transparent sheets support alpha or a local photo.
+  Original Classic uses Ember colors in light and dark appearance. Sketch pairs
+  Ember paper and ink with orange pencil marks on opaque sheets. Its transparent
+  variants use light or dark ink with contrasting outlines over photos.
 - Each poster has one full-color design. Fill, half fills, crosses,
   dots, and outlines distinguish grid states in grayscale. Scroll down for
   customization.

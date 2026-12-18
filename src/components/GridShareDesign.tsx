@@ -5,13 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { HeatmapCell } from '@/engine/types';
 
-import {
-  abstractShareColors,
-  shareMonochrome,
-  sketchShareColors,
-  useTheme,
-  type Theme,
-} from '@/theme';
+import { abstractShareColors, shareMonochrome, THEME_PRESETS, useTheme, type Theme } from '@/theme';
 
 import { sharePosters, type PosterSet } from '@/theme/sharePosters';
 
@@ -47,6 +41,8 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
       value: { color: poster.ink },
       label: { color: poster.ink, opacity: 1 },
       outline: undefined,
+      accent: undefined,
+      cellColors: undefined,
     };
   }
   const abstract = set === 'abstract';
@@ -55,26 +51,26 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
     design === 'recap' || design === 'overlayWhite' || (design === 'classic' && theme.isDark);
   const overlay = isGridOverlay(design);
   const blackText = design === 'overlayBlack';
+  const originalClassic = set === 'original' && design === 'classic';
+  const ember = THEME_PRESETS.ember;
+  const emberColors = light ? ember.dark : ember.light;
+  const accent = originalClassic || (sketch && !overlay) ? emberColors.accent : undefined;
   const ink = sketch
-    ? light
-      ? sketchShareColors.lightInk
-      : sketchShareColors.ink
+    ? emberColors.text
     : abstract
       ? light
         ? abstractShareColors.white
         : abstractShareColors.black
       : design === 'classic'
-        ? theme.colors.text
+        ? emberColors.text
         : blackText
           ? shareMonochrome.black
           : shareMonochrome.white;
   return {
     background: overlay
       ? 'transparent'
-      : sketch
-        ? light
-          ? sketchShareColors.ink
-          : sketchShareColors.paper
+      : sketch || originalClassic
+        ? emberColors.background
         : abstract
           ? light
             ? abstractShareColors.black
@@ -100,15 +96,17 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
     outline:
       sketch && photoUri
         ? light
-          ? sketchShareColors.ink
-          : sketchShareColors.lightInk
+          ? ember.dark.background
+          : ember.light.background
         : abstract && photoUri
           ? light
             ? abstractShareColors.black
             : abstractShareColors.white
           : undefined,
+    accent,
+    cellColors: originalClassic ? emberColors : undefined,
     label: {
-      color: !abstract && !sketch && design === 'classic' ? theme.colors.textMuted : ink,
+      color: originalClassic ? emberColors.textMuted : ink,
       opacity: abstract || sketch || design === 'classic' ? 1 : 0.85,
     },
   };
@@ -202,11 +200,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         : { fontWeight: theme.type.heading.fontWeight },
   ];
   const labelStyle = [palette.value, palette.label];
-  const headingStyle = poster
-    ? palette.value
-    : !abstract && !sketch && content.design === 'classic'
-      ? { color: theme.colors.accent }
-      : palette.value;
+  const headingStyle = palette.accent ? [palette.value, { color: palette.accent }] : palette.value;
   const metric = ({ label, value }: GridMetric) => (
     <View key={label} style={{ maxWidth: '100%' }}>
       <GridSheetText
@@ -305,6 +299,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
             size={grid.cellSize}
             gap={grid.gap}
             ink={palette.value.color}
+            accent={palette.accent}
           />
         ) : gridFrame.height > 0 && poster ? (
           <View
@@ -355,6 +350,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
             cellSize={grid.cellSize}
             cellGap={grid.gap}
             accessibilityLabel=""
+            cellColors={palette.cellColors}
             monochromeInk={abstract ? palette.value.color : undefined}
           />
         ) : null}

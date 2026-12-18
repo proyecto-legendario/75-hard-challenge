@@ -25,6 +25,7 @@ export function HeatmapGrid({
   cellGap,
   accessibilityLabel,
   monochromeInk,
+  cellColors,
 }: {
   cells: readonly HeatmapCell[];
   columns?: number;
@@ -33,8 +34,10 @@ export function HeatmapGrid({
   cellGap?: number;
   accessibilityLabel: string;
   monochromeInk?: string;
+  cellColors?: ColorTokens;
 }) {
   const theme = useTheme();
+  const colors = cellColors ?? theme.colors;
   const gap = cellGap ?? theme.sizes.heatGap;
   const [width, setWidth] = useState(0);
   const size =
@@ -57,7 +60,7 @@ export function HeatmapGrid({
       }}
     >
       {cells.map((cell) => {
-        const bg = theme.colors[HEAT_COLOR[cell.status]];
+        const bg = colors[HEAT_COLOR[cell.status]];
         return (
           <View
             key={cell.dayKey}
@@ -70,7 +73,7 @@ export function HeatmapGrid({
                   ? monochromeInk
                   : 'transparent'
                 : cell.status === 'partial'
-                  ? theme.colors.heatUpcoming
+                  ? colors.heatUpcoming
                   : bg,
               borderWidth:
                 cell.status === 'today'
@@ -78,7 +81,7 @@ export function HeatmapGrid({
                   : monochromeInk && cell.status !== 'complete'
                     ? 1
                     : 0,
-              borderColor: monochromeInk ?? theme.colors.heatToday,
+              borderColor: monochromeInk ?? colors.heatToday,
               overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
@@ -92,7 +95,7 @@ export function HeatmapGrid({
                   right: 0,
                   bottom: 0,
                   height: '50%',
-                  backgroundColor: monochromeInk ?? theme.colors.heatPartial,
+                  backgroundColor: monochromeInk ?? colors.heatPartial,
                 }}
               />
             ) : null}
@@ -103,7 +106,7 @@ export function HeatmapGrid({
                   height: monochromeInk ? 1 : Math.max(2, size / 4),
                   transform: monochromeInk ? [{ rotate: '-45deg' }] : undefined,
                   borderRadius: size,
-                  backgroundColor: monochromeInk ?? theme.colors.surface,
+                  backgroundColor: monochromeInk ?? colors.surface,
                 }}
               />
             ) : null}
