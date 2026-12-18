@@ -151,3 +151,8 @@ shortcuts save through their in-app forms.
 The iOS simulator verifies the three new actions in Shortcuts. Spoken Siri,
 Spotlight presentation, and device unlock behavior remain to be verified on
 an iPhone.
+
+### Grid share capture protection
+
+The iPhone grid share modal uses Expo capture protection. If protection cannot
+start, retry from the modal to open the composer and access PNG export.

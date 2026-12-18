@@ -1,7 +1,23 @@
 import { useFonts } from 'expo-font';
 import { router, useLocalSearchParams } from 'expo-router';
-import { createRef, useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, Pressable, ScrollView, Switch, View, useWindowDimensions } from 'react-native';
+import {
+  createRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  Switch,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } from '@/components';
 import {
@@ -53,11 +69,79 @@ type Params = {
   afterId?: string;
 };
 
+let captureOperation = Promise.resolve();
+
+export default function Share() {
+  const params = useLocalSearchParams<Params>();
+  return params.kind === 'grid' && Platform.OS === 'ios' ? (
+    <ProtectedGridShare />
+  ) : (
+    <ShareComposer />
+  );
+}
+
+function ProtectedGridShare() {
+  const { t } = useI18n();
+  const unlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
+  const captureKey = useId();
+  const [status, setStatus] = useState<'pending' | 'ready' | 'failed'>('pending');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    let release: (() => Promise<void>) | undefined;
+
+    // Keep protection while a paywall covers the modal or a dismissal gesture is in progress.
+    captureOperation = captureOperation.then(async () => {
+      if (!active) return;
+      try {
+        const { preventScreenCaptureAsync, allowScreenCaptureAsync } =
+          await import('expo-screen-capture');
+        if (!active) return;
+        release = () => allowScreenCaptureAsync(captureKey);
+        await preventScreenCaptureAsync(captureKey);
+        if (active) setStatus('ready');
+      } catch {
+        await release?.().catch(() => undefined);
+        release = undefined;
+        if (active) setStatus('failed');
+      }
+    });
+
+    return () => {
+      active = false;
+      captureOperation = captureOperation.then(() => release?.().catch(() => undefined));
+    };
+  }, [attempt, captureKey]);
+
+  if (status === 'ready') return <ShareComposer />;
+  if (status === 'pending') return <Screen>{null}</Screen>;
+
+  return (
+    <Screen>
+      <EmptyState icon="square.and.arrow.up" title={t('share.protectionUnavailable')} />
+      <Button
+        label={t('common.retry')}
+        onPress={() => {
+          setStatus('pending');
+          setAttempt((previous) => previous + 1);
+        }}
+      />
+      {!unlocked ? (
+        <Button
+          label={t('progress.unlockGridShare')}
+          onPress={() => router.push({ pathname: '/paywall' })}
+        />
+      ) : null}
+    </Screen>
+  );
+}
+
 /**
  * Share-card composer: a visible, scaled preview of the exact view that is
  * rendered to PNG for the iOS share sheet.
  */
-export default function Share() {
+function ShareComposer() {
   const params = useLocalSearchParams<Params>();
   const i18n = useI18n();
   const { t } = i18n;

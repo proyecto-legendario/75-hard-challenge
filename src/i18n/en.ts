@@ -176,7 +176,7 @@ export const en = {
   'insights.topGenres': 'Top reads',
   'insights.genreCount': 'Entries: {count}',
   'insights.noReading': 'No reading categories logged yet.',
-  'progress.unlockGridShare': 'Unlock grid sharing',
+  'progress.unlockGridShare': 'Unlock to share on social media',
   'progress.recentDays': 'Recent days',
   'progress.noClosedDays': 'Finished days show up here.',
   'progress.dayRow': 'Day {day} · {date}',
@@ -254,6 +254,7 @@ export const en = {
   // Share
   'share.title': 'Share',
   'share.action': 'Share',
+  'share.protectionUnavailable': 'Could not protect the preview',
   'share.nothing': 'Nothing to share yet.',
   'share.failed': 'Could not open the share sheet.',
   'share.previewLabel': 'Share card preview',

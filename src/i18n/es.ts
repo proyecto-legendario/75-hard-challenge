@@ -168,7 +168,7 @@ export const es: Record<MessageKey, string> = {
   'insights.topGenres': 'Top lecturas',
   'insights.genreCount': 'Registros: {count}',
   'insights.noReading': 'Aún no hay categorías de lectura registradas.',
-  'progress.unlockGridShare': 'Desbloquear el uso compartido de la cuadrícula',
+  'progress.unlockGridShare': 'Desbloquea para compartir en redes',
   'progress.recentDays': 'Días recientes',
   'progress.noClosedDays': 'Los días terminados aparecen aquí.',
   'progress.dayRow': 'Día {day} · {date}',
@@ -241,6 +241,7 @@ export const es: Record<MessageKey, string> = {
 
   'share.title': 'Compartir',
   'share.action': 'Compartir',
+  'share.protectionUnavailable': 'No se pudo proteger la vista previa',
   'share.nothing': 'Aún no hay nada que compartir.',
   'share.failed': 'No se pudo abrir el menú de compartir.',
   'share.previewLabel': 'Vista previa de la tarjeta',
