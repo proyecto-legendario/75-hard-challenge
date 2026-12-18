@@ -66,9 +66,16 @@ export interface ExerciseInput {
   dayKey: DayKey;
   activity: ExerciseActivity;
   minutes: number;
+  /**
+   * Workout task the entry counts toward, or null for none. On an edit,
+   * undefined keeps the current link. Apple Health imports get theirs from
+   * `linkHealthTasks`.
+   */
+  taskId?: string | null;
 }
 
 export interface ExerciseRecord extends BaseRecord, ExerciseInput {
+  taskId: string | null;
   healthId: string | null;
   startedAt: number | null;
 }
@@ -79,6 +86,8 @@ export interface ExerciseRepository {
   importWorkouts(
     entries: readonly (ExerciseInput & { healthId: string; startedAt: number })[],
   ): Promise<void>;
+  /** Sets the workout task each Apple Health import counts toward (null: none). */
+  linkHealthTasks(links: readonly { healthId: string; taskId: string | null }[]): Promise<void>;
   remove(id: string): Promise<void>;
 }
 

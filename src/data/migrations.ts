@@ -123,6 +123,11 @@ CREATE INDEX exercise_entries_day ON exercise_entries(day_key);
     name: 'daily check-in receipts',
     sql: `CREATE TABLE daily_check_in_receipts (${common});`,
   },
+  {
+    version: 6,
+    name: 'exercise entries linked to a workout task',
+    sql: `ALTER TABLE exercise_entries ADD COLUMN task_id TEXT;`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;

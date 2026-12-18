@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { ActionSheetIOS, Alert, View } from 'react-native';
 
 import { ChecklistItem, Section, Text } from '@/components';
@@ -12,7 +12,10 @@ import { nowMs } from '@/services/clock';
 import { photoUri, pickPhoto } from '@/services/photos';
 import { useAppStore, type ActionResult } from '@/state/appStore';
 
+import { ExerciseTaskLog } from './ExerciseDay';
+import { isWorkoutTask, taskExerciseEntries } from './exerciseLog';
 import { MaterialList } from './MaterialList';
+import { summarize } from './summarize';
 import { useActionFeedback } from './useActionFeedback';
 
 export { useActionFeedback } from './useActionFeedback';
@@ -97,13 +100,11 @@ export function DayChecklist({
   day,
   logs,
   editable,
-  exerciseSection,
 }: {
   tasks: readonly TaskDefinition[];
   day: DayEvaluation | null;
   logs: readonly TaskLogRecord[];
   editable: boolean;
-  exerciseSection?: ReactNode;
 }) {
   const i18n = useI18n();
   const feedback = useActionFeedback();
@@ -111,6 +112,7 @@ export function DayChecklist({
   const photos = useAppStore((s) => s.photos);
   const attempt = useAppStore((s) => s.attempt);
   const materials = useAppStore((s) => s.materials);
+  const exerciseEntries = useAppStore((s) => s.exerciseEntries);
   const toggleTask = useAppStore((s) => s.toggleTask);
   const stepCounter = useAppStore((s) => s.stepCounter);
   const toggleTimer = useAppStore((s) => s.toggleTimer);
@@ -129,7 +131,7 @@ export function DayChecklist({
     return () => clearInterval(id);
   }, [anyRunning]);
 
-  if (!day || !dayKey) return exerciseSection ?? null;
+  if (!day || !dayKey) return null;
 
   const rows = tasks.map((task) => {
     const log = logs.find(
@@ -142,26 +144,33 @@ export function DayChecklist({
         material.dayKey === dayKey &&
         material.taskId === task.id,
     );
+    const workout = isWorkoutTask(task);
+    const exercise = workout ? taskExerciseEntries(exerciseEntries, dayKey, task.id) : [];
     return {
       task,
       log,
       done,
       logged,
-      // A reading task opens its log once checked, or whenever books are logged.
+      workout,
+      exercise,
+      // Reading and workout tasks open their log once checked, or whenever
+      // something is logged under them.
       showMaterials: Boolean(task.logMaterial) && (done || logged.length > 0),
+      showExercise: workout && (done || exercise.length > 0),
     };
   });
-  const firstReadingIndex = rows.findIndex(({ showMaterials }) => showMaterials);
 
   return (
     <Section title={i18n.t('today.tasksTitle')}>
-      {rows.map(({ task, log, done, logged, showMaterials }, index) => {
+      {rows.map(({ task, log, done, logged, workout, exercise, showMaterials, showExercise }) => {
         const photo =
           task.type === 'photo' && log?.text ? photos.find((p) => p.id === log.text) : undefined;
         // Reading tasks are a plain check: no page counter on the row.
         const reading = Boolean(task.logMaterial) && task.type === 'counter';
         const detailsKey = `${dayKey}:${task.id}`;
-        const detailsOpen = showMaterials && (openDetails[detailsKey] ?? false);
+        const showDetails = showMaterials || showExercise;
+        const detailsOpen = showDetails && (openDetails[detailsKey] ?? false);
+        const detailsLabel = i18n.t(workout ? 'exercise.today' : 'reading.listLabel');
         const progress = reading
           ? undefined
           : task.type === 'counter'
@@ -182,19 +191,24 @@ export function DayChecklist({
             router.push({ pathname: '/note', params: { dayKey, taskId: task.id } });
             return;
           }
-          if (task.logMaterial && editable) setDetailsOpen(detailsKey, !done);
+          if ((task.logMaterial || workout) && editable) setDetailsOpen(detailsKey, !done);
           run(() => toggleTask(task.id, dayKey));
         };
-        const detail = task.logMaterial
-          ? logged.length
-            ? logged
-                .map((material) => material.name)
-                .join(', ')
-                .slice(0, 80)
-            : reading
-              ? undefined
-              : taskDetail(task, log, i18n, live)
-          : taskDetail(task, log, i18n, live);
+        const detail =
+          task.logMaterial && logged.length
+            ? summarize(logged.map((material) => material.name))
+            : workout && exercise.length
+              ? summarize(
+                  exercise.map(
+                    (entry) =>
+                      `${i18n.t(`exercise.${entry.activity}`)} ${i18n.t('exercise.minutes', {
+                        minutes: i18n.formatNumber(entry.minutes),
+                      })}`,
+                  ),
+                )
+              : reading
+                ? undefined
+                : taskDetail(task, log, i18n, live);
 
         return (
           <View key={task.id} style={{ gap: 8 }}>
@@ -226,24 +240,33 @@ export function DayChecklist({
                 timer: i18n.t(log?.timerStartedAt ? 'task.timerStop' : 'task.timerStart', {
                   task: title,
                 }),
-                details: i18n.t('reading.listLabel'),
+                details: detailsLabel,
               }}
               onToggleDetails={
-                showMaterials ? () => setDetailsOpen(detailsKey, !detailsOpen) : undefined
+                showDetails ? () => setDetailsOpen(detailsKey, !detailsOpen) : undefined
               }
               detailsExpanded={detailsOpen}
               details={
-                showMaterials ? (
+                showDetails ? (
                   <>
                     <Text variant="label" color="textMuted">
-                      {i18n.t('reading.listLabel')}
+                      {detailsLabel}
                     </Text>
-                    <MaterialList
-                      key={detailsKey}
-                      dayKey={dayKey}
-                      taskId={task.id}
-                      editable={editable}
-                    />
+                    {showExercise ? (
+                      <ExerciseTaskLog
+                        key={detailsKey}
+                        dayKey={dayKey}
+                        taskId={task.id}
+                        editable={editable}
+                      />
+                    ) : (
+                      <MaterialList
+                        key={detailsKey}
+                        dayKey={dayKey}
+                        taskId={task.id}
+                        editable={editable}
+                      />
+                    )}
                   </>
                 ) : undefined
               }
@@ -252,11 +275,9 @@ export function DayChecklist({
               onDecrement={() => run(() => stepCounter(task.id, dayKey, -1))}
               onTimer={() => run(() => toggleTimer(task.id, dayKey))}
             />
-            {index === firstReadingIndex ? exerciseSection : null}
           </View>
         );
       })}
-      {firstReadingIndex === -1 ? exerciseSection : null}
     </Section>
   );
 }
