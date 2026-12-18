@@ -1,6 +1,6 @@
 ---
 plan: 029-data-backup
-status: proposed
+status: in-progress
 created: 2026-12-18
 ---
 
@@ -87,17 +87,29 @@ file (D10 holds).
   everything through the existing boot path.
 - Strings in `en.ts` and `es.ts` (D06).
 
-## Open questions for the owner
+### Backup reminder
 
-1. **New dependency:** fflate (small, pure JS, MIT) for ZIP. The alternative is
-   a native zip module (adds native code and a prebuild) or a custom
-   container format (no dependency, but not openable by the user).
-   Recommended: fflate.
-2. **Replace only?** Recommended: yes. Merge is a much larger feature.
-3. **Health off after restore?** Recommended: yes, as above.
-4. **Backup reminder?** An optional monthly nudge ("Back up your
-   progress") through the existing reminder system. Recommended: not in
-   this plan; revisit after the first version ships.
+- **When:** 30 days after the last backup at 10:00 local time, or 30 days
+  after the first attempt's start if the user never backed up. An overdue
+  date rolls forward in 30-day steps, so it fires at most once a month and
+  never daily. Restoring sets the last backup to the backup's own date.
+- **What counts as a backup:** the share sheet closing after a backup was
+  offered. iOS does not report whether the file was actually saved, so a
+  cancelled share still counts (documented in known limitations).
+- **Scheduling:** one extra one-off notification planned by a pure helper
+  next to `planReminders` and scheduled with the other reminders. It keeps
+  its slot under the 64-pending cap and is planned whenever at least one
+  attempt exists, active or archived. Tapping it opens Settings.
+- **Settings:** a **Backup reminder** toggle (on by default) in Settings →
+  Reminders; Settings → Data shows the last backup date ("Never" before the
+  first).
+
+## Owner decisions (2026-12-18)
+
+1. **fflate** for the ZIP archive (pure JS, MIT, no native module).
+2. **Replace only:** restore replaces all data; no merge.
+3. **Apple Health off after restore**; the user re-enables it.
+4. **Include the backup reminder** in this plan (design above).
 
 ## Commit checklist
 
@@ -110,6 +122,10 @@ file (D10 holds).
       migrations on older backups, post-restore steps (reminders, widget,
       unlock check, Health off); tests for validation and rollback.
 - [ ] Onboarding "Restore from a backup" entry.
+- [ ] Backup reminder: planner helper with tests (never backed up, recent,
+      overdue roll-forward, disabled, no attempts, reserved slot under the
+      cap), scheduling, toggle in Settings → Reminders, last backup date in
+      Settings → Data.
 - [ ] English and Spanish strings.
 - [ ] `npm run check` passes; native compile check.
 - [ ] Verify on the simulator: back up with photos and two attempts, wipe
