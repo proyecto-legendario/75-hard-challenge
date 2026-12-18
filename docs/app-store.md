@@ -91,8 +91,13 @@ off the device in a way the developer or partners can access. Hardline:
 2. App → Monetization → In-App Purchases → **Non-Consumable**.
    - Product ID: `iap.productId` in `src/config/product.json`
      (default `com.legendario.hardline.lifetime`).
-   - Reference name: Lifetime unlock. Price: pick a tier (config holds a
-     reference value only; the app shows StoreKit's localized price).
+   - Reference name: Lifetime unlock.
+   - Price: **US$9.99 tier** — owner decision 2026-12-17. The config's
+     `iap.referencePriceUSD` holds the reference value only; the app
+     shows StoreKit's localized price.
+   - Payment path: **StoreKit only.** Stripe/MercadoPago/Apple Pay are
+     out — 3.1.1 bans non-IAP digital checkout in-app, and D10 bans the
+     backend a web checkout would need to unlock the app.
    - Localizations (EN/ES display name + description), review screenshot of
      `/paywall`.
 3. Submit the IAP **with** the first app version.

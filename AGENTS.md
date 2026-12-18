@@ -8,8 +8,8 @@ this repo are in English (D03).
 **Active plan:** [`019`](./docs/plans/019-reading-pages-counter.md)
 (reading-log pages feed the day counter), in progress. Plan
 [`013`](./docs/plans/013-grid-share-paywall.md)
-(grid-share-only paywall per D14, superseding proposed 008), in
-progress. Plan
+(grid-share-only paywall per D14, superseding proposed 008) is done —
+StoreKit sanity verified with the mock store, price set at US$9.99. Plan
 [`011`](./docs/plans/011-reading-log.md)
 (reading log per task and day), in progress. Plan
 [`011`](./docs/plans/011-hardline-webpage.md) (marketing repo
