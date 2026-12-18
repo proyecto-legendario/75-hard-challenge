@@ -1,6 +1,9 @@
-# Plan 020 — Focused App Intents
+---
+plan: 020-focused-app-intents
+status: done
+---
 
-**Status:** done
+# Plan 020 — Focused App Intents
 
 Hardline already ships a guided Siri check-in and widget links for logging
 reading and exercise. Add three standalone actions that cover a common status

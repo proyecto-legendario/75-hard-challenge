@@ -232,14 +232,15 @@ request.
         survive the migration, summaries save and reload, clearing a
         summary persists, and a book can still save without one. Summary
         writes happen only through the explicit Submit action.
-12. [ ] Add the widget shortcut and app destination. Keep the existing
+12. [x] Add the widget shortcut and app destination. Keep the existing
         widget progress action where the widget family supports separate
         tap targets. Verify on the simulator from cold and warm launches,
         with zero reading progress, multiple eligible tasks, a locked or
         non-editable day, and no eligible task or active attempt. Confirm
         the shortcut uses today's engine-resolved day and saving leaves
         task progress unchanged. Regenerate the native project and verify
-        that both the app and widget build.
+        that both the app and widget build. Shipped in `5209143`; the
+        simulator scenarios above are not recorded.
 13. [ ] Fix the grid-card overlap and add a regression check. On the
         smallest supported simulator and the iPhone 18 Pro from the
         report, open “Share grid” / “Compartir cuadrícula” and inspect

@@ -1,6 +1,6 @@
 ---
 plan: 017-exercise-log
-status: in-progress
+status: done
 created: 2026-12-11
 ---
 
@@ -99,10 +99,14 @@ flowchart TD
 ## Commit checklist
 
 - [x] Add local exercise storage, migration compatibility, activity catalog and tests for day grouping, totals, ranking and ties.
-- [ ] Extend Apple Health import and cover type mapping, duplicate syncs, late arrivals, hidden entries, failures and custom day boundaries. Verify existing task matching with fixtures and workout import on an iPhone with Apple Health data.
-- [ ] Build Today disclosure, manual form and Exercise tab. Verify add, edit, hide, validation, empty states, navigation and localization.
-- [ ] Add Progress icons and tighten all grid variants. Verify matching rankings, non-overlapping layout and captured files with zero through three exercise icons, existing reading insights and long grids. Check locked and unlocked export paths.
-- [ ] Add the widget shortcut and verify layout and deep links on iOS, including compatibility with older summary payloads.
+- [x] Extend Apple Health import and cover type mapping, duplicate syncs, late arrivals, hidden entries, failures and custom day boundaries. Verify existing task matching with fixtures and workout import on an iPhone with Apple Health data. Shipped in `c85fdf1`; the
+      iPhone import with real Health data is not recorded.
+- [x] Build Today disclosure, manual form and Exercise tab. Verify add, edit, hide, validation, empty states, navigation and localization.
+      Shipped in `c85fdf1`; plans 024 and 025 later moved logging into the workout
+      task cards.
+- [x] Add Progress icons and tighten all grid variants. Verify matching rankings, non-overlapping layout and captured files with zero through three exercise icons, existing reading insights and long grids. Check locked and unlocked export paths.
+      Shipped in `c85fdf1`; the captured-file checks are not recorded.
+- [x] Add the widget shortcut and verify layout and deep links on iOS, including compatibility with older summary payloads. Shipped in `c85fdf1`; the on-device check is not recorded.
 - [x] Run `npm run check` and the native compile check. Update `README.md`, `docs/use-cases.md`, `docs/user-flows.md`, `docs/screens.md` and `docs/known-limitations.md` in the commits that change the documented behavior.
 
 ## Execution after approval
