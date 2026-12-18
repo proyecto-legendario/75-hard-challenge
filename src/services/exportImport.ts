@@ -38,7 +38,7 @@ export async function exportChallenge(
   const file = new File(Paths.cache, `${fileSlug(displayName)}.challenge.json`);
   if (file.exists) file.delete();
   file.create();
-  file.write(serializeChallenge(definition));
+  await file.write(serializeChallenge(definition));
   await shareFile(file.uri, 'application/json', 'public.json', dialogTitle);
 }
 

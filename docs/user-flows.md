@@ -210,3 +210,23 @@ Run **Log Reading** or **Log Workout** to bring Hardline to the foreground.
 The native module holds the last requested form. Once setup, store hydration,
 and navigation are ready, the Expo scene takes the destination and opens
 `/reading/add` or `/exercise/add`. The user completes and saves the form.
+
+## F18 — Back up and restore all data
+
+1. Settings → Data → **Back up data** builds
+   `hardline-backup-YYYY-MM-DD.zip` (database snapshot plus photos) and
+   opens the share sheet. Save it to Files or iCloud Drive, or AirDrop it.
+   The row then shows the last backup date.
+2. On a new install, onboarding's first step offers **Restore from a
+   backup**; an existing install uses Settings → Data → **Restore from
+   backup**. Pick the file in the document picker.
+3. Hardline validates the file before changing anything. A damaged file, a
+   file from a newer version of Hardline or an oversized file shows a
+   message and stops.
+4. A confirmation names the backup date and its attempts, logged tasks and
+   photos, and warns that all current data is replaced. **Replace** swaps
+   the data in one transaction; on failure nothing changes.
+5. After a restore, Apple Health is off (this install has no permission
+   yet), reminders and the widget are rebuilt, and onboarding is skipped.
+6. If the user has not backed up in 30 days, a reminder at 10:00 suggests a
+   backup; tapping it opens Settings. Turn it off in Settings → Reminders.

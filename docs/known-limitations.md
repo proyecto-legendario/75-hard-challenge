@@ -108,6 +108,25 @@ described in the README.
     second fails the entry survives with a stale counter until the next
     edit.
 
+## Backup and restore
+
+Offloading Hardline (Settings → General → iPhone Storage → Offload App, or
+the automatic **Offload Unused Apps**) keeps all data, and Quick Start or a
+device backup restore moves it to a new iPhone. **Deleting** the app deletes
+everything except the purchase; only a backup file the user saved can bring
+the data back. Recommend offloading over deleting.
+
+The backup ZIP is not encrypted and holds personal data and photos; it goes
+only where the user sends it. The whole archive is read into memory, so
+restore refuses files over 512 MB. iOS does not report whether the share
+sheet actually saved the file, so closing the sheet counts as a backup for
+the last-backup date and the reminder. The share sheet keeps a temporary copy
+in the app's own cache until iOS clears it. Restore replaces all data (no
+merge) and turns Apple Health off until the user re-enables it. The monthly
+reminder rolls forward in 30-day steps from the last backup, or from the
+first attempt's start before any backup, and is only planned while at least
+one attempt exists.
+
 ## Exercise log
 
 Apple Health reports read authorization indirectly. An empty import can mean

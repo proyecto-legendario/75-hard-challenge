@@ -73,6 +73,7 @@ flowchart LR
     UC15["UC-15 Apple Health"]
     UC16["UC-16 Widgets"]
     UC17["UC-17 Appearance and language"]
+    UC26["UC-26 Back up and restore"]
   end
 
   subgraph S_buy["Purchase"]
@@ -106,6 +107,7 @@ flowchart LR
   UC15 --> TODAY & SETTINGS & HEALTH
   UC16 --> WIDGET
   UC17 --> SETTINGS & APPEARANCE
+  UC26 --> SETTINGS & ONB & REMINDERS
   UC18 --> ONB & TODAY & PAYWALL
   UC19 --> PAYWALL & SETTINGS
   UC20 --> TODAY & PAYWALL & CHALLENGES
@@ -176,6 +178,11 @@ flowchart LR
 - **UC-16 Widgets** — The small Home Screen widget shows day and task progress.
   The medium shows four weeks of day marks, pending tasks, and shortcuts to
   log reading and workouts. Lock Screen families show compact day progress.
+- **UC-26 Back up and restore** — Settings → Data saves every challenge,
+  attempt, log, note, reading and exercise entry, and photo as one ZIP file
+  through the share sheet. Restore from Settings, or from onboarding after a
+  reinstall, replaces all data after a confirmation. A monthly reminder
+  nudges users who have not backed up in 30 days.
 - **UC-17 Appearance and language** — Three theme presets, light/dark/system,
   English or Spanish.
 

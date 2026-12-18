@@ -5,8 +5,10 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plans:** [`018`](./docs/plans/018-siri-daily-check-in.md)
-(Siri daily check-in) has the only open build work; its prototype shipped.
+**Active plans:** [`029`](./docs/plans/029-data-backup.md) (back up and
+restore all data) is being built.
+[`018`](./docs/plans/018-siri-daily-check-in.md) (Siri daily check-in) has
+the only other open build work; its prototype shipped.
 [`028`](./docs/plans/028-ember-app-design.md) (Ember app design),
 [`027`](./docs/plans/027-ember-share-grids.md),
 [`026`](./docs/plans/026-grid-share-poster-themes.md),

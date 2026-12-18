@@ -1,6 +1,6 @@
 # Hardline privacy policy
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-18_
 
 Hardline is a habit and challenge tracker that works entirely on your
 iPhone.
@@ -18,9 +18,10 @@ whether you bought the unlock are stored in the iOS Keychain on your device.
 device to mark workout tasks as done. It never writes health data and never
 sends health data anywhere.
 
-**Sharing:** images and challenge files leave your device only when you
-choose to share them through the iOS share sheet, and go only where you send
-them.
+**Sharing:** images, challenge files and backup files leave your device only
+when you choose to share them through the iOS share sheet, and go only where
+you send them. A backup file holds all your Hardline data, including photos,
+and is not encrypted: keep it somewhere private.
 
 **Purchases:** payments are processed by Apple. We do not see your payment
 details.
@@ -30,5 +31,6 @@ advertising SDKs.
 
 **Deleting your data:** delete the app. This removes all app data; your
 purchase record may remain in the iOS Keychain until you reset your device.
+Backup files you saved stay where you saved them until you delete them.
 
 **Contact:** _add a support email before publishing._
