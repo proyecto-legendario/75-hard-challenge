@@ -3,7 +3,7 @@
 A fully local iPhone app for the [75 Hard](https://75hard.com) challenge and
 challenges like it. Pick a challenge and a difficulty, tick off a daily
 checklist, and keep the streak. No account, no server, no tracking. Free
-for a 10-day trial, then a one-time purchase.
+forever; a one-time purchase unlocks sharing your progress grid.
 
 - **Built-in challenges:** 75 Hard, 75 Medium, 75 Soft — plain JSON data in
   `src/challenges/templates/`, run by the same engine as custom challenges.
@@ -11,10 +11,20 @@ for a 10-day trial, then a one-time purchase.
   (3 forgiven misses, then a 7-day setback), Soft (80 % of tasks counts the
   day, no resets). Custom challenges set their own rules.
 - **Custom day end** (D11): your day can end anywhere from 21:00 to 06:00;
-  streaks, resets, reminders, widgets and the trial follow it.
-- Progress photos with before/after, shareable milestone and grid cards,
-  reminders, Apple Health workouts, home and lock screen widgets, challenge
+  streaks, resets, reminders and widgets follow it.
+- Progress photos with before/after, book reading log with summaries and a
+  Reading tab and widget add shortcut; logged pages add to the day's
+  reading counter. Progress and attempt history show reading categories,
+  pages logged, and water averages. Share milestone cards
+  or choose Classic, black-background Recap, or a transparent grid with
+  white or black text for grid sharing. Swipe vertically to switch between
+  Original, Abstract, and Sketch sets, and horizontally to browse designs
+  within a set.
+- Reminders,
+  Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.
+- App Shortcuts for checking today's progress and opening the reading and
+  workout entry forms. Guided daily check-in opens Hardline for review.
 
 ## Quick start
 
@@ -26,7 +36,7 @@ build setup and troubleshooting:
 
 ```bash
 npm install
-npm run check          # typecheck + lint + format check + 202 unit tests
+npm run check          # typecheck + lint + format check + 237 unit tests
 npx expo run:ios       # prebuild, pod install, build and launch on a simulator
 npm start              # dev server for an installed dev build
 ```
@@ -58,7 +68,7 @@ HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
    `npx eas-cli@latest build --profile development --platform ios`.
 4. Start the dev server with `npm start` and open the app.
 
-To change bundle id, app group, name, trial length or product id, edit
+To change bundle id, app group, name or product id, edit
 **`src/config/product.json`** — both `app.config.ts` and the app read it. The
 widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
 
@@ -67,12 +77,14 @@ widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
 The unlock is a **non-consumable** product created in App Store Connect with
 the id in `src/config/product.json` (`iap.productId`). Full steps, sandbox
 testing and review notes: [`docs/app-store.md`](./docs/app-store.md). In a
-dev build you can bypass the store with `EXPO_PUBLIC_MOCK_STORE=1 npm start`.
+dev build, run `EXPO_PUBLIC_MOCK_STORE=1 npm start` and select the
+purchase marked `(dev)` to unlock grid sharing without a charge. See the
+[simulator steps](docs/plans/015-grid-share-designs.md#test-grid-sharing-on-the-ios-simulator).
 
 ### Dev tools
 
 In dev builds, Settings → Developer tools can shift the app clock (±hours,
-±days), simulate trial expiry, restart the trial, seed 20 days of demo
+±days), seed 20 days of demo
 history, and wipe all data. The screen and every action are disabled when
 `__DEV__` is false (production builds).
 
@@ -128,15 +140,18 @@ dayEndMinutes})` returns day states, streaks, reset events, attempt status
   Apple Health (`HealthProvider` interface + pure matcher), photos, share
   images, export/import, widget summary, clock (dev offset), haptics.
 - **Entitlement** (`src/entitlement/`): pure state machine
-  (`trial_active` / `trial_expired` / `purchased`), Keychain storage,
+  (`free` / `purchased`), Keychain storage,
   `PurchaseProvider` interface with a StoreKit (expo-iap) implementation.
   `isUnlocked(feature)` (via `useUnlocked` / `useGate`) is the only gate;
-  history, sharing and export are never gated.
+  it gates only the grid share — everything else is free.
 - **State** (`src/state/appStore.ts`): Zustand store hydrated from
   repositories. Every write: repository → reload → engine → side effects
   (widget summary, reminder schedule, completion archiving).
 - **Widgets** (`targets/widget/`): SwiftUI WidgetKit extension reading a
   compact JSON summary from the App Group; never the database.
+- **App Intents** (`modules/daily-check-in/ios/`): Swift actions published
+  through Expo prebuild. Progress reads the widget summary. App Intents
+  that open entry forms pass a fixed destination to the Expo router.
 - **Network**: none except StoreKit. No analytics, no backend.
 
 The design record — file structure, SQLite schema, challenge JSON schema and
@@ -146,15 +161,15 @@ the entitlement state machine — is in
 
 ## Tests
 
-`npm test` runs 202 tests:
+`npm test` runs 237 tests:
 
 - **Engine**: day keys across DST (spring gap, fall repeat), custom day end
   crossing midnight and 22:00 ends, every difficulty mode, grace/rollback/
   restart, backfill, opening the app after several days, clock set ahead
   and back, timezone moves west and across the date line, completion and
   final-day states.
-- **Entitlement**: trial countdown, notice window, exact expiry, day-boundary
-  alignment, purchase, clock rollback, reinstall.
+- **Entitlement**: free by default, purchase persists, reinstall,
+  grid-share gate on/off.
 - **Schema**: templates, validation errors, newer-version rejection,
   round-trip export.
 - **Data**: real migrations and repository SQL against `node:sqlite`.
@@ -174,7 +189,7 @@ answer: **Data Not Collected**. Details and the privacy policy to host:
 See [`docs/known-limitations.md`](./docs/known-limitations.md). In short:
 the app builds with Xcode 26 and launches on the iOS simulator; StoreKit,
 HealthKit, notifications and widgets still need a device pass, and a few
-product trade-offs (date-line travel, trial expiry during a Hard attempt,
+product trade-offs (date-line travel,
 on-device purchase trust) are documented with their mitigations.
 
 ## Documentation layout
@@ -212,3 +227,37 @@ English and Spanish (D06).
 - Full setup and portability notes: [`.opencode/README.md`](./.opencode/README.md).
 - Repo rules for agents: [`AGENTS.md`](./AGENTS.md). `CLAUDE.md` imports it,
   so Claude Code follows the same rules.
+
+The Exercise tab groups manual entries and Apple Health workouts by logical day
+and shows the daily minutes. Add an activity from a workout task's drawer in
+Today, or from the Exercise tab or medium widget, where a Task field files it
+under a workout task. Apple Health workouts appear under the task they
+checked off.
+Progress and shared progress grids show the three activity types with the most
+logged minutes in the attempt.
+
+### Test daily check-in on iOS
+
+Start an active challenge in a development build. In Developer Tools, choose
+**Test daily check-in** to queue an addition of two units to the first counter
+through the native inbox. Review the value, change the amount, then save and
+check Today. In Apple Shortcuts, use **Review Daily Check-in** to test the
+system entry point with a checklist task. See [plan 018](docs/plans/018-siri-daily-check-in.md)
+for device and voice coverage.
+
+### Use App Shortcuts on iOS
+
+Open Hardline once to complete setup and publish progress, then find
+**Hardline** in Apple Shortcuts. App Shortcuts have English and Spanish
+titles and Siri phrases.
+
+- **Check Progress** reports today's challenge day and the completed and
+  total required tasks without bringing Hardline to the foreground. If the
+  saved summary has expired, open Hardline to refresh it.
+- **Log Reading** opens the reading form for the current logical day.
+  Choose an eligible reading task if prompted, then submit the entry.
+- **Log Workout** opens the manual workout form. Choose an activity, enter
+  minutes, and save. The form defaults to the current logical day.
+
+See [plan 020](docs/plans/020-focused-app-intents.md) for the App Intents
+architecture and validation scope.

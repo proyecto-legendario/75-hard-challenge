@@ -1,6 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
+import { parseDayKey, toDayKey, type DayKey } from '@/engine/dayKey';
 import { hapticTap } from '@/services/haptics';
 import { useTheme, type ColorTokens } from '@/theme';
 
@@ -196,6 +197,52 @@ export function TimeField({
   );
 }
 
+/** Compact iOS date picker for a logical day key. */
+export function DateField({
+  label,
+  dayKey,
+  latestDay,
+  onChange,
+}: {
+  label: string;
+  dayKey: DayKey;
+  latestDay: DayKey;
+  onChange: (day: DayKey) => void;
+}) {
+  const theme = useTheme();
+  const asDate = (key: DayKey) => {
+    const { year, month, day } = parseDayKey(key);
+    return new Date(year, month - 1, day, 12);
+  };
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: theme.space.md,
+        minHeight: theme.sizes.hitTarget,
+      }}
+    >
+      <Text variant="body" style={{ flex: 1 }}>
+        {label}
+      </Text>
+      <DateTimePicker
+        accessibilityLabel={label}
+        value={asDate(dayKey)}
+        maximumDate={asDate(latestDay)}
+        mode="date"
+        display="compact"
+        accentColor={theme.colors.accent}
+        themeVariant={theme.isDark ? 'dark' : 'light'}
+        onChange={(_, d) => {
+          if (d) onChange(toDayKey(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+        }}
+      />
+    </View>
+  );
+}
+
 export function Pill({
   label,
   tone = 'accentMuted',
@@ -255,7 +302,7 @@ export function Stat({
   );
 }
 
-/** Calm, non-blocking notice (trial days left, clock warnings, locked state). */
+/** Calm, non-blocking notice (clock warnings, purchase state). */
 export function Banner({
   icon,
   title,

@@ -17,7 +17,7 @@ export default function TabsLayout() {
           backgroundColor: theme.colors.background,
           borderTopColor: theme.colors.border,
         },
-        tabBarLabelStyle: theme.type.caption,
+        tabBarShowLabel: false,
       }}
     >
       <Tabs.Screen
@@ -44,6 +44,24 @@ export default function TabsLayout() {
           title: t('tabs.photos'),
           tabBarIcon: ({ focused }) => (
             <Icon name="photo.stack.fill" color={focused ? 'accent' : 'textSubtle'} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="library"
+        options={{
+          title: t('tabs.library'),
+          tabBarIcon: ({ focused }) => (
+            <Icon name="book.closed.fill" color={focused ? 'accent' : 'textSubtle'} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="exercise"
+        options={{
+          title: t('exercise.title'),
+          tabBarIcon: ({ focused }) => (
+            <Icon name="figure.mixed.cardio" color={focused ? 'accent' : 'textSubtle'} />
           ),
         }}
       />

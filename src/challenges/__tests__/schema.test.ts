@@ -94,6 +94,11 @@ describe('parseChallengeDefinition', () => {
       'bad-difficulty',
     ],
     ['missing default difficulty', { defaultDifficultyId: 'nope' }, 'bad-default-difficulty'],
+    [
+      'non-boolean logMaterial',
+      { tasks: [{ id: 'x', type: 'checkbox', title: 'x', logMaterial: 'yes' }] },
+      'bad-task',
+    ],
   ])('rejects %s', (_label, patch, code) => {
     const r = parseChallengeDefinition({ ...valid, ...patch });
     expect(r.ok).toBe(false);
@@ -104,6 +109,19 @@ describe('parseChallengeDefinition', () => {
     expect(parseChallengeDefinition({ ...valid, name: { en: 'A', es: 'B' } }).ok).toBe(true);
     expect(parseChallengeDefinition({ ...valid, name: { english: 'A' } }).ok).toBe(false);
     expect(parseChallengeDefinition({ ...valid, name: {} }).ok).toBe(false);
+  });
+
+  it('preserves logMaterial on tasks and round-trips through export', () => {
+    const withLog = {
+      ...valid,
+      tasks: [{ id: 'read', type: 'counter', title: 'Read', target: 10, logMaterial: true }],
+    };
+    const r = parseChallengeDefinition(withLog);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.definition.tasks[0]?.logMaterial).toBe(true);
+    const again = parseChallengeDefinition(JSON.parse(serializeChallenge(r.definition)));
+    expect(again).toEqual(r);
   });
 });
 
@@ -150,5 +168,12 @@ describe('built-in templates', () => {
 
   it('falls back to the default difficulty', () => {
     expect(findDifficulty(BUILTIN_TEMPLATES[1]!, 'missing').id).toBe('medium');
+  });
+
+  it('enables logMaterial on the reading task of all built-in templates', () => {
+    for (const t of BUILTIN_TEMPLATES) {
+      const reading = t.tasks.find((task) => task.id === 'reading');
+      expect(reading?.logMaterial).toBe(true);
+    }
   });
 });

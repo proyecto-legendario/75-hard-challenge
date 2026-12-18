@@ -1,6 +1,6 @@
 /**
  * The app's single source of "now". Dev builds can shift it (dev tools →
- * change date) to exercise day boundaries and trial expiry; production builds
+ * change date) to exercise day boundaries; production builds
  * always use the device clock.
  */
 let devOffsetMs = 0;

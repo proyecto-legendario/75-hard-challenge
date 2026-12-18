@@ -1,3 +1,4 @@
+import type { ExerciseActivity } from '@/features/exerciseLog';
 import type { DayKey } from '@/engine/dayKey';
 import type { ChallengeDefinition, DifficultyRules } from '@/engine/types';
 
@@ -61,6 +62,46 @@ export interface PhotoRecord extends BaseRecord {
   height: number;
 }
 
+export interface ExerciseInput {
+  dayKey: DayKey;
+  activity: ExerciseActivity;
+  minutes: number;
+  /**
+   * Workout task the entry counts toward, or null for none. On an edit,
+   * undefined keeps the current link. Apple Health imports get theirs from
+   * `linkHealthTasks`.
+   */
+  taskId?: string | null;
+}
+
+export interface ExerciseRecord extends BaseRecord, ExerciseInput {
+  taskId: string | null;
+  healthId: string | null;
+  startedAt: number | null;
+}
+
+export interface ExerciseRepository {
+  list(): Promise<ExerciseRecord[]>;
+  save(input: ExerciseInput & { id?: string }): Promise<void>;
+  importWorkouts(
+    entries: readonly (ExerciseInput & { healthId: string; startedAt: number })[],
+  ): Promise<void>;
+  /** Sets the workout task each Apple Health import counts toward (null: none). */
+  linkHealthTasks(links: readonly { healthId: string; taskId: string | null }[]): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+export interface MaterialRecord extends BaseRecord {
+  attemptId: string;
+  dayKey: DayKey;
+  taskId: string;
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary: string | null;
+}
+
 export type ReminderKind = 'task' | 'end_of_day';
 
 export interface ReminderRecord extends BaseRecord {
@@ -119,7 +160,20 @@ export interface LogUpsert {
   timerStartedAt?: number | null;
 }
 
+export interface ReviewedTaskValue {
+  taskId: string;
+  previous: number;
+  proposed: number;
+}
+
 export interface LogRepository {
+  applyCheckIn(
+    requestId: string,
+    attemptId: string,
+    dayKey: DayKey,
+    values: readonly ReviewedTaskValue[],
+  ): Promise<'saved' | 'replayed' | 'stale'>;
+  hasCheckIn(requestId: string): Promise<boolean>;
   listForAttempt(attemptId: string): Promise<TaskLogRecord[]>;
   upsert(input: LogUpsert): Promise<TaskLogRecord>;
 }
@@ -145,6 +199,32 @@ export interface PhotoRepository {
   remove(id: string): Promise<void>;
 }
 
+export interface NewMaterial {
+  attemptId: string;
+  dayKey: DayKey;
+  taskId: string;
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary?: string | null;
+}
+
+export interface MaterialUpdate {
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary?: string | null;
+}
+
+export interface MaterialRepository {
+  listAll(): Promise<MaterialRecord[]>;
+  create(input: NewMaterial): Promise<MaterialRecord>;
+  update(id: string, input: MaterialUpdate): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export interface ReminderUpsert {
   kind: ReminderKind;
   taskId: string | null;
@@ -165,6 +245,8 @@ export interface Repositories {
   logs: LogRepository;
   notes: NoteRepository;
   photos: PhotoRepository;
+  materials: MaterialRepository;
+  exercise: ExerciseRepository;
   reminders: ReminderRepository;
   /** Dev tools / reset: soft-deletes nothing, wipes everything. */
   wipeAll(): Promise<void>;

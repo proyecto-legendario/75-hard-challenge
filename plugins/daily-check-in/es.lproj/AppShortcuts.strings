@@ -1,0 +1,5 @@
+"Log my day in ${applicationName}" = "Registra mi día en ${applicationName}";
+"Update my day in ${applicationName}" = "Actualiza mi día en ${applicationName}";
+"Check my progress in ${applicationName}" = "Consulta mi progreso en ${applicationName}";
+"Log reading in ${applicationName}" = "Registra mi lectura en ${applicationName}";
+"Log a workout in ${applicationName}" = "Registra un entrenamiento en ${applicationName}";

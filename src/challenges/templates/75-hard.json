@@ -74,7 +74,8 @@
       "unit": {
         "en": "pages",
         "es": "páginas"
-      }
+      },
+      "logMaterial": true
     },
     {
       "id": "photo",

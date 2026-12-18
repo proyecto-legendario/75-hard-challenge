@@ -21,8 +21,7 @@ flowchart LR
     S2 --> S3["3 · start day + day end"]
     S3 --> S4["4 · reminders"]
   end
-  S4 -->|unlocked| TODAY["/today — Day 1"]
-  S4 -.trial expired.-> PAYWALL["/paywall (reason: locked)"]
+  S4 -->|always| TODAY["/today — Day 1"]
 ```
 
 ## F2 — Daily check-in (`/today`)
@@ -30,12 +29,14 @@ flowchart LR
 1. Header: challenge · attempt number, date, progress ring with day number,
    streak, tasks done, grace days left (when the rules allow misses).
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
-   photo opens camera or library; note opens `/note`. Check-ins and the
-   note are gated after trial expiry; nothing else on the screen is.
+   photo opens camera or library; note opens `/note`. Tasks with
+   `logMaterial: true` show as a plain check (no page counter); checking one
+   opens its reading log inside the task card. Workout tasks (bound to Apple
+   Health workouts) work the same way with an exercise log.
+   Everything on the screen is free.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
-4. Trial banner shows days left; inside the last 3 days the paywall opens
-   once a day (dismissible). A warning banner appears when the device
+4. A warning banner appears when the device
    clock moved; a failed attempt shows the restart card instead.
 
 ## F3 — Missed day and restart (`/restart`)
@@ -53,7 +54,6 @@ flowchart LR
   RESTART -->|backfill| DAY["/day/[dayKey]"]
   RESTART -->|adjust| CHALLENGES["/challenges"]
   RESTART -->|Day 1 today or tomorrow| AGAIN["/today — new attempt"]
-  RESTART -.gate: startAttempt.-> PAYWALL["/paywall (reason: locked)"]
 ```
 
 ## F4 — Progress (`/progress`)
@@ -61,6 +61,9 @@ flowchart LR
 Heatmap of the attempt (complete / partial / missed / upcoming, with shapes
 as well as colors), stats, milestone and grid share buttons, the last seven
 days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
+Progress and attempt detail show the top three logged reading categories,
+average water per day with a water entry, and total pages below the category
+list when both are available.
 
 ## F5 — Photos (`/photos`)
 
@@ -69,8 +72,11 @@ delete); "Compare" → `/photos/compare` (pick before/after → share).
 
 ## F6 — Share (`/share`)
 
-Preview of the exact card (milestone, grid, photo or compare), then the iOS
-share sheet. Nothing leaves the device otherwise.
+Preview the card (milestone, grid, photo or compare), then open the iOS
+share sheet. Grid sharing offers Classic, black-background Recap, and two
+transparent designs with white or black text. Both export a transparent
+portrait PNG or a composite with a photo chosen on the device. Swipe the
+preview to change designs and tap Share to export the current card.
 
 ## F7 — Challenges (`/challenges`)
 
@@ -81,28 +87,26 @@ Import → document picker → validated → added.
 
 ```mermaid
 flowchart LR
-  LIB["/challenges"] -->|Start, gate: startAttempt| START["/challenges/start (modal)"]
-  LIB -->|create, edit, duplicate, gate: createChallenge| EDIT["/challenges/edit (modal)"]
+  LIB["/challenges"] -->|Start| START["/challenges/start (modal)"]
+  LIB -->|create, edit, duplicate| EDIT["/challenges/edit (modal)"]
   START -->|success| TODAY["/today (stack popped)"]
   START -->|active attempt| WARN["Banner: it will be archived"]
-  LIB -.locked.-> PAYWALL["/paywall (reason: locked)"]
 ```
 
 ## F8 — Paywall (`/paywall`)
 
-Opened from the trial banner, the once-a-day notice, Settings, or any gated
-action. Shows the StoreKit price, a plain one-time-purchase explanation,
-Restore, and "Not now". After purchase: thank-you state.
+Free users can choose a design in the grid composer. The unlock button
+opens the purchase form. Return from the form to the selected attempt,
+design, and photo, then tap Share once unlocked. Settings can also open
+the paywall.
 
 ```mermaid
 flowchart LR
-  BANNER["Trial banner (/today)"]
-  NOTICE["Once-a-day notice (root layout)"]
-  GATED["A locked action (any screen)"]
-  SETTINGSROW["Settings purchase row"]
-  BANNER & NOTICE & GATED & SETTINGSROW --> PAYWALL["/paywall (modal)"]
-  PAYWALL -->|purchased| DONE["Thank-you, Done"]
-  PAYWALL -->|Not now| BACK["Back — everything read stays"]
+  PREVIEW["Grid preview and design picker"] -->|Unlock grid sharing| FORM["/paywall"]
+  FORM -->|Purchase or restore| READY["Same preview with Share enabled"]
+  FORM -->|Cancel| PREVIEW
+  SETTINGSROW["Settings purchase row"] --> PAYWALL["/paywall"]
+  PAYWALL -->|Purchase or restore| DONE["Thank-you, Done"]
 ```
 
 ## F9 — Settings (`/settings`)
@@ -121,4 +125,87 @@ Never gated.
 
 Read-only list of every attempt (status: active, completed, failed,
 abandoned), each opening a detail with range, difficulty, heatmap, stats
-and a share-grid button. Always available, trial or not.
+and a share-grid button (gated for free users). Always available.
+
+## F12 — Log what you read (inline under reading task)
+
+1. Checking a `logMaterial` task completes it and opens a drawer inside
+   the task card with the reading log (starting with one blank entry when
+   empty). Skipping the log is fine: the task stays checked. Unchecking
+   closes the drawer. The chevron on the card opens or closes the drawer
+   while the task is checked or has entries; the row lists logged titles.
+2. Enter a book title and optional link, genre, and summary (no pages field). Draft
+   fields stay local until Submit, which disappears once the entry is
+   saved (the trash button remains) and comes back if a saved entry is
+   edited. Tapping `+ Add` appends another blank
+   entry on demand, up to 20 entries per task per day; at the limit the
+   button gives way to a note saying so. "See all" opens `/library`.
+3. Invalid links or submitted entries without a title show an inline
+   hint/error and are not saved. Saved entries can be opened in Safari or
+   removed with confirmation.
+4. Pages are entered only in `/reading/add` (widget and Shortcuts) and
+   add to the task's counter; editing an entry here keeps its pages, and
+   removing one subtracts them.
+
+## F13 — Reading log (`/library`)
+
+1. Open the Reading tab (or tap "See all" in the inline list) to browse
+   books grouped by attempt (newest first) with day, date, genre, pages and
+   full summary.
+2. Use the separate source-link control to open a book reference in Safari.
+   Everything is free.
+
+## F14 — Add a book from the widget
+
+1. Tap "Add reading material" in the medium widget to open Hardline's new
+   entry screen. Other widget families keep their Today shortcut.
+2. If several tasks allow material logging, choose one. Enter book details
+   and Submit; the app uses the current engine-resolved day and normal save
+   rules. The entry's pages add to the task's counter, like an in-app
+   save.
+3. If no active editable day or no eligible task,
+   show the reason and do not save.
+
+## F15 — Log and review exercise
+
+Check a workout task in Today (or open its chevron) to open its exercise
+drawer inside the task card. Pick an activity chip, enter minutes and tap Add
+exercise; the entry is saved under that task for the day and listed in the
+drawer with the task's total, and the row's detail line names the logged
+activities. Tap a listed entry to edit or delete it. A day holds at most 50
+activities and 18 hours of exercise across all tasks; the drawer says how many
+minutes are left. Today has no other exercise section: the Exercise tab, the
+widget and Shortcuts open the full form with an activity, minutes, a day and,
+on days of the current attempt with workout tasks, a **Task** field. It
+defaults to the first workout task with nothing logged that day whose outdoor
+rule fits the activity (walking, running, hiking and cycling go to the outdoor
+task), else any empty workout task, else No task; the user can pick another,
+also when editing. Apple Health workouts that check off a task appear in that
+task's drawer. See all opens Exercise history, where each day shows its total
+minutes. Tap a row to edit a manual entry or view and hide an Apple Health
+workout.
+
+Connect Apple Health in Settings to import workout samples. Refresh recent
+entries from Today or use Refresh Apple Health in Exercise to check history.
+The medium widget's exercise shortcut opens the manual form on today's logical
+day. Progress and its grid export rank the same activity types by minutes.
+
+## F16 — Review a check-in from Shortcuts
+
+Run the Hardline check-in action with a task name and change. Hardline opens
+a review showing the logical day and the current and proposed values. Choose
+the intended task or correct the amount, then save to return to Today. Cancel
+to discard the request.
+
+## F17 — Check progress or open an entry form from Shortcuts
+
+Run **Check Progress** to receive a short response in the system interface.
+The intent reads the App Group summary and checks its expiry against the end
+instant calculated by Hardline. With a current summary, it reports task counts
+for the active day or says that there is no active day. When the summary needs
+refreshing, it asks the user to open Hardline.
+
+Run **Log Reading** or **Log Workout** to bring Hardline to the foreground.
+The native module holds the last requested form. Once setup, store hydration,
+and navigation are ready, the Expo scene takes the destination and opens
+`/reading/add` or `/exercise/add`. The user completes and saves the form.

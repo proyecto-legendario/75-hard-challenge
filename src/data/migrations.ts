@@ -83,6 +83,51 @@ CREATE TABLE reminders (${common},
 CREATE UNIQUE INDEX reminders_kind_task ON reminders(kind, IFNULL(task_id, ''));
 `,
   },
+  {
+    version: 2,
+    name: 'reading materials',
+    sql: `
+CREATE TABLE reading_materials (${common},
+  attempt_id TEXT NOT NULL REFERENCES attempts(id),
+  day_key TEXT NOT NULL,
+  task_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  url TEXT,
+  pages INTEGER,
+  genre TEXT
+);
+CREATE INDEX reading_materials_attempt_day ON reading_materials(attempt_id, day_key);
+`,
+  },
+  {
+    version: 3,
+    name: 'reading material summaries',
+    sql: `ALTER TABLE reading_materials ADD COLUMN summary TEXT;`,
+  },
+  {
+    version: 4,
+    name: 'exercise log',
+    sql: `
+CREATE TABLE exercise_entries (${common},
+  day_key TEXT NOT NULL,
+  activity TEXT NOT NULL,
+  minutes REAL NOT NULL CHECK (minutes > 0),
+  health_id TEXT UNIQUE,
+  started_at INTEGER
+);
+CREATE INDEX exercise_entries_day ON exercise_entries(day_key);
+`,
+  },
+  {
+    version: 5,
+    name: 'daily check-in receipts',
+    sql: `CREATE TABLE daily_check_in_receipts (${common});`,
+  },
+  {
+    version: 6,
+    name: 'exercise entries linked to a workout task',
+    sql: `ALTER TABLE exercise_entries ADD COLUMN task_id TEXT;`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;

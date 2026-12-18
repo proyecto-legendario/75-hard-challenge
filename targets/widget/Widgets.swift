@@ -187,7 +187,6 @@ struct SmallView: View {
         if model.isActive { Ring(model: model, size: 42) }
       }
       Spacer(minLength: 0)
-      Grid(model: model, columns: 7, cell: 12, maxCells: 7)
       Text(model.headline)
         .font(.system(size: 11, weight: .semibold))
         .lineLimit(1)
@@ -204,9 +203,9 @@ struct MediumView: View {
       VStack(alignment: .leading, spacing: 8) {
         DayCount(model: model, big: 40)
         Spacer(minLength: 0)
-        Grid(model: model, columns: 7, cell: 10, maxCells: 28)
+        Grid(model: model, columns: 7, cell: 7, maxCells: 28)
       }
-      VStack(alignment: .leading, spacing: 5) {
+      VStack(alignment: .leading, spacing: 2) {
         Text(model.headline)
           .font(.system(size: 12, weight: .bold))
           .lineLimit(1)
@@ -214,10 +213,10 @@ struct MediumView: View {
         ForEach(Array(model.tasks.prefix(5).enumerated()), id: \.offset) { _, task in
           HStack(spacing: 6) {
             Image(systemName: task.done ? "checkmark.circle.fill" : "circle")
-              .font(.system(size: 13, weight: .semibold))
+              .font(.system(size: 12, weight: .semibold))
               .foregroundStyle(task.done ? model.palette.accent : model.palette.textMuted)
             Text(task.title)
-              .font(.system(size: 12, weight: .medium))
+              .font(.system(size: 11, weight: .medium))
               .lineLimit(1)
               .strikethrough(task.done)
               .foregroundStyle(task.done ? model.palette.textMuted : model.palette.text)
@@ -230,9 +229,31 @@ struct MediumView: View {
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(model.palette.textMuted)
         }
+        if let s = model.summary {
+          HStack(spacing: 12) {
+            addShortcut(s.labels.readingAdd, icon: "book.closed.fill", url: "hardline://reading/add")
+            if let label = s.labels.exerciseAdd {
+              addShortcut(label, icon: "dumbbell.fill", url: "hardline://exercise/add?source=widget")
+            }
+          }
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
+
+  private func addShortcut(_ label: String, icon: String, url: String) -> some View {
+    Link(destination: URL(string: url)!) {
+      HStack(spacing: 2) {
+        Image(systemName: icon)
+          .font(.system(size: 12, weight: .semibold))
+        Image(systemName: "plus")
+          .font(.system(size: 8, weight: .bold))
+      }
+      .foregroundStyle(model.palette.accent)
+      .padding(.vertical, 1)
+    }
+    .accessibilityLabel(Text(label))
   }
 }
 

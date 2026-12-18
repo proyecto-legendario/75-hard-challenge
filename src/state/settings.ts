@@ -16,8 +16,6 @@ export interface Settings {
   hapticsEnabled: boolean;
   /** Highest logical day observed; detects the device clock moving back. */
   lastSeenDayKey: string | null;
-  /** Logical day the trial-ending notice was last shown (once a day at most). */
-  lastPaywallNoticeDay: string | null;
   /** Dev builds only: shifts the app clock for testing. Ignored in production. */
   devTimeOffsetMs: number;
 }
@@ -31,7 +29,6 @@ export const DEFAULT_SETTINGS: Settings = {
   healthEnabled: false,
   hapticsEnabled: true,
   lastSeenDayKey: null,
-  lastPaywallNoticeDay: null,
   devTimeOffsetMs: 0,
 };
 
@@ -48,8 +45,6 @@ export function parseSettings(raw: Record<string, unknown>): Settings {
   if (typeof raw.healthEnabled === 'boolean') s.healthEnabled = raw.healthEnabled;
   if (typeof raw.hapticsEnabled === 'boolean') s.hapticsEnabled = raw.hapticsEnabled;
   if (typeof raw.lastSeenDayKey === 'string') s.lastSeenDayKey = raw.lastSeenDayKey;
-  if (typeof raw.lastPaywallNoticeDay === 'string')
-    s.lastPaywallNoticeDay = raw.lastPaywallNoticeDay;
   if (typeof raw.devTimeOffsetMs === 'number' && Number.isFinite(raw.devTimeOffsetMs)) {
     s.devTimeOffsetMs = raw.devTimeOffsetMs;
   }

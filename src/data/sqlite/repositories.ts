@@ -1,3 +1,4 @@
+import { exerciseRepo } from './exercise';
 import { parseChallengeDefinition } from '@/challenges/schema';
 import type { ChallengeDefinition, DifficultyRules } from '@/engine/types';
 
@@ -12,7 +13,10 @@ import type {
   ChallengeSource,
   DayNoteRecord,
   LogRepository,
+  LogUpsert,
   LogSource,
+  MaterialRecord,
+  MaterialRepository,
   NoteRepository,
   PhotoRecord,
   PhotoRepository,
@@ -80,6 +84,20 @@ interface PhotoRow {
   file_name: string;
   width: number;
   height: number;
+}
+
+interface MaterialRow {
+  id: string;
+  created_at: number;
+  updated_at: number;
+  attempt_id: string;
+  day_key: string;
+  task_id: string;
+  name: string;
+  url: string | null;
+  pages: number | null;
+  genre: string | null;
+  summary: string | null;
 }
 
 interface ReminderRow {
@@ -178,6 +196,20 @@ const toPhoto = (r: PhotoRow): PhotoRecord => ({
   fileName: r.file_name,
   width: r.width,
   height: r.height,
+});
+
+const toMaterial = (r: MaterialRow): MaterialRecord => ({
+  id: r.id,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+  attemptId: r.attempt_id,
+  dayKey: r.day_key,
+  taskId: r.task_id,
+  name: r.name,
+  url: r.url,
+  pages: r.pages,
+  genre: r.genre,
+  summary: r.summary,
 });
 
 const toReminder = (r: ReminderRow): ReminderRecord => ({
@@ -343,8 +375,81 @@ function attemptRepo(db: SqlDatabase): AttemptRepository {
   return repo;
 }
 
+async function upsertLog(db: Pick<SqlDatabase, 'runAsync'>, input: LogUpsert) {
+  const t = now();
+  await db.runAsync(
+    `INSERT INTO task_logs (id, created_at, updated_at, attempt_id, day_key, task_id, value, text, source, timer_started_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(attempt_id, day_key, task_id) DO UPDATE SET value = excluded.value, text = excluded.text,
+           source = excluded.source, timer_started_at = excluded.timer_started_at,
+           updated_at = excluded.updated_at, deleted_at = NULL`,
+    newId(),
+    t,
+    t,
+    input.attemptId,
+    input.dayKey,
+    input.taskId,
+    input.value,
+    input.text ?? null,
+    input.source,
+    input.timerStartedAt ?? null,
+  );
+}
+
 function logRepo(db: SqlDatabase): LogRepository {
   return {
+    async hasCheckIn(requestId) {
+      return !!(await db.getFirstAsync(
+        'SELECT id FROM daily_check_in_receipts WHERE id = ?',
+        requestId,
+      ));
+    },
+    async applyCheckIn(requestId, attemptId, dayKey, values) {
+      let outcome: 'saved' | 'replayed' | 'stale' = 'stale';
+      await db.withExclusiveTransactionAsync(async (tx) => {
+        if (
+          await tx.getFirstAsync('SELECT id FROM daily_check_in_receipts WHERE id = ?', requestId)
+        ) {
+          outcome = 'replayed';
+          return;
+        }
+        const attempt = await tx.getFirstAsync(
+          "SELECT id FROM attempts WHERE id = ? AND status = 'active' AND deleted_at IS NULL AND start_day_key <= ?",
+          attemptId,
+          dayKey,
+        );
+        if (!attempt || values.length === 0) return;
+
+        const changes: LogUpsert[] = [];
+        for (const value of values) {
+          const log = await tx.getFirstAsync<LogRow>(
+            'SELECT * FROM task_logs WHERE attempt_id = ? AND day_key = ? AND task_id = ? AND deleted_at IS NULL',
+            attemptId,
+            dayKey,
+            value.taskId,
+          );
+          if ((log?.value ?? 0) !== value.previous) return;
+          changes.push({
+            attemptId,
+            dayKey,
+            taskId: value.taskId,
+            value: value.proposed,
+            text: log?.text,
+            source: 'manual',
+          });
+        }
+        for (const change of changes) await upsertLog(tx, change);
+        const t = now();
+        await tx.runAsync(
+          'INSERT INTO daily_check_in_receipts (id, created_at, updated_at) VALUES (?, ?, ?)',
+          requestId,
+          t,
+          t,
+        );
+        outcome = 'saved';
+      });
+      return outcome;
+    },
     async listForAttempt(attemptId) {
       const rows = await db.getAllAsync<LogRow>(
         'SELECT * FROM task_logs WHERE attempt_id = ? AND deleted_at IS NULL ORDER BY updated_at ASC',
@@ -353,24 +458,7 @@ function logRepo(db: SqlDatabase): LogRepository {
       return rows.map(toLog);
     },
     async upsert(input) {
-      const t = now();
-      await db.runAsync(
-        `INSERT INTO task_logs (id, created_at, updated_at, attempt_id, day_key, task_id, value, text, source, timer_started_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(attempt_id, day_key, task_id) DO UPDATE SET value = excluded.value, text = excluded.text,
-           source = excluded.source, timer_started_at = excluded.timer_started_at,
-           updated_at = excluded.updated_at, deleted_at = NULL`,
-        newId(),
-        t,
-        t,
-        input.attemptId,
-        input.dayKey,
-        input.taskId,
-        input.value,
-        input.text ?? null,
-        input.source,
-        input.timerStartedAt ?? null,
-      );
+      await upsertLog(db, input);
       const row = await db.getFirstAsync<LogRow>(
         'SELECT * FROM task_logs WHERE attempt_id = ? AND day_key = ? AND task_id = ?',
         input.attemptId,
@@ -448,6 +536,60 @@ function photoRepo(db: SqlDatabase): PhotoRepository {
   };
 }
 
+function materialRepo(db: SqlDatabase): MaterialRepository {
+  return {
+    async listAll() {
+      const rows = await db.getAllAsync<MaterialRow>(
+        'SELECT * FROM reading_materials WHERE deleted_at IS NULL ORDER BY created_at ASC',
+      );
+      return rows.map(toMaterial);
+    },
+    async create(input) {
+      const t = now();
+      const id = newId();
+      await db.runAsync(
+        `INSERT INTO reading_materials (id, created_at, updated_at, attempt_id, day_key, task_id, name, url, pages, genre, summary)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id,
+        t,
+        t,
+        input.attemptId,
+        input.dayKey,
+        input.taskId,
+        input.name,
+        input.url,
+        input.pages,
+        input.genre,
+        input.summary ?? null,
+      );
+      return { id, createdAt: t, updatedAt: t, ...input, summary: input.summary ?? null };
+    },
+    async update(id, input) {
+      const t = now();
+      await db.runAsync(
+        `UPDATE reading_materials SET name = ?, url = ?, pages = ?, genre = ?, summary = ?, updated_at = ?
+         WHERE id = ? AND deleted_at IS NULL`,
+        input.name,
+        input.url,
+        input.pages,
+        input.genre,
+        input.summary ?? null,
+        t,
+        id,
+      );
+    },
+    async remove(id) {
+      const t = now();
+      await db.runAsync(
+        'UPDATE reading_materials SET deleted_at = ?, updated_at = ? WHERE id = ?',
+        t,
+        t,
+        id,
+      );
+    },
+  };
+}
+
 function reminderRepo(db: SqlDatabase): ReminderRepository {
   return {
     async list() {
@@ -485,10 +627,15 @@ export function createSqliteRepositories(db: SqlDatabase): Repositories {
     logs: logRepo(db),
     notes: noteRepo(db),
     photos: photoRepo(db),
+    materials: materialRepo(db),
+    exercise: exerciseRepo(db),
     reminders: reminderRepo(db),
     async wipeAll() {
       await db.withTransactionAsync(async () => {
         for (const table of [
+          'daily_check_in_receipts',
+          'reading_materials',
+          'exercise_entries',
           'task_logs',
           'day_notes',
           'photos',

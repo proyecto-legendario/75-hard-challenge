@@ -9,9 +9,19 @@ import { captureRef } from 'react-native-view-shot';
  */
 export type ShareableRef = RefObject<ComponentRef<typeof View> | null>;
 
-export async function shareView(ref: ShareableRef, dialogTitle: string): Promise<void> {
+export async function shareView(
+  ref: ShareableRef,
+  dialogTitle: string,
+  preserveTransparency = false,
+): Promise<void> {
   if (!ref.current) throw new Error('Nothing to share');
-  const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
+  const uri = await captureRef(ref, {
+    format: 'png',
+    quality: 1,
+    result: 'tmpfile',
+    // Render just the card layer, excluding the checkerboard behind it.
+    useRenderInContext: preserveTransparency,
+  });
   await shareFile(uri, 'image/png', 'public.png', dialogTitle);
 }
 

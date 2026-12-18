@@ -1,7 +1,7 @@
 import { logicalDayKey, zoneWallClock } from '@/engine/dayKey';
 import type { TaskDefinition } from '@/engine/types';
 
-import { groupByDay, matchWorkouts } from '../health/match';
+import { assignWorkouts, groupByDay, healthTaskLinks, matchWorkouts } from '../health/match';
 import type { WorkoutSummary } from '../health/types';
 
 const outdoorTask: TaskDefinition = {
@@ -57,6 +57,43 @@ describe('matchWorkouts', () => {
 
   it('never touches tasks without a health binding', () => {
     expect(matchWorkouts([plain], [w(60, false)])).toEqual(new Set());
+  });
+});
+
+describe('assignWorkouts', () => {
+  it('pairs each completed task with the workout that completed it', () => {
+    const outdoor = w(50, false);
+    const gym = w(60, true);
+    expect(assignWorkouts([outdoorTask, anyTask], [gym, outdoor])).toEqual(
+      new Map([
+        ['outdoor', outdoor.id],
+        ['any', gym.id],
+      ]),
+    );
+  });
+
+  it('leaves extra and unqualified workouts unassigned', () => {
+    const indoor = w(60, true);
+    const short = w(20, false);
+    expect(assignWorkouts([outdoorTask, anyTask], [indoor, short])).toEqual(
+      new Map([['any', indoor.id]]),
+    );
+  });
+});
+
+describe('healthTaskLinks', () => {
+  it('links every workout in range to its task or to none', () => {
+    const run = w(50, false);
+    const walk = w(15, false);
+    const before = w(60, false);
+    const byDay = new Map([
+      ['2027-01-09', [before]],
+      ['2027-01-10', [walk, run]],
+    ]);
+    expect(healthTaskLinks([outdoorTask, anyTask], byDay, '2027-01-10', '2027-01-10')).toEqual([
+      { healthId: walk.id, taskId: null },
+      { healthId: run.id, taskId: 'outdoor' },
+    ]);
   });
 });
 

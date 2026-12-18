@@ -3,7 +3,6 @@ import { ActionSheetIOS, Alert, View } from 'react-native';
 
 import { Button, Card, Pill, Row, Screen, Section, Text } from '@/components';
 import type { ChallengeRecord } from '@/data/repositories';
-import { useGate } from '@/features/useGate';
 import { useI18n } from '@/i18n';
 import { exportChallenge, pickChallengeFile } from '@/services/exportImport';
 import { useAppStore } from '@/state/appStore';
@@ -13,7 +12,6 @@ export default function Challenges() {
   const i18n = useI18n();
   const { t, tp } = i18n;
   const theme = useTheme();
-  const gate = useGate();
   const challenges = useAppStore((s) => s.challenges);
   const attempt = useAppStore((s) => s.attempt);
   const saveChallenge = useAppStore((s) => s.saveChallenge);
@@ -22,28 +20,25 @@ export default function Challenges() {
   const builtins = challenges.filter((c) => c.source === 'builtin');
   const mine = challenges.filter((c) => c.source !== 'builtin');
 
-  const onImport = () =>
-    gate('importChallenge', async () => {
-      const result = await pickChallengeFile();
-      if (result.kind === 'cancelled') return;
-      if (result.kind === 'unreadable')
-        return Alert.alert(t('import.failedTitle'), t('import.unreadable'));
-      if (result.kind === 'invalid') {
-        const newer = result.errors.some((e) => e.code === 'newer-version');
-        return Alert.alert(
-          t('import.failedTitle'),
-          newer ? t('import.newer') : t('import.invalid', { count: result.errors.length }),
-        );
-      }
-      const saved = await saveChallenge(result.definition, 'imported');
-      if (saved.ok)
-        Alert.alert(
-          t('import.doneTitle'),
-          t('import.doneBody', { name: i18n.localize(result.definition.name) }),
-        );
-      else if (saved.reason === 'locked')
-        router.push({ pathname: '/paywall', params: { reason: 'locked' } });
-    });
+  const onImport = async () => {
+    const result = await pickChallengeFile();
+    if (result.kind === 'cancelled') return;
+    if (result.kind === 'unreadable')
+      return Alert.alert(t('import.failedTitle'), t('import.unreadable'));
+    if (result.kind === 'invalid') {
+      const newer = result.errors.some((e) => e.code === 'newer-version');
+      return Alert.alert(
+        t('import.failedTitle'),
+        newer ? t('import.newer') : t('import.invalid', { count: result.errors.length }),
+      );
+    }
+    const saved = await saveChallenge(result.definition, 'imported');
+    if (saved.ok)
+      Alert.alert(
+        t('import.doneTitle'),
+        t('import.doneBody', { name: i18n.localize(result.definition.name) }),
+      );
+  };
 
   const onMore = (c: ChallengeRecord) => {
     const name = i18n.localize(c.definition.name);
@@ -67,12 +62,10 @@ export default function Challenges() {
             Alert.alert(t('error.title'), t('share.failed')),
           );
         } else if (i === 1) {
-          gate('createChallenge', () =>
-            router.push({
-              pathname: '/challenges/edit',
-              params: custom ? { id: c.id } : { from: c.id },
-            }),
-          );
+          router.push({
+            pathname: '/challenges/edit',
+            params: custom ? { id: c.id } : { from: c.id },
+          });
         } else if (custom && i === 2) {
           Alert.alert(t('challenges.deleteTitle', { name }), t('challenges.deleteBody'), [
             { text: t('common.cancel'), style: 'cancel' },
@@ -111,11 +104,7 @@ export default function Challenges() {
             <Button
               label={t('challenges.start')}
               size="small"
-              onPress={() =>
-                gate('startAttempt', () =>
-                  router.push({ pathname: '/challenges/start', params: { id: c.id } }),
-                )
-              }
+              onPress={() => router.push({ pathname: '/challenges/start', params: { id: c.id } })}
             />
             <Button
               label={t('challenges.more')}
@@ -145,7 +134,7 @@ export default function Challenges() {
         <Button
           label={t('challenges.create')}
           icon="plus"
-          onPress={() => gate('createChallenge', () => router.push('/challenges/edit'))}
+          onPress={() => router.push('/challenges/edit')}
           style={{ flex: 1 }}
           block
         />

@@ -8,6 +8,9 @@ import type {
   ChallengeRecord,
   ChallengeSource,
   DayNoteRecord,
+  ExerciseInput,
+  ExerciseRecord,
+  MaterialRecord,
   PhotoRecord,
   ReminderRecord,
   ReminderUpsert,
@@ -22,6 +25,7 @@ import {
   compareDayKeys,
   dayEndInstant,
   formatDayEnd,
+  isDayKey,
   logicalDayKey,
   type DayKey,
 } from '@/engine/dayKey';
@@ -34,23 +38,30 @@ import type {
   TaskLog,
 } from '@/engine/types';
 import {
-  isUnlocked,
+  evaluateEntitlement,
   type EntitlementSnapshot,
   type EntitlementState,
-  type GatedFeature,
 } from '@/entitlement/machine';
 import type { ProductInfo, PurchaseOutcome } from '@/entitlement/providers/types';
-import { computeEntitlement, entitlementService } from '@/entitlement/service';
+import { entitlementService } from '@/entitlement/service';
 import { createTranslator, deviceLocale, type Locale } from '@/i18n';
 import { nowMs, setDevTimeOffset } from '@/services/clock';
 import { hapticCelebrate, hapticSuccess, hapticTap, setHapticsEnabled } from '@/services/haptics';
 import { appleHealthProvider } from '@/services/health/appleHealth';
-import { groupByDay, matchWorkouts } from '@/services/health/match';
+import { groupByDay, healthTaskLinks, matchWorkouts } from '@/services/health/match';
 import { applyReminderPlan, cancelAllReminders } from '@/services/notifications';
 import { deleteAllPhotoFiles, deletePhotoFile, storePhoto } from '@/services/photos';
 import { planReminders } from '@/services/reminderPlan';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
+import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
+import { exerciseActivities, exerciseLimitError, isWorkoutTask } from '@/features/exerciseLog';
+import {
+  counterValueAfterMaterial,
+  normalizeGenre,
+  normalizeMaterialUrl,
+  READING_LIMITS,
+} from '@/features/readingLog';
 import { buildTheme } from '@/theme/presets';
 
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings';
@@ -63,12 +74,11 @@ import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings';
  */
 
 export type ActionResult =
-  { ok: true } | { ok: false; reason: 'locked' | 'invalid' | 'error'; message?: string };
+  { ok: true } | { ok: false; reason: 'invalid' | 'error'; message?: string };
 
 const OK: ActionResult = { ok: true };
 /** Synthetic reminder target for the daily check-in (task reminder with no task id). */
 export const CHECKIN_REMINDER_ID = '__checkin';
-const LOCKED: ActionResult = { ok: false, reason: 'locked' };
 
 interface AppState {
   status: 'booting' | 'ready' | 'error';
@@ -81,6 +91,8 @@ interface AppState {
   logs: TaskLogRecord[];
   notes: DayNoteRecord[];
   photos: PhotoRecord[];
+  materials: MaterialRecord[];
+  exerciseEntries: ExerciseRecord[];
   reminders: ReminderRecord[];
   evaluation: AttemptEvaluation | null;
   now: number;
@@ -88,8 +100,6 @@ interface AppState {
   entitlement: EntitlementState;
   product: ProductInfo | null;
   productStatus: 'idle' | 'loading' | 'ready' | 'unavailable';
-  /** Set when the gentle trial-ending notice should open (once per logical day). */
-  paywallNoticeDue: boolean;
   healthSyncing: boolean;
 
   boot(): Promise<void>;
@@ -119,6 +129,8 @@ interface AppState {
     logs: TaskLogRecord[];
   } | null>;
   toggleTask(taskId: string, dayKey: DayKey): Promise<ActionResult>;
+  hasCheckIn(requestId: string): Promise<boolean>;
+  applyCheckIn(requestId: string, review: ChecklistReview): Promise<ActionResult>;
   setTaskValue(
     taskId: string,
     dayKey: DayKey,
@@ -134,20 +146,30 @@ interface AppState {
     picked: { uri: string; width: number; height: number },
   ): Promise<ActionResult>;
   removePhoto(photoId: string): Promise<ActionResult>;
+  saveMaterial(input: {
+    id?: string;
+    dayKey: DayKey;
+    taskId: string;
+    name: string;
+    url: string;
+    pages: number | null;
+    genre: string;
+    summary: string;
+  }): Promise<ActionResult & { id?: string }>;
+  deleteMaterial(materialId: string): Promise<ActionResult>;
   saveChallenge(
     definition: ChallengeDefinition,
     source: Exclude<ChallengeSource, 'builtin'>,
   ): Promise<ActionResult & { id?: string }>;
   deleteChallenge(id: string): Promise<void>;
   saveReminder(input: ReminderUpsert): Promise<void>;
-  syncHealth(): Promise<void>;
+  saveExercise(input: ExerciseInput & { id?: string }): Promise<void>;
+  removeExercise(id: string): Promise<void>;
+  syncHealth(fullHistory?: boolean): Promise<void>;
   loadProduct(): Promise<void>;
   purchase(): Promise<PurchaseOutcome>;
   restorePurchases(): Promise<boolean>;
-  acknowledgePaywallNotice(): Promise<void>;
   devSetTimeOffset(ms: number): Promise<void>;
-  devExpireTrial(): Promise<void>;
-  devResetTrial(): Promise<void>;
   devResetAll(): Promise<void>;
   devSeedDemo(): Promise<void>;
 }
@@ -202,17 +224,30 @@ export const useAppStore = create<AppState>((set, get) => {
   /** Reloads everything attempt-scoped from SQLite and recomputes. */
   const reload = async () => {
     const r = requireRepos();
-    const [challenges, attempts, attempt, photos, reminders] = await Promise.all([
-      r.challenges.list(),
-      r.attempts.list(),
-      r.attempts.getActive(),
-      r.photos.listAll(),
-      r.reminders.list(),
-    ]);
+    const [challenges, attempts, attempt, photos, materials, reminders, exerciseEntries] =
+      await Promise.all([
+        r.challenges.list(),
+        r.attempts.list(),
+        r.attempts.getActive(),
+        r.photos.listAll(),
+        r.materials.listAll(),
+        r.reminders.list(),
+        r.exercise.list(),
+      ]);
     const [logs, notes] = attempt
       ? await Promise.all([r.logs.listForAttempt(attempt.id), r.notes.listForAttempt(attempt.id)])
       : [[], []];
-    set({ challenges, attempts, attempt, photos, reminders, logs, notes });
+    set({
+      challenges,
+      attempts,
+      attempt,
+      photos,
+      materials,
+      reminders,
+      logs,
+      notes,
+      exerciseEntries,
+    });
     recompute();
   };
 
@@ -220,12 +255,13 @@ export const useAppStore = create<AppState>((set, get) => {
     const { attempt } = get();
     if (!attempt) return;
     const r = requireRepos();
-    const [logs, notes, photos] = await Promise.all([
+    const [logs, notes, photos, materials] = await Promise.all([
       r.logs.listForAttempt(attempt.id),
       r.notes.listForAttempt(attempt.id),
       r.photos.listAll(),
+      r.materials.listAll(),
     ]);
-    set({ logs, notes, photos });
+    set({ logs, notes, photos, materials });
     recompute();
   };
 
@@ -234,14 +270,8 @@ export const useAppStore = create<AppState>((set, get) => {
     const { attempt, logs, settings, entitlementSnapshot } = get();
     const now = nowMs();
     const evaluation = computeEvaluation(attempt, logs, settings, now);
-    const entitlement = computeEntitlement(entitlementSnapshot, now, settings.dayEndMinutes);
-    const todayKey = todayKeyFor(settings, now);
-    const paywallNoticeDue =
-      settings.onboardingComplete &&
-      entitlement.kind === 'trial_active' &&
-      entitlement.showNotice &&
-      settings.lastPaywallNoticeDay !== todayKey;
-    set({ evaluation, entitlement, now, paywallNoticeDue });
+    const entitlement = evaluateEntitlement(entitlementSnapshot);
+    set({ evaluation, entitlement, now });
     scheduleSideEffects();
   };
 
@@ -304,6 +334,8 @@ export const useAppStore = create<AppState>((set, get) => {
             startsIn: i18n.t('widget.startsIn'),
             finished: i18n.t('widget.finished'),
             restart: i18n.t('widget.restart'),
+            readingAdd: i18n.t('reading.widgetAdd'),
+            exerciseAdd: i18n.t('exercise.widgetAdd'),
           },
           light: buildTheme(settings.themePreset, false).colors,
           dark: buildTheme(settings.themePreset, true).colors,
@@ -318,8 +350,7 @@ export const useAppStore = create<AppState>((set, get) => {
         attempt &&
         evaluation &&
         (evaluation.status === 'active' || evaluation.status === 'scheduled');
-      const locked = !isUnlocked(get().entitlement, 'checkIn');
-      if (!active || locked) {
+      if (!active) {
         await cancelAllReminders();
         return;
       }
@@ -379,8 +410,8 @@ export const useAppStore = create<AppState>((set, get) => {
 
   /** Shared guard for anything that records new check-in data. */
   const canWriteDay = (dayKey: DayKey): boolean => {
-    const { attempt, evaluation, entitlement } = get();
-    if (!attempt || !evaluation || !isUnlocked(entitlement, 'checkIn')) return false;
+    const { attempt, evaluation } = get();
+    if (!attempt || !evaluation) return false;
     if (compareDayKeys(dayKey, attempt.startDayKey) < 0) return false;
     return compareDayKeys(dayKey, evaluation.todayKey) <= 0;
   };
@@ -394,7 +425,6 @@ export const useAppStore = create<AppState>((set, get) => {
   ): Promise<ActionResult> => {
     const { attempt, evaluation } = get();
     if (!attempt) return { ok: false, reason: 'invalid' };
-    if (!isUnlocked(get().entitlement, 'checkIn')) return LOCKED;
     if (!canWriteDay(dayKey)) return { ok: false, reason: 'invalid' };
     const wasPassed = evaluation?.days.find((d) => d.dayKey === dayKey)?.passed ?? false;
     await requireRepos().logs.upsert({
@@ -419,7 +449,6 @@ export const useAppStore = create<AppState>((set, get) => {
     difficulty: DifficultyRules,
     startDayKey: DayKey,
   ): Promise<ActionResult> => {
-    if (!isUnlocked(get().entitlement, 'startAttempt')) return LOCKED;
     const r = requireRepos();
     const todayKey = todayKeyFor(get().settings, nowMs());
     if (compareDayKeys(startDayKey, todayKey) < 0) return { ok: false, reason: 'invalid' };
@@ -450,19 +479,15 @@ export const useAppStore = create<AppState>((set, get) => {
     logs: [],
     notes: [],
     photos: [],
+    materials: [],
+    exerciseEntries: [],
     reminders: [],
     evaluation: null,
     now: Date.now(),
-    entitlementSnapshot: { firstLaunchAt: null, purchased: false, lastSeenAt: null },
-    entitlement: {
-      kind: 'trial_active',
-      daysLeft: APP_CONFIG.entitlement.trialDays,
-      endsAt: 0,
-      showNotice: false,
-    },
+    entitlementSnapshot: { purchased: false },
+    entitlement: { kind: 'free' },
     product: null,
     productStatus: 'idle',
-    paywallNoticeDue: false,
     healthSyncing: false,
 
     async boot() {
@@ -474,7 +499,7 @@ export const useAppStore = create<AppState>((set, get) => {
         const settings = parseSettings(await repos.settings.getAll());
         setDevTimeOffset(settings.devTimeOffsetMs);
         setHapticsEnabled(settings.hapticsEnabled);
-        const entitlementSnapshot = await entitlementService.load(nowMs());
+        const entitlementSnapshot = await entitlementService.load();
         set({ settings, entitlementSnapshot });
         await reload();
         set({ status: 'ready' });
@@ -507,9 +532,6 @@ export const useAppStore = create<AppState>((set, get) => {
 
     async onForeground() {
       if (get().status !== 'ready') return;
-      const entitlementSnapshot = await entitlementService.observe(nowMs());
-      set({ entitlementSnapshot });
-      recompute();
       await get().syncHealth();
     },
 
@@ -593,7 +615,6 @@ export const useAppStore = create<AppState>((set, get) => {
     async startNow() {
       const { attempt, evaluation, settings } = get();
       if (!attempt || evaluation?.status !== 'scheduled') return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(get().entitlement, 'startAttempt')) return LOCKED;
       await requireRepos().attempts.updateStart(attempt.id, todayKeyFor(settings, nowMs()));
       await reload();
       return OK;
@@ -645,6 +666,44 @@ export const useAppStore = create<AppState>((set, get) => {
       return result;
     },
 
+    async hasCheckIn(requestId) {
+      return requireRepos().logs.hasCheckIn(requestId);
+    },
+
+    async applyCheckIn(requestId, review) {
+      try {
+        const repository = requireRepos().logs;
+        if (await repository.hasCheckIn(requestId)) {
+          await reloadLogs();
+          return OK;
+        }
+
+        const { attempt, settings, logs, evaluation } = get();
+        if (!attempt || evaluation?.status !== 'active' || !canWriteDay(review.dayKey)) {
+          return { ok: false, reason: 'invalid' };
+        }
+
+        const context = {
+          attemptId: attempt.id,
+          dayEndMinutes: settings.dayEndMinutes,
+          now: new Date(nowMs()),
+          tasks: attempt.definition.tasks,
+          logs,
+        };
+        const items = review.items.filter((item) => item.status === 'ready');
+        if (items.length !== review.items.length || !isChecklistReviewCurrent(review, context)) {
+          return { ok: false, reason: 'invalid' };
+        }
+
+        const outcome = await repository.applyCheckIn(requestId, attempt.id, review.dayKey, items);
+        if (outcome === 'stale') return { ok: false, reason: 'invalid' };
+        await reloadLogs();
+        return OK;
+      } catch {
+        return { ok: false, reason: 'error' };
+      }
+    },
+
     async setTaskValue(taskId, dayKey, value, text) {
       const task = taskById(taskId);
       if (!task) return { ok: false, reason: 'invalid' };
@@ -688,7 +747,6 @@ export const useAppStore = create<AppState>((set, get) => {
     async saveDayNote(dayKey, text) {
       const { attempt } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(get().entitlement, 'checkIn')) return LOCKED;
       if (!canWriteDay(dayKey)) return { ok: false, reason: 'invalid' };
       await requireRepos().notes.upsert(attempt.id, dayKey, text.slice(0, 2000));
       await reloadLogs();
@@ -698,7 +756,6 @@ export const useAppStore = create<AppState>((set, get) => {
     async addPhoto(dayKey, taskId, picked) {
       const { attempt } = get();
       if (!attempt) return { ok: false, reason: 'invalid' };
-      if (!isUnlocked(get().entitlement, 'checkIn')) return LOCKED;
       if (!canWriteDay(dayKey)) return { ok: false, reason: 'invalid' };
       try {
         const stored = await storePhoto(picked.uri, picked.width, picked.height);
@@ -750,9 +807,122 @@ export const useAppStore = create<AppState>((set, get) => {
       return OK;
     },
 
+    async saveMaterial(input) {
+      const { attempt, materials } = get();
+      if (!attempt) return { ok: false, reason: 'invalid' };
+      if (!canWriteDay(input.dayKey)) return { ok: false, reason: 'invalid' };
+      const task = attempt.definition.tasks.find((t) => t.id === input.taskId && t.logMaterial);
+      if (!task) return { ok: false, reason: 'invalid' };
+
+      const name = input.name.trim();
+      if (!name || name.length > READING_LIMITS.maxNameLength) {
+        return { ok: false, reason: 'invalid' };
+      }
+
+      const urlResult = normalizeMaterialUrl(input.url);
+      if (!urlResult.ok) return { ok: false, reason: 'invalid' };
+
+      const pages =
+        input.pages === null
+          ? null
+          : Number.isInteger(input.pages) && input.pages >= 0
+            ? input.pages
+            : undefined;
+      if (pages === undefined) return { ok: false, reason: 'invalid' };
+
+      const genre = normalizeGenre(input.genre);
+      const r = requireRepos();
+
+      if (input.id) {
+        const existing = materials.find((m) => m.id === input.id);
+        if (
+          !existing ||
+          existing.attemptId !== attempt.id ||
+          existing.dayKey !== input.dayKey ||
+          existing.taskId !== input.taskId
+        ) {
+          return { ok: false, reason: 'invalid' };
+        }
+        await r.materials.update(input.id, {
+          name,
+          url: urlResult.url,
+          pages,
+          genre,
+          summary: input.summary.trim() || null,
+        });
+        if (existing.pages !== null || pages !== null) {
+          if (task.type === 'counter') {
+            const log = findLog(get().logs, input.taskId, input.dayKey);
+            await writeLog(
+              task,
+              input.dayKey,
+              counterValueAfterMaterial(log?.value ?? 0, existing.pages, pages),
+              log?.text ?? null,
+            );
+          } else {
+            await reloadLogs();
+          }
+        } else {
+          await reloadLogs();
+        }
+        return { ok: true, id: input.id };
+      }
+
+      const countForDay = materials.filter(
+        (m) => m.attemptId === attempt.id && m.dayKey === input.dayKey && m.taskId === input.taskId,
+      ).length;
+      if (countForDay >= READING_LIMITS.maxMaterialsPerTaskDay) {
+        return { ok: false, reason: 'invalid' };
+      }
+
+      const created = await r.materials.create({
+        attemptId: attempt.id,
+        dayKey: input.dayKey,
+        taskId: input.taskId,
+        name,
+        url: urlResult.url,
+        pages,
+        genre,
+        summary: input.summary.trim() || null,
+      });
+      if (pages !== null && task.type === 'counter') {
+        const log = findLog(get().logs, input.taskId, input.dayKey);
+        await writeLog(
+          task,
+          input.dayKey,
+          counterValueAfterMaterial(log?.value ?? 0, null, pages),
+          log?.text ?? null,
+        );
+      } else {
+        await reloadLogs();
+      }
+      return { ok: true, id: created.id };
+    },
+
+    async deleteMaterial(materialId) {
+      const { attempt, materials } = get();
+      if (!attempt) return { ok: false, reason: 'invalid' };
+      const existing = materials.find((m) => m.id === materialId);
+      if (!existing || existing.attemptId !== attempt.id || !canWriteDay(existing.dayKey)) {
+        return { ok: false, reason: 'invalid' };
+      }
+      await requireRepos().materials.remove(materialId);
+      const task = attempt.definition.tasks.find((t) => t.id === existing.taskId && t.logMaterial);
+      if (task && task.type === 'counter' && existing.pages !== null) {
+        const log = findLog(get().logs, existing.taskId, existing.dayKey);
+        await writeLog(
+          task,
+          existing.dayKey,
+          counterValueAfterMaterial(log?.value ?? 0, existing.pages, null),
+          log?.text ?? null,
+        );
+      } else {
+        await reloadLogs();
+      }
+      return OK;
+    },
+
     async saveChallenge(definition, source) {
-      const feature: GatedFeature = source === 'imported' ? 'importChallenge' : 'createChallenge';
-      if (!isUnlocked(get().entitlement, feature)) return LOCKED;
       const r = requireRepos();
       // Imports always get a fresh id so they never overwrite an existing challenge.
       const id = source === 'imported' || !definition.id ? newId() : definition.id;
@@ -773,33 +943,116 @@ export const useAppStore = create<AppState>((set, get) => {
       await reload();
     },
 
-    async syncHealth() {
-      const { settings, attempt, evaluation, logs, healthSyncing } = get();
-      if (!settings.healthEnabled || !attempt || !evaluation || healthSyncing) return;
-      if (evaluation.status !== 'active') return;
-      if (!isUnlocked(get().entitlement, 'checkIn')) return;
-      const bound = attempt.definition.tasks.filter((t) => t.health);
-      if (bound.length === 0) return;
+    async saveExercise(input) {
+      if (
+        !isDayKey(input.dayKey) ||
+        input.dayKey > todayKeyFor(get().settings, nowMs()) ||
+        !exerciseActivities.includes(input.activity) ||
+        !Number.isSafeInteger(input.minutes) ||
+        input.minutes <= 0
+      ) {
+        throw new Error('Invalid exercise entry');
+      }
+      if (input.taskId) {
+        const attempt = get().attempt;
+        const task = attempt?.definition.tasks.find((t) => t.id === input.taskId);
+        if (!attempt || !task || !isWorkoutTask(task) || input.dayKey < attempt.startDayKey) {
+          throw new Error('Invalid exercise task');
+        }
+      }
+      const sameDay = get().exerciseEntries.filter(
+        (item) => item.dayKey === input.dayKey && item.id !== input.id,
+      );
+      if (exerciseLimitError(sameDay, input.minutes)) {
+        throw new Error('Exercise limit reached');
+      }
+      const exercise = requireRepos().exercise;
+      await exercise.save(input);
+      set({ exerciseEntries: await exercise.list() });
+    },
+
+    async removeExercise(id) {
+      const exercise = requireRepos().exercise;
+      await exercise.remove(id);
+      set({ exerciseEntries: await exercise.list() });
+    },
+
+    async syncHealth(fullHistory = false) {
+      const { settings, attempt, evaluation, healthSyncing } = get();
+      if (!settings.healthEnabled || healthSyncing) return;
       set({ healthSyncing: true });
       try {
-        if (!(await appleHealthProvider.isAvailable())) return;
-        // Today and the two previous days, for late-synced watch workouts.
-        const firstKey = [addDays(evaluation.todayKey, -2), attempt.startDayKey].sort(
-          compareDayKeys,
-        )[1]!;
-        const from = dayEndInstant(addDays(firstKey, -1), settings.dayEndMinutes);
-        const workouts = await appleHealthProvider.workoutsBetween(from, new Date(nowMs()));
-        const byDay = groupByDay(workouts, (d) => logicalDayKey(d, settings.dayEndMinutes));
+        if (!(await appleHealthProvider.isAvailable())) {
+          if (fullHistory) throw new Error('Apple Health is unavailable');
+          return;
+        }
         const r = requireRepos();
+        const now = nowMs();
+        const today = todayKeyFor(settings, now);
+        const recent = addDays(today, -2);
+        const stored = (await r.settings.getAll()).exerciseHealthLastDay;
+        const logStart =
+          typeof stored === 'string' && isDayKey(stored) && !fullHistory
+            ? [recent, stored].sort(compareDayKeys)[0]!
+            : fullHistory
+              ? '1900-01-01'
+              : (attempt?.startDayKey ?? recent);
+        const taskStart = attempt ? [recent, attempt.startDayKey].sort(compareDayKeys)[1]! : recent;
+        const first = [logStart, taskStart].sort(compareDayKeys)[0]!;
+        const from = dayEndInstant(addDays(first, -1), settings.dayEndMinutes);
+        const workouts = await appleHealthProvider.workoutsBetween(from, new Date(now));
+        const byDay = groupByDay(workouts, (d) => logicalDayKey(d, settings.dayEndMinutes));
+        if (!get().settings.healthEnabled) return;
+
+        await r.exercise.importWorkouts(
+          Array.from(byDay).flatMap(([dayKey, list]) =>
+            dayKey > today
+              ? []
+              : list.flatMap((workout) => {
+                  const minutes = workout.recordedMinutes ?? workout.durationMinutes;
+                  if (!Number.isFinite(minutes) || minutes <= 0) return [];
+                  return [
+                    {
+                      dayKey,
+                      activity: workout.activity ?? 'other',
+                      minutes,
+                      healthId: workout.id,
+                      startedAt: workout.start.getTime(),
+                    },
+                  ];
+                }),
+          ),
+        );
+        if (workouts.length > 0) await r.settings.set('exerciseHealthLastDay', today);
+        if (attempt && attempt.id === get().attempt?.id) {
+          // Show each import in the drawer of the task it completed. Health
+          // entries are never edited by hand, so the match alone decides.
+          const links = healthTaskLinks(
+            attempt.definition.tasks.filter(isWorkoutTask),
+            byDay,
+            attempt.startDayKey,
+            today,
+          );
+          if (links.length) await r.exercise.linkHealthTasks(links);
+        }
+        set({ exerciseEntries: await r.exercise.list() });
+        if (
+          !attempt ||
+          !evaluation ||
+          evaluation.status !== 'active' ||
+          attempt.id !== get().attempt?.id
+        )
+          return;
+        const bound = attempt.definition.tasks.filter((task) => task.health);
         let changed = false;
         for (const [dayKey, list] of byDay) {
           if (
-            compareDayKeys(dayKey, firstKey) < 0 ||
+            compareDayKeys(dayKey, taskStart) < 0 ||
             compareDayKeys(dayKey, evaluation.todayKey) > 0
           )
             continue;
           for (const taskId of matchWorkouts(bound, list)) {
-            const existing = findLog(logs, taskId, dayKey);
+            const existing = findLog(get().logs, taskId, dayKey);
             // A manual entry always wins: health never overrides the user.
             if (existing && (existing.source === 'manual' || existing.value >= 1)) continue;
             await r.logs.upsert({
@@ -814,6 +1067,7 @@ export const useAppStore = create<AppState>((set, get) => {
         }
         if (changed) await reloadLogs();
       } catch (e) {
+        if (fullHistory) throw e;
         console.warn('Health sync failed', e);
       } finally {
         set({ healthSyncing: false });
@@ -857,33 +1111,9 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    async acknowledgePaywallNotice() {
-      const todayKey = todayKeyFor(get().settings, nowMs());
-      await get().updateSettings({ lastPaywallNoticeDay: todayKey });
-    },
-
     async devSetTimeOffset(ms) {
       if (!__DEV__) return;
       await get().updateSettings({ devTimeOffsetMs: ms });
-    },
-
-    async devExpireTrial() {
-      if (!__DEV__) return;
-      const s = await entitlementService.devSet(entitlementService.devExpiredSnapshot(nowMs()));
-      set({ entitlementSnapshot: s });
-      recompute();
-    },
-
-    async devResetTrial() {
-      if (!__DEV__) return;
-      const now = nowMs();
-      const s = await entitlementService.devSet({
-        firstLaunchAt: now,
-        purchased: false,
-        lastSeenAt: now,
-      });
-      set({ entitlementSnapshot: s });
-      recompute();
     },
 
     async devResetAll() {
@@ -895,7 +1125,6 @@ export const useAppStore = create<AppState>((set, get) => {
       setDevTimeOffset(0);
       repos = null;
       await deleteAppDatabase().catch(() => {});
-      await get().devResetTrial();
       set({ settings: DEFAULT_SETTINGS });
       await get().boot();
     },
@@ -932,10 +1161,5 @@ export const useAppStore = create<AppState>((set, get) => {
     },
   };
 });
-
-/** The single feature gate for UI code. */
-export function useUnlocked(feature: GatedFeature): boolean {
-  return useAppStore((s) => isUnlocked(s.entitlement, feature));
-}
 
 export { formatDayEnd };

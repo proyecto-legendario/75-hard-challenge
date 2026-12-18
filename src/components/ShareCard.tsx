@@ -1,10 +1,16 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
-import type { HeatmapCell } from '@/engine/types';
 import { useTheme } from '@/theme';
 
-import { HeatmapGrid } from './HeatmapGrid';
+import { AbstractShareFooter, abstractShareFooterHeight } from './AbstractShareFooter';
+import {
+  GridShareDesign,
+  GridSheetText,
+  gridSharePalette,
+  isGridOverlay,
+  type GridShareContent,
+} from './GridShareDesign';
 import { Text } from './Text';
 import { Thumbnail } from './Thumbnail';
 
@@ -19,16 +25,9 @@ export type ShareCardContent =
       dayNumber: number;
       ofLabel: string;
       headline: string;
-      cells: readonly HeatmapCell[];
       stats: { label: string; value: string }[];
     }
-  | {
-      kind: 'grid';
-      eyebrow: string;
-      title: string;
-      cells: readonly HeatmapCell[];
-      stats: { label: string; value: string }[];
-    }
+  | GridShareContent
   | { kind: 'photo'; eyebrow: string; title: string; uri: string }
   | {
       kind: 'compare';
@@ -42,31 +41,64 @@ export function ShareCard({
   content,
   brand,
   accessibilityLabel,
+  gridHeight,
+  gridLayoutKey,
+  onGridMeasure,
+  onBackgroundLoad,
+  onBackgroundError,
   ref,
 }: {
   content: ShareCardContent;
   brand: string;
   accessibilityLabel: string;
+  gridHeight?: number;
+  gridLayoutKey?: string;
+  onGridMeasure?: (height: number) => void;
+  onBackgroundLoad?: () => void;
+  onBackgroundError?: () => void;
   ref?: Ref<ComponentRef<typeof View>>;
 }) {
   const theme = useTheme();
   const width = theme.sizes.shareCardWidth;
-  const height = theme.sizes.shareCardHeight;
-  const pad = theme.space.xl;
+  const height = gridHeight ?? theme.sizes.shareCardHeight;
+  const pad = content.kind === 'grid' ? theme.space.lg + theme.space.xs : theme.space.xl;
   const inner = width - pad * 2;
+  const overlay = content.kind === 'grid' && isGridOverlay(content.design);
+  const palette = content.kind === 'grid' ? gridSharePalette(theme, content) : undefined;
 
-  const footer = (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Text variant="label" color="textMuted" maxFontSizeMultiplier={1}>
+  const abstractInk =
+    content.kind === 'grid' && content.set === 'abstract' ? palette?.value.color : undefined;
+  const footer = abstractInk ? (
+    <View style={{ marginTop: 'auto', marginHorizontal: -pad }}>
+      <AbstractShareFooter ink={abstractInk} />
+    </View>
+  ) : (
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: content.kind === 'grid' ? 'auto' : undefined,
+      }}
+    >
+      <GridSheetText
+        outline={palette?.outline}
+        variant="label"
+        color="textMuted"
+        maxFontSizeMultiplier={1}
+        style={palette ? [palette.value, palette.label] : undefined}
+      >
         {brand}
-      </Text>
-      <View
-        style={{
-          width: theme.space.lg,
-          height: theme.space.xs,
-          backgroundColor: theme.colors.accent,
-        }}
-      />
+      </GridSheetText>
+      {content.kind !== 'grid' || content.set === 'original' ? (
+        <View
+          style={{
+            width: theme.space.lg,
+            height: theme.space.xs,
+            backgroundColor: theme.colors.accent,
+          }}
+        />
+      ) : null}
     </View>
   );
 
@@ -114,36 +146,12 @@ export function ShareCard({
             {content.headline}
           </Text>
           <View style={{ flex: 1 }} />
-          <HeatmapGrid
-            cells={content.cells}
-            columns={15}
-            cellSize={Math.floor((inner - 14 * theme.sizes.heatGap) / 15)}
-            accessibilityLabel=""
-          />
           {stats(content.stats)}
         </>
       );
       break;
     case 'grid':
-      body = (
-        <>
-          <Text variant="label" color="accent" maxFontSizeMultiplier={1}>
-            {content.eyebrow}
-          </Text>
-          <Text variant="title" maxFontSizeMultiplier={1}>
-            {content.title}
-          </Text>
-          <View style={{ flex: 1, justifyContent: 'center' }}>
-            <HeatmapGrid
-              cells={content.cells}
-              columns={10}
-              cellSize={Math.floor((inner - 9 * theme.sizes.heatGap) / 10)}
-              accessibilityLabel=""
-            />
-          </View>
-          {stats(content.stats)}
-        </>
-      );
+      body = <GridShareDesign content={content} />;
       break;
     case 'photo':
       body = (
@@ -205,14 +213,51 @@ export function ShareCard({
         width,
         height,
         padding: pad,
-        gap: theme.space.md,
-        backgroundColor: theme.colors.background,
-        borderRadius: theme.radii.lg,
+        gap: content.kind === 'grid' ? theme.space.xs : theme.space.md,
+        backgroundColor: palette?.background ?? theme.colors.background,
+        borderRadius: overlay
+          ? 0
+          : content.kind === 'grid' && content.set === 'abstract'
+            ? theme.radii.lg
+            : theme.radii.lg,
         overflow: 'hidden',
       }}
     >
-      {body}
-      {footer}
+      {overlay && content.photoUri ? (
+        <Image
+          key={content.photoUri}
+          source={{ uri: content.photoUri }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+          onLoad={onBackgroundLoad}
+          onError={onBackgroundError}
+        />
+      ) : null}
+      {content.kind === 'grid' ? (
+        <>
+          <View
+            key={gridLayoutKey}
+            style={{ gap: theme.space.xs }}
+            onLayout={({ nativeEvent }) => {
+              if (!onGridMeasure) return;
+              const footerHeight = abstractInk
+                ? abstractShareFooterHeight
+                : (theme.type.label.lineHeight ?? theme.type.label.fontSize ?? 16);
+              onGridMeasure(
+                Math.ceil(nativeEvent.layout.height + pad * 2 + footerHeight + theme.space.xs * 2),
+              );
+            }}
+          >
+            {body}
+          </View>
+          {footer}
+        </>
+      ) : (
+        <>
+          {body}
+          {footer}
+        </>
+      )}
     </View>
   );
 }

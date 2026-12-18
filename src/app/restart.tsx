@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { Button, Card, EmptyState, Screen, Text } from '@/components';
 import { addDays } from '@/engine/dayKey';
 import { useActionFeedback } from '@/features/DayChecklist';
-import { useGate } from '@/features/useGate';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
@@ -17,7 +16,6 @@ export default function Restart() {
   const i18n = useI18n();
   const { t, tp } = i18n;
   const theme = useTheme();
-  const gate = useGate();
   const feedback = useActionFeedback();
   const attempt = useAppStore((s) => s.attempt);
   const evaluation = useAppStore((s) => s.evaluation);
@@ -39,14 +37,10 @@ export default function Restart() {
   const failedOn = evaluation.failedOn;
   const daysDone = failedOn.dayNumber - 1;
   const restart = (offset: 0 | 1) =>
-    gate(
-      'startAttempt',
-      () =>
-        void restartAfterFailure(addDays(evaluation.todayKey, offset)).then((r) => {
-          feedback(r);
-          if (r.ok) router.dismissTo('/today');
-        }),
-    );
+    void restartAfterFailure(addDays(evaluation.todayKey, offset)).then((r) => {
+      feedback(r);
+      if (r.ok) router.dismissTo('/today');
+    });
 
   return (
     <Screen

@@ -1,0 +1,91 @@
+import { View } from 'react-native';
+
+import type { AttemptInsights } from '@/features/attemptInsights';
+import { exerciseIcons, type topExercise } from '@/features/exerciseLog';
+import { useI18n } from '@/i18n';
+import { useTheme } from '@/theme';
+
+import { Card } from './Card';
+import { Icon } from './Icon';
+import { Row, Section } from './Layout';
+import { Text } from './Text';
+
+export function AttemptInsightsSection({
+  insights,
+  exercise,
+}: {
+  insights: AttemptInsights;
+  exercise: ReturnType<typeof topExercise>;
+}) {
+  const { t, formatNumber } = useI18n();
+  const theme = useTheme();
+  const { averageWaterLiters, waterLoggedDays, totalPages, topGenres } = insights;
+  return (
+    <Section title={t('insights.title')}>
+      <Card>
+        <View style={{ gap: theme.space.lg }}>
+          <View style={{ gap: theme.space.xs }}>
+            <Text variant="label" color="textMuted">
+              {t('insights.waterAverage')}
+            </Text>
+            {averageWaterLiters === null ? (
+              <Text variant="callout" color="textMuted">
+                {t('insights.noWater')}
+              </Text>
+            ) : (
+              <>
+                <Text variant="body">
+                  {t('insights.waterValue', { liters: formatNumber(averageWaterLiters) })}
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  {t('insights.waterDays', { count: formatNumber(waterLoggedDays) })}
+                </Text>
+              </>
+            )}
+          </View>
+          {exercise.length > 0 ? (
+            <Row gap="md">
+              {exercise.map(({ activity, minutes }) => (
+                <View
+                  key={activity}
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel={`${t(`exercise.${activity}`)}, ${t('exercise.minutes', {
+                    minutes: formatNumber(minutes),
+                  })}`}
+                >
+                  <Icon name={exerciseIcons[activity]} />
+                </View>
+              ))}
+            </Row>
+          ) : null}
+          <View style={{ gap: theme.space.xs }}>
+            <Text variant="label" color="textMuted">
+              {t('insights.topGenres')}
+            </Text>
+            {topGenres.map(({ genre, count }) => (
+              <Row key={genre} gap="md">
+                <Text variant="body" style={{ flex: 1 }}>
+                  {genre}
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  {t('insights.genreCount', { count: formatNumber(count) })}
+                </Text>
+              </Row>
+            ))}
+            {topGenres.length > 0 && totalPages !== null ? (
+              <Text variant="callout">
+                {t('insights.totalPages')}: {formatNumber(totalPages)}
+              </Text>
+            ) : null}
+            {topGenres.length === 0 ? (
+              <Text variant="callout" color="textMuted">
+                {t('insights.noReading')}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      </Card>
+    </Section>
+  );
+}

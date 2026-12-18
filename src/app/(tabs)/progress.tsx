@@ -13,9 +13,13 @@ import {
   Section,
   Text,
 } from '@/components';
+import { AttemptInsightsSection } from '@/components/AttemptInsightsSection';
 import type { DayEvaluation } from '@/engine/types';
+import { calculateAttemptInsights } from '@/features/attemptInsights';
+import { topExercise } from '@/features/exerciseLog';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { MILESTONES } from '@/features/milestones';
+import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
@@ -26,9 +30,13 @@ export default function Progress() {
   const i18n = useI18n();
   const { t } = i18n;
   const theme = useTheme();
+  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const attempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
   const evaluation = useAppStore((s) => s.evaluation);
+  const logs = useAppStore((s) => s.logs);
+  const materials = useAppStore((s) => s.materials);
+  const exerciseEntries = useAppStore((s) => s.exerciseEntries);
 
   if (!attempt || !evaluation) {
     return (
@@ -67,6 +75,10 @@ export default function Progress() {
         title={t('tabs.progress')}
       />
       <AttemptOverview evaluation={evaluation} />
+      <AttemptInsightsSection
+        insights={calculateAttemptInsights(attempt, evaluation, logs, materials)}
+        exercise={topExercise(exerciseEntries, evaluation, attempt.endedDayKey)}
+      />
 
       <Section title={t('progress.share')}>
         <Card>
@@ -92,7 +104,7 @@ export default function Progress() {
               ))}
             </Row>
             <Button
-              label={t('progress.shareGrid')}
+              label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
               icon="square.and.arrow.up"
               variant="secondary"
               block

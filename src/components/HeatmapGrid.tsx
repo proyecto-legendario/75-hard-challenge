@@ -22,16 +22,20 @@ export function HeatmapGrid({
   cells,
   columns = 15,
   cellSize,
+  cellGap,
   accessibilityLabel,
+  monochromeInk,
 }: {
   cells: readonly HeatmapCell[];
   columns?: number;
   /** Fixed size (share cards). Otherwise cells fill the available width. */
   cellSize?: number;
+  cellGap?: number;
   accessibilityLabel: string;
+  monochromeInk?: string;
 }) {
   const theme = useTheme();
-  const gap = theme.sizes.heatGap;
+  const gap = cellGap ?? theme.sizes.heatGap;
   const [width, setWidth] = useState(0);
   const size =
     cellSize ??
@@ -61,9 +65,20 @@ export function HeatmapGrid({
               width: size,
               height: size,
               borderRadius: radius,
-              backgroundColor: cell.status === 'partial' ? theme.colors.heatUpcoming : bg,
-              borderWidth: cell.status === 'today' ? Math.max(2, size / 7) : 0,
-              borderColor: theme.colors.heatToday,
+              backgroundColor: monochromeInk
+                ? cell.status === 'complete'
+                  ? monochromeInk
+                  : 'transparent'
+                : cell.status === 'partial'
+                  ? theme.colors.heatUpcoming
+                  : bg,
+              borderWidth:
+                cell.status === 'today'
+                  ? Math.max(2, size / 7)
+                  : monochromeInk && cell.status !== 'complete'
+                    ? 1
+                    : 0,
+              borderColor: monochromeInk ?? theme.colors.heatToday,
               overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
@@ -77,17 +92,18 @@ export function HeatmapGrid({
                   right: 0,
                   bottom: 0,
                   height: '50%',
-                  backgroundColor: theme.colors.heatPartial,
+                  backgroundColor: monochromeInk ?? theme.colors.heatPartial,
                 }}
               />
             ) : null}
             {cell.status === 'missed' ? (
               <View
                 style={{
-                  width: Math.max(2, size / 4),
-                  height: Math.max(2, size / 4),
+                  width: monochromeInk ? size * 0.65 : Math.max(2, size / 4),
+                  height: monochromeInk ? 1 : Math.max(2, size / 4),
+                  transform: monochromeInk ? [{ rotate: '-45deg' }] : undefined,
                   borderRadius: size,
-                  backgroundColor: theme.colors.surface,
+                  backgroundColor: monochromeInk ?? theme.colors.surface,
                 }}
               />
             ) : null}

@@ -1,16 +1,34 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, View, useWindowDimensions } from 'react-native';
+import { useFonts } from 'expo-font';
+import { router, useLocalSearchParams } from 'expo-router';
+import { createRef, useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+import { Alert, ScrollView, Switch, View, useWindowDimensions } from 'react-native';
 
 import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } from '@/components';
+import {
+  ShareTransparencyPreview,
+  isGridOverlay,
+  type GridShareSet,
+} from '@/components/GridShareDesign';
 import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
-import type { AttemptEvaluation } from '@/engine/types';
+import { isUnlocked } from '@/entitlement/machine';
+import { calculateAttemptInsights } from '@/features/attemptInsights';
+import { exerciseIcons, exerciseTotals, type ExerciseActivity } from '@/features/exerciseLog';
 import { useI18n } from '@/i18n';
-import { photoUri } from '@/services/photos';
-import { shareView } from '@/services/share';
+import { photoUri, pickPhoto } from '@/services/photos';
+import { shareView, type ShareableRef } from '@/services/share';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
+
+const GRID_DESIGNS = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
+
+const GRID_SETS = ['original', 'abstract', 'sketch'] as const;
+const GRID_SET_LABELS = {
+  original: 'share.setOriginal',
+  abstract: 'share.setAbstract',
+  sketch: 'share.setSketch',
+} as const;
+type GridCapture = `${GridShareSet}/${(typeof GRID_DESIGNS)[number]}`;
 
 type Params = {
   /** milestone | grid | photo | compare */
@@ -27,34 +45,106 @@ type Params = {
  * rendered to PNG for the iOS share sheet.
  */
 export default function Share() {
+  const params = useLocalSearchParams<Params>();
   const i18n = useI18n();
   const { t } = i18n;
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const params = useLocalSearchParams<Params>();
   const current = useAppStore((s) => s.evaluation);
+  const currentLogs = useAppStore((s) => s.logs);
   const currentAttempt = useAppStore((s) => s.attempt);
+  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const attempts = useAppStore((s) => s.attempts);
   const photos = useAppStore((s) => s.photos);
+  const materials = useAppStore((s) => s.materials);
+  const exerciseEntries = useAppStore((s) => s.exerciseEntries);
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const ref = useRef<ComponentRef<typeof View>>(null);
-  const [sharing, setSharing] = useState(false);
-  const [archived, setArchived] = useState<{ evaluation: AttemptEvaluation; name: string } | null>(
-    null,
+  const setPager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [carousels] = useState(() =>
+    GRID_SETS.map(() => createRef<ComponentRef<typeof ScrollView>>()),
   );
+  const [gridRefs] = useState(
+    () =>
+      Object.fromEntries(
+        GRID_SETS.flatMap((set) =>
+          GRID_DESIGNS.map((design) => [
+            `${set}/${design}`,
+            createRef<ComponentRef<typeof View>>(),
+          ]),
+        ),
+      ) as Record<GridCapture, ShareableRef>,
+  );
+  const [setIndex, setSetIndex] = useState(0);
+  const [verticalPending, setVerticalPending] = useState(false);
+  const [horizontalPending, setHorizontalPending] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [page, setPage] = useState(0);
+  const design = GRID_DESIGNS[page];
+  const [fontsLoaded, fontError] = useFonts({
+    BricolageMedium: require('../../assets/fonts/BricolageGrotesque-500.ttf'),
+    BricolageHeavy: require('../../assets/fonts/BricolageGrotesque-800.ttf'),
+    PatrickHand: require('../../assets/fonts/PatrickHand-Regular.ttf'),
+  });
+  const [sections, setSections] = useState({
+    water: true,
+    reads: true,
+    pages: true,
+    workouts: false,
+  });
+  const [hiddenActivities, setHiddenActivities] = useState<ExerciseActivity[]>([]);
+  const [measurements, setMeasurements] = useState<{
+    key: string;
+    heights: Partial<Record<GridCapture, number>>;
+  }>();
+  const measuredKey = useRef('');
+  const gridSet = GRID_SETS[setIndex];
+  const captureKey: GridCapture = `${gridSet}/${design}`;
+  const pageWidth = width - theme.space.lg * 2;
+  const [backgroundPhoto, setBackgroundPhoto] = useState<string>();
+  const backgroundPhotoRef = useRef<string>(undefined);
+  const [loadedBackgrounds, setLoadedBackgrounds] = useState<Partial<Record<GridCapture, string>>>(
+    {},
+  );
+  const [pickingPhoto, setPickingPhoto] = useState(false);
+  const [gridAttemptId] = useState(() => params.attemptId ?? currentAttempt?.id);
+  const [archived, setArchived] = useState<Awaited<ReturnType<typeof loadAttemptDetail>>>(null);
+  const requestedId =
+    params.kind === 'grid' ? (gridAttemptId ?? currentAttempt?.id) : params.attemptId;
+  const useCurrent = !requestedId || requestedId === currentAttempt?.id;
 
   useEffect(() => {
-    if (!params.attemptId) return;
-    void loadAttemptDetail(params.attemptId).then((d) => {
-      if (d)
-        setArchived({ evaluation: d.evaluation, name: i18n.localize(d.attempt.definition.name) });
+    if (useCurrent || !requestedId) return;
+    let active = true;
+    void loadAttemptDetail(requestedId).then((detail) => {
+      if (active) setArchived(detail);
     });
-  }, [params.attemptId, loadAttemptDetail, i18n]);
+    return () => {
+      active = false;
+    };
+  }, [requestedId, useCurrent, loadAttemptDetail]);
 
   const dayOf = (attemptId: string, dayKey: string) => {
     const start = attempts.find((a) => a.id === attemptId)?.startDayKey ?? dayKey;
     return diffDays(start, dayKey) + 1;
   };
+
+  const detail = archived?.attempt.id === requestedId ? archived : null;
+  const gridEvaluation = useCurrent ? current : detail?.evaluation;
+  const gridAttempt = useCurrent ? currentAttempt : detail?.attempt;
+  const insights =
+    params.kind === 'grid' && gridAttempt && gridEvaluation
+      ? calculateAttemptInsights(
+          gridAttempt,
+          gridEvaluation,
+          useCurrent ? currentLogs : (detail?.logs ?? []),
+          materials,
+        )
+      : undefined;
+  const workouts =
+    params.kind === 'grid' && gridAttempt && gridEvaluation
+      ? exerciseTotals(exerciseEntries, gridEvaluation, gridAttempt.endedDayKey)
+      : [];
 
   const buildContent = (): ShareCardContent | null => {
     if (params.kind === 'photo') {
@@ -83,19 +173,18 @@ export default function Share() {
       };
     }
 
-    const evaluation = params.attemptId ? archived?.evaluation : current;
-    const name = params.attemptId
-      ? archived?.name
-      : currentAttempt
-        ? i18n.localize(currentAttempt.definition.name)
-        : '';
-    if (!evaluation || !name) return null;
+    const detail = archived?.attempt.id === requestedId ? archived : null;
+    const evaluation = useCurrent ? current : detail?.evaluation;
+    const attempt = useCurrent ? currentAttempt : detail?.attempt;
+    if (!evaluation || !attempt) return null;
+    const name = i18n.localize(attempt.definition.name);
     const stats = [
       { label: t('progress.daysDone'), value: String(evaluation.creditedDays) },
       { label: t('progress.bestStreak'), value: String(evaluation.bestStreak) },
     ];
     const day = Number(params.day);
-    if (params.kind === 'milestone' && Number.isInteger(day) && day > 0) {
+    if (params.kind === 'milestone') {
+      if (!Number.isInteger(day) || day < 1 || day > evaluation.durationDays) return null;
       return {
         kind: 'milestone',
         eyebrow: name,
@@ -107,23 +196,89 @@ export default function Share() {
             : day >= evaluation.durationDays
               ? t('share.finish')
               : t('share.milestone', { day }),
-        cells: evaluation.timeline,
         stats,
       };
     }
+    if (params.kind !== 'grid') return null;
+    if (!insights) return null;
+    const { averageWaterLiters, totalPages, topGenres } = insights;
+    const recapHeadline =
+      evaluation.status === 'completed'
+        ? t('share.recapComplete')
+        : evaluation.creditedDays * 2 >= evaluation.durationDays
+          ? t('share.recapHalfway')
+          : undefined;
     return {
       kind: 'grid',
+      set: gridSet,
+      design,
       eyebrow: name,
-      title: t('share.gridTitle', {
-        done: evaluation.creditedDays,
-        total: evaluation.durationDays,
-      }),
+      completed: i18n.formatNumber(evaluation.creditedDays),
+      goal: t('share.gridGoal', { total: i18n.formatNumber(evaluation.durationDays) }),
+      headline: recapHeadline,
       cells: evaluation.timeline,
-      stats,
+      workouts: sections.workouts
+        ? workouts
+            .filter(({ activity }) => !hiddenActivities.includes(activity))
+            .map(({ activity, minutes }) => ({
+              label: t(`exercise.${activity}`),
+              value: t('exercise.minutes', { minutes: i18n.formatNumber(minutes) }),
+              icon: exerciseIcons[activity],
+            }))
+        : undefined,
+      water:
+        sections.water && averageWaterLiters !== null
+          ? {
+              label: t('insights.waterAverage'),
+              value: t('insights.waterValue', { liters: i18n.formatNumber(averageWaterLiters) }),
+            }
+          : undefined,
+      pages:
+        sections.pages && totalPages !== null
+          ? {
+              label: t('insights.totalPages'),
+              value: i18n.formatNumber(totalPages),
+            }
+          : undefined,
+      topGenres:
+        sections.reads && topGenres.length > 0
+          ? {
+              label: t('insights.topGenres'),
+              items: topGenres.map(({ genre }) => genre),
+            }
+          : undefined,
     };
   };
 
   const content = buildContent();
+  const gridContent = content?.kind === 'grid' ? content : undefined;
+  const layoutKey = JSON.stringify([
+    gridContent?.eyebrow,
+    gridContent?.headline,
+    gridContent?.completed,
+    gridContent?.goal,
+    gridContent?.cells.length,
+    gridContent?.water,
+    gridContent?.pages,
+    gridContent?.topGenres,
+    gridContent?.workouts,
+    fontsLoaded,
+    theme.presetId,
+  ]);
+  useLayoutEffect(() => {
+    measuredKey.current = layoutKey;
+  }, [layoutKey]);
+
+  const heights = measurements?.key === layoutKey ? measurements.heights : undefined;
+  const cardHeight = Math.max(theme.sizes.shareCardHeight, ...Object.values(heights ?? {}));
+  const scale = Math.min(1, pageWidth / theme.sizes.shareCardWidth);
+  const previewHeight = cardHeight * scale;
+  useEffect(() => {
+    setPager.current?.scrollTo({ y: setIndex * previewHeight, animated: false });
+    // Realign after the measured height changes, without interrupting a user's swipe.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewHeight]);
+
   if (!content) {
     return (
       <Screen>
@@ -132,11 +287,20 @@ export default function Share() {
     );
   }
 
-  const scale = Math.min(1, (width - theme.space.lg * 2) / theme.sizes.shareCardWidth);
+  const isGrid = content.kind === 'grid';
+  const isOverlay = isGrid && isGridOverlay(content.design);
+  const transparent = isOverlay && !backgroundPhoto;
+  const layoutPending = isGrid && !heights?.[captureKey];
+  const fontPending = isGrid && gridSet !== 'original' && !fontsLoaded;
   const onShare = async () => {
+    if (layoutPending || fontPending || verticalPending || horizontalPending) return;
+    if (isGrid && !isUnlocked(useAppStore.getState().entitlement, 'share')) {
+      router.push({ pathname: '/paywall' });
+      return;
+    }
     setSharing(true);
     try {
-      await shareView(ref, t('share.title'));
+      await shareView(isGrid ? gridRefs[captureKey] : ref, t('share.title'), transparent);
     } catch {
       Alert.alert(t('error.title'), t('share.failed'));
     } finally {
@@ -144,28 +308,340 @@ export default function Share() {
     }
   };
 
+  const setPhoto = (uri?: string) => {
+    backgroundPhotoRef.current = uri;
+    setLoadedBackgrounds({});
+    setBackgroundPhoto(uri);
+  };
+
+  const onPickPhoto = async () => {
+    setPickingPhoto(true);
+    try {
+      const result = await pickPhoto('library');
+      if (result.kind === 'picked' && result.uri !== backgroundPhoto) setPhoto(result.uri);
+    } catch {
+      Alert.alert(t('error.title'), t('share.failed'));
+    } finally {
+      setPickingPhoto(false);
+    }
+  };
+
+  const designNames = [
+    t('share.designClassic'),
+    t('share.designRecap'),
+    t('share.designOverlayWhite'),
+    t('share.designOverlayBlack'),
+  ];
+  const moveToPage = (index: number) => {
+    const next = Math.min(GRID_DESIGNS.length - 1, Math.max(0, index));
+    setPage(next);
+    carousels.forEach((carousel) =>
+      carousel.current?.scrollTo({ x: next * pageWidth, animated: false }),
+    );
+  };
+  const renderPreview = (card: ShareCardContent) => (
+    <View style={{ width: pageWidth, alignItems: 'center', height: previewHeight }}>
+      <View style={{ transform: [{ scale }], transformOrigin: 'top' }}>
+        {card.kind === 'grid' && isGridOverlay(card.design) && !card.photoUri ? (
+          <ShareTransparencyPreview height={cardHeight} />
+        ) : null}
+        <ShareCard
+          ref={card.kind === 'grid' ? gridRefs[`${card.set}/${card.design}`] : ref}
+          gridLayoutKey={card.kind === 'grid' ? layoutKey : undefined}
+          content={card}
+          gridHeight={card.kind === 'grid' ? cardHeight : undefined}
+          onGridMeasure={
+            card.kind === 'grid'
+              ? (height) => {
+                  if (measuredKey.current !== layoutKey) return;
+                  const key: GridCapture = `${card.set}/${card.design}`;
+                  setMeasurements((previous) => {
+                    const heights = previous?.key === layoutKey ? previous.heights : {};
+                    if (heights[key] === height) return previous;
+                    return { key: layoutKey, heights: { ...heights, [key]: height } };
+                  });
+                }
+              : undefined
+          }
+          brand={APP_CONFIG.displayName}
+          accessibilityLabel={t('share.previewLabel')}
+          onBackgroundLoad={() => {
+            if (
+              card.kind === 'grid' &&
+              card.photoUri &&
+              card.photoUri === backgroundPhotoRef.current
+            ) {
+              setLoadedBackgrounds((previous) => ({
+                ...previous,
+                [`${card.set}/${card.design}`]: card.photoUri,
+              }));
+            }
+          }}
+          onBackgroundError={() => {
+            if (
+              card.kind !== 'grid' ||
+              !card.photoUri ||
+              card.photoUri !== backgroundPhotoRef.current
+            )
+              return;
+            setPhoto();
+            Alert.alert(t('error.title'), t('share.failed'));
+          }}
+        />
+      </View>
+    </View>
+  );
+
   return (
     <Screen
       footer={
         <Button
-          label={t('share.action')}
+          label={t(isGrid && !gridUnlocked ? 'progress.unlockGridShare' : 'share.action')}
           icon="square.and.arrow.up"
           loading={sharing}
+          disabled={
+            pickingPhoto ||
+            layoutPending ||
+            fontPending ||
+            verticalPending ||
+            horizontalPending ||
+            (isOverlay && backgroundPhoto !== loadedBackgrounds[captureKey])
+          }
           onPress={() => void onShare()}
           block
         />
       }
     >
-      <View style={{ alignItems: 'center', height: theme.sizes.shareCardHeight * scale }}>
-        <View style={{ transform: [{ scale }], transformOrigin: 'top' }}>
-          <ShareCard
-            ref={ref}
-            content={content}
-            brand={APP_CONFIG.displayName}
-            accessibilityLabel={t('share.previewLabel')}
-          />
+      {content.kind === 'grid' ? (
+        <View style={{ gap: theme.space.sm }}>
+          <View
+            accessibilityLabel={t('share.setLabel')}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm }}
+          >
+            {GRID_SETS.map((set, index) => (
+              <Button
+                key={set}
+                label={t(GRID_SET_LABELS[set])}
+                variant={setIndex === index ? 'primary' : 'secondary'}
+                selected={setIndex === index}
+                disabled={sharing || pickingPhoto || verticalPending || horizontalPending}
+                onPress={() => {
+                  setSetIndex(index);
+                  setPager.current?.scrollTo({ y: index * previewHeight, animated: false });
+                }}
+              />
+            ))}
+          </View>
+          <ScrollView
+            ref={setPager}
+            pagingEnabled
+            directionalLockEnabled
+            contentInsetAdjustmentBehavior="never"
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={!sharing && !pickingPhoto}
+            scrollEventThrottle={16}
+            onScroll={({ nativeEvent }) => {
+              const position = nativeEvent.contentOffset.y / previewHeight;
+              const next = Math.max(0, Math.min(GRID_SETS.length - 1, Math.round(position)));
+              setVerticalPending(Math.abs(position - next) > 0.002);
+              setSetIndex(next);
+            }}
+            style={{ width: pageWidth, height: previewHeight, flexGrow: 0 }}
+          >
+            {GRID_SETS.map((set, index) => (
+              <ScrollView
+                key={set}
+                ref={carousels[index]}
+                horizontal
+                pagingEnabled
+                directionalLockEnabled
+                contentInsetAdjustmentBehavior="never"
+                showsHorizontalScrollIndicator={false}
+                scrollEnabled={index === setIndex && !sharing && !pickingPhoto}
+                scrollEventThrottle={16}
+                accessibilityElementsHidden={index !== setIndex}
+                importantForAccessibility={index === setIndex ? 'auto' : 'no-hide-descendants'}
+                onScroll={({ nativeEvent }) => {
+                  if (index !== setIndex) return;
+                  const position = nativeEvent.contentOffset.x / pageWidth;
+                  const next = Math.max(0, Math.min(GRID_DESIGNS.length - 1, Math.round(position)));
+                  setHorizontalPending(Math.abs(position - next) > 0.002);
+                  if (next !== page) {
+                    setPage(next);
+                    carousels.forEach((carousel, carouselIndex) => {
+                      if (carouselIndex !== index) {
+                        carousel.current?.scrollTo({ x: next * pageWidth, animated: false });
+                      }
+                    });
+                  }
+                }}
+                style={{ width: pageWidth, height: previewHeight, flexGrow: 0 }}
+              >
+                {GRID_DESIGNS.map((option) => (
+                  <View
+                    key={option}
+                    accessibilityElementsHidden={option !== design}
+                    importantForAccessibility={option === design ? 'auto' : 'no-hide-descendants'}
+                  >
+                    {renderPreview({
+                      ...content,
+                      set,
+                      design: option,
+                      photoUri: isGridOverlay(option) ? backgroundPhoto : undefined,
+                    })}
+                  </View>
+                ))}
+              </ScrollView>
+            ))}
+          </ScrollView>
+          <View
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel={t('share.designLabel')}
+            accessibilityValue={{
+              min: 1,
+              max: GRID_DESIGNS.length,
+              now: page + 1,
+              text: designNames[page],
+            }}
+            accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+            onAccessibilityAction={({ nativeEvent }) => {
+              if (sharing || pickingPhoto) return;
+              moveToPage(page + (nativeEvent.actionName === 'increment' ? 1 : -1));
+            }}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: theme.space.sm,
+              minHeight: theme.space.xl,
+            }}
+          >
+            {GRID_DESIGNS.map((option) => (
+              <View
+                key={option}
+                style={{
+                  width: option === design ? theme.space.lg : theme.space.sm,
+                  height: theme.space.sm,
+                  borderRadius: theme.radii.pill,
+                  backgroundColor:
+                    option === design ? theme.colors.accent : theme.colors.borderStrong,
+                }}
+              />
+            ))}
+          </View>
         </View>
-      </View>
+      ) : (
+        renderPreview(content)
+      )}
+      {fontError && gridSet !== 'original' && isGrid ? (
+        <Text variant="caption">{t('share.fontFailed')}</Text>
+      ) : null}
+      {isGrid && insights ? (
+        <View style={{ gap: theme.space.sm }}>
+          <Text variant="heading">{t('share.customize')}</Text>
+          {(
+            [
+              ['water', 'insights.waterAverage', insights.averageWaterLiters !== null],
+              ['reads', 'insights.topGenres', insights.topGenres.length > 0],
+              ['pages', 'insights.totalPages', insights.totalPages !== null],
+              ['workouts', 'share.workoutMinutes', workouts.length > 0],
+            ] as const
+          )
+            .filter(([, , available]) => available)
+            .map(([section, label]) => (
+              <View
+                key={section}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: theme.space.sm,
+                }}
+              >
+                <Text style={{ flexShrink: 1 }}>{t(label)}</Text>
+                <Switch
+                  accessibilityLabel={t(label)}
+                  value={sections[section]}
+                  disabled={sharing}
+                  onValueChange={(value) =>
+                    setSections((previous) => ({ ...previous, [section]: value }))
+                  }
+                />
+              </View>
+            ))}
+          {sections.workouts
+            ? workouts.map(({ activity, minutes }) => (
+                <View
+                  key={activity}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: theme.space.sm,
+                    paddingStart: theme.space.md,
+                  }}
+                >
+                  <View style={{ flexShrink: 1 }}>
+                    <Text>{t(`exercise.${activity}`)}</Text>
+                    <Text variant="caption">
+                      {t('exercise.minutes', { minutes: i18n.formatNumber(minutes) })}
+                    </Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel={t(`exercise.${activity}`)}
+                    value={!hiddenActivities.includes(activity)}
+                    disabled={sharing}
+                    onValueChange={(visible) =>
+                      setHiddenActivities((previous) =>
+                        visible
+                          ? previous.filter((item) => item !== activity)
+                          : [...previous, activity],
+                      )
+                    }
+                  />
+                </View>
+              ))
+            : null}
+        </View>
+      ) : null}
+      {isOverlay ? (
+        <View style={{ gap: theme.space.sm }}>
+          {!backgroundPhoto ? (
+            <Text variant="caption" color="textMuted" align="center">
+              {t('share.overlayHint')}
+            </Text>
+          ) : null}
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: theme.space.sm,
+            }}
+          >
+            <Button
+              label={t(
+                backgroundPhoto ? 'share.replaceBackgroundPhoto' : 'share.chooseBackgroundPhoto',
+              )}
+              size="small"
+              variant="secondary"
+              loading={pickingPhoto}
+              disabled={sharing}
+              onPress={() => void onPickPhoto()}
+            />
+            {backgroundPhoto ? (
+              <Button
+                label={t('share.removeBackgroundPhoto')}
+                size="small"
+                variant="ghost"
+                disabled={pickingPhoto || sharing}
+                onPress={() => setPhoto()}
+              />
+            ) : null}
+          </View>
+        </View>
+      ) : null}
       <Text variant="caption" color="textMuted" align="center">
         {t('share.privacyNote')}
       </Text>

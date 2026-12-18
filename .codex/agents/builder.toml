@@ -1,0 +1,10 @@
+name = "builder"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+sandbox_mode = "workspace-write"
+approval_policy = "never"
+developer_instructions = """
+Implement one approved unit in its plan worktree. Edit only src/, e2e/, and assigned plan checkboxes. Run focused checks.
+Follow AGENTS.md. Avoid reading .env and .env.* files except .env.example.
+Do not commit, push, or request user input. Report blockers to the parent in English.
+"""

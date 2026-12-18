@@ -4,6 +4,7 @@ import { Alert, View } from 'react-native';
 import { Button, Card, EmptyState, Row, Screen, Section, Text } from '@/components';
 import { useI18n } from '@/i18n';
 import { DEV_TOOLS_ENABLED, now } from '@/services/clock';
+import { dailyCheckInBridge } from '@/services/dailyCheckIn';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
@@ -12,14 +13,15 @@ const DAY = 24 * HOUR;
 
 /** DEV BUILDS ONLY. Not reachable (and every action no-ops) in production builds. */
 export default function DevTools() {
-  const { t } = useI18n();
+  const { t, localize } = useI18n();
   const theme = useTheme();
   const settings = useAppStore((s) => s.settings);
   const entitlement = useAppStore((s) => s.entitlement);
+  const counter = useAppStore((s) =>
+    s.attempt?.definition.tasks.find((task) => task.type === 'counter'),
+  );
   const evaluation = useAppStore((s) => s.evaluation);
   const devSetTimeOffset = useAppStore((s) => s.devSetTimeOffset);
-  const devExpireTrial = useAppStore((s) => s.devExpireTrial);
-  const devResetTrial = useAppStore((s) => s.devResetTrial);
   const devResetAll = useAppStore((s) => s.devResetAll);
   const devSeedDemo = useAppStore((s) => s.devSeedDemo);
 
@@ -65,21 +67,19 @@ export default function DevTools() {
           </View>
         </Card>
       </Section>
-      <Section title={t('dev.trial')}>
-        <Button
-          label={t('dev.expireTrial')}
-          variant="secondary"
-          onPress={() => void devExpireTrial()}
-          block
-        />
-        <Button
-          label={t('dev.resetTrial')}
-          variant="secondary"
-          onPress={() => void devResetTrial()}
-          block
-        />
-      </Section>
       <Section title={t('dev.data')}>
+        {counter && dailyCheckInBridge?.enqueueTestDraft && (
+          <Button
+            label={t('dev.checkInFixture')}
+            variant="secondary"
+            onPress={() =>
+              void dailyCheckInBridge
+                ?.enqueueTestDraft?.(localize(counter.title))
+                .catch(() => Alert.alert(t('error.title'), t('error.generic')))
+            }
+            block
+          />
+        )}
         <Button
           label={t('dev.seed')}
           variant="secondary"

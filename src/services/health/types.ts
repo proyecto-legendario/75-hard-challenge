@@ -1,3 +1,5 @@
+import type { ExerciseActivity } from '@/features/exerciseLog';
+
 /**
  * Health data providers. Apple Health is the only v1 provider; Garmin or
  * others implement the same interface later.
@@ -7,6 +9,8 @@ export interface WorkoutSummary {
   start: Date;
   end: Date;
   durationMinutes: number;
+  activity?: ExerciseActivity;
+  recordedMinutes?: number;
   /** null when the source does not say. */
   indoor: boolean | null;
 }

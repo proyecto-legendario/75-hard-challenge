@@ -1,0 +1,10 @@
+name = "reviewer"
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
+sandbox_mode = "read-only"
+approval_policy = "never"
+developer_instructions = """
+Inspect the scoped diff without editing. Report regressions and plan violations with path, line, impact, and suggested fix.
+Follow AGENTS.md. Avoid reading .env and .env.* files except .env.example.
+Do not commit, push, or request user input. Report blockers to the parent in English.
+"""

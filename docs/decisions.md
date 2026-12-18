@@ -19,7 +19,8 @@ Append-only log. A superseded decision stays with its number and a
 | D10 | no accounts, on-device only          | active            | 2026-11-28 |
 | D11 | custom day end                       | active            | 2026-11-28 |
 | D12 | one-time purchase after in-app trial | superseded-by-D13 | 2026-11-28 |
-| D13 | free core, paid sharing              | active            | 2026-12-05 |
+| D13 | free core, paid sharing              | superseded-by-D14 | 2026-12-05 |
+| D14 | free core, grid-share-only unlock    | active            | 2026-12-08 |
 
 ## Format
 
@@ -169,3 +170,18 @@ its trial states, the first-launch Keychain date is no longer needed, and
 the marketing money model moves from trial-conversion to unlock-conversion
 per install cohort. Duo challenges must still obey D10 (no network): a
 local design, not a shared backend.
+
+## D14 — free core, grid-share-only unlock (2026-12-08)
+
+Status: active
+
+The app is free forever; no trial (as in D13). One non-consumable
+lifetime unlock gates **only sharing the progress grid to social
+media** — both entry points (progress tab and attempt detail). Photo
+sharing and milestone cards are free; D13's wider gate (all three
+share surfaces) is narrowed accordingly. Everything else — tracking,
+history, widgets, export/import — stays free. The gate mechanism
+survives from D12/D13: everything locked goes only through
+`isUnlocked()`. Duo challenges, when a later plan ships them, join the
+same unlock. Owner decision taken 2026-12-08, approving plan 013
+(which supersedes proposed plan 008). Supersedes D13.

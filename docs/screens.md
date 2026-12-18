@@ -1,14 +1,13 @@
 # Screens
 
 Living doc. One section per route under `src/app/` (Expo Router). Each
-section: purpose, what it presents, trial gating, navigation, and the use
+section: purpose, what it presents, gating, navigation, and the use
 cases (`docs/use-cases.md`) it serves. Keep current with the product.
 
 Conventions:
 
-- Trial gating goes only through `useGate()` / `useUnlocked()` →
-  `isUnlocked()` (D12). Screens that gate say so; screens without a gate
-  never lock. `/paywall` is the gate's target, never the gate itself.
+- The grid share composer uses `isUnlocked()` (D14) before exporting
+  a grid. The preview opens the purchase form when sharing is locked.
 - All UI strings go through `t()` / `tp()` / `i18n.localize` (D06); all
   styling through theme tokens (see THEMING.md).
 - Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
@@ -19,10 +18,8 @@ Conventions:
 
 ## Navigation graph
 
-Every route and its navigation edges. Solid arrows are normal pushes;
-dashed arrows are gated actions that land on `/paywall` when locked
-(`useGate` → `isUnlocked()`, D12). Back navigation (`router.back()`) is
-not drawn.
+Every route and its navigation edges. The grid preview can open the
+unlock form in `/paywall`. Back navigation is omitted.
 
 ```mermaid
 flowchart TB
@@ -36,6 +33,7 @@ flowchart TB
     TODAY["/today"]
     PROGRESS["/progress"]
     PHOTOS["/photos"]
+    LIBRARY["/library"]
     SETTINGS["/settings"]
   end
 
@@ -71,16 +69,12 @@ flowchart TB
 
   ROOT -->|onboarded| TODAY
   ROOT -->|first run| ONB
-  LAYOUT -->|trial notice| PAYWALL
-  ONB -->|start locked| PAYWALL
   ONB -->|done| TODAY
 
   TODAY -->|finish, milestone, grid| SHARE
   TODAY -->|no attempt or start another| CHALLENGES
-  TODAY -->|trial banner| PAYWALL
   TODAY -->|day slipped| RESTART
   TODAY -->|note task| NOTE
-  TODAY -.gate: startAttempt.-> PAYWALL
 
   PROGRESS -->|history| ATTEMPTS
   PROGRESS -->|milestone or grid| SHARE
@@ -88,7 +82,6 @@ flowchart TB
 
   PHOTOS -->|compare| COMPARE
   PHOTOS -->|thumbnail| PHOTO
-  PHOTOS -.gate: checkIn.-> PAYWALL
 
   SETTINGS -->|not purchased| PAYWALL
   SETTINGS --> CHALLENGES
@@ -105,18 +98,17 @@ flowchart TB
   RESTART -->|backfill| DAY
   RESTART -->|adjust| CHALLENGES
   RESTART -->|started| TODAY
-  RESTART -.gate: startAttempt.-> PAYWALL
 
   ATTEMPTS --> ATTEMPT
   ATTEMPT -->|grid| SHARE
 
   CHALLENGES -->|start| START
   CHALLENGES -->|create, edit, duplicate| EDIT
-  CHALLENGES -.gates: start, create, import.-> PAYWALL
   START -->|success| TODAY
 
   PHOTO -->|share| SHARE
   COMPARE -->|share| SHARE
+  SHARE -->|unlock grid sharing| PAYWALL
 
   DEV -->|after wipe| ROOT
 ```
@@ -135,12 +127,11 @@ Providers (theme, i18n) and the Stack registry.
 - Boot: splash held while loading; a boot error shows a retry state.
 - Re-evaluates the day every 30 seconds and on foregrounding (custom day
   end, D11).
-- Once per logical day in the last 3 trial days, offers the paywall
-  (reason `notice`) after acknowledgment; always dismissible.
 
 ### Tabs — `src/app/(tabs)/_layout.tsx`
 
-Bottom bar with four tabs: today, progress, photos, settings.
+The bottom bar shows five icons for Today, Progress, Photos, Reading, and
+Settings. VoiceOver uses the localized tab names.
 
 ## Onboarding
 
@@ -150,7 +141,7 @@ First-run setup, four steps, designed to finish in under a minute.
 Serves UC-1, UC-7, UC-14, UC-18.
 
 - Step dots with accessibility labels; back button after step 1;
-  continue / begin button with loading state; a trial-days footnote.
+  continue / begin button with loading state.
 - Step 1 challenge: choice cards from the built-in templates (75 Hard
   preselected), with a "custom later" note.
 - Step 2 difficulty: choice cards from the challenge's difficulties, the
@@ -159,8 +150,7 @@ Serves UC-1, UC-7, UC-14, UC-18.
   a day-end segmented control (midnight, +1h, +2h, +3h offsets).
 - Step 4 reminders: end-of-day and morning check-in toggles, both on by
   default; the morning time field appears when on; a permission note.
-- A locked start redirects to `/paywall` (reason `locked`); success
-  replaces the stack with `/today`.
+- Success replaces the stack with `/today`.
 
 ## Tab screens
 
@@ -173,7 +163,7 @@ UC-11, UC-15, UC-18, UC-20.
 - Completed attempt → congratulations card (duration), share-finish grid
   button, start-another button.
 - Scheduled attempt (starts tomorrow) → "starts in N days" card with a
-  start-now button, gated (`startAttempt`).
+  start-now button.
 - Failed attempt → failure card (day and date) with a restart button,
   plus a clock-warning banner when the device clock moved.
 - Active attempt: pull-to-refresh syncs Health when enabled; eyebrow with
@@ -183,9 +173,27 @@ UC-11, UC-15, UC-18, UC-20.
   milestone share button on milestone days, or a "day ends at" caption;
   the day checklist (editable); the day note (2000 chars, saved on
   blur, draft reset per day).
-- Check-ins and the note are gated (`checkIn`); the trial banner shows
-  days left (or the expired state) with an unlock button.
-- Out: `/share` (grid, milestone), `/challenges`, `/restart`, `/paywall`.
+- A `logMaterial` counter task renders as a plain check with no page
+  counter or steppers; its detail line lists logged titles. Checking it
+  opens a drawer inside the card (chevron toggles it while checked or
+  logged) with the reading list: title, link, genre and summary, no
+  pages field. Submit shows only on new or edited entries; saved ones
+  keep just the trash button. Pages saved earlier (e.g. from `/reading/add`) are kept
+  on edit; removing an entry subtracts them from the task's counter.
+  Up to 20 entries per task per day; at the limit "+ Add" is replaced by
+  a note, and `/reading/add` shows the same note and disables Submit.
+- A workout task (`health.kind: workout`) gets the same drawer, opened by
+  checking it: the entries logged under that task for the day with their
+  total, activity chips, a minutes field and **Add exercise** (day limits
+  apply), and "See all" to `/exercise`. Its detail line lists the logged
+  activities and minutes. Apple Health workouts that completed the task
+  show there too. Today has no standalone exercise section; the Exercise
+  tab, the widget and Shortcuts open `/exercise/add`.
+- Check-ins, the note and everything else on the screen are free
+  (UC-18).
+- Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
+  `/challenges`, `/restart`; the completed-state grid share is gated
+  (UC-20).
 
 ### `/progress` — `src/app/(tabs)/progress.tsx`
 
@@ -194,9 +202,10 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
 - No attempt → empty state with a link to attempt history.
 - With an attempt: title with eyebrow, attempt overview, milestone
   buttons (reached primary, upcoming secondary, locked disabled), a
-  share-grid button, the last seven closed days (rows open `/day/[dayKey]`;
+  share-grid button, free attempt insights (water average, top reads, and
+  total pages below the genre list when available), the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
-- No gate: sharing and history stay available after trial expiry.
+- Milestone share is free; the share-grid button is gated (UC-20).
 - Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,
   grid).
 
@@ -206,19 +215,34 @@ Progress photo timeline, grouped by attempt. Serves UC-10.
 
 - Title row shows a Compare button once two photos exist.
 - "Add today's photo" appears when the attempt is active and today is
-  open; it is gated (`checkIn`) — capturing a new photo needs the unlock,
-  browsing does not.
+  open; capturing a new photo is free, like browsing.
 - Empty state when no photos; otherwise a 3-column thumbnail grid with
   day labels and accessibility labels.
 - Out: `/photos/compare`, `/photos/[id]`.
+
+### `/library` — `src/app/(tabs)/library.tsx`
+
+Reading log across all attempts, grouped by attempt (newest first). Serves
+UC-25.
+
+- Lists every logged book with day, date, genre, page count and full summary.
+- A separate source-link control opens the book reference via `expo-linking`.
+- Empty state when no materials have been logged yet; never gated.
+
+### `/reading/add` — `src/app/reading/add.tsx`
+
+The medium widget and **Log Reading** in Shortcuts open this form for
+today's eligible reading task. Choose a task when several allow reading
+logs. The form uses the engine-resolved day key. Submitting an entry with
+a page count adds those pages to the reading counter.
 
 ### `/settings` — `src/app/(tabs)/settings.tsx`
 
 Four list sections: purchase, challenges, day, app. Serves UC-7,
 UC-14, UC-15, UC-17 – UC-20.
 
-- Purchase: lifetime-unlock status row (unpurchased opens `/paywall`
-  with reason `settings`), restore with an alert result.
+- Purchase: lifetime-unlock status row (free opens `/paywall`),
+  restore with an alert result.
 - Challenges: challenges list, attempt history, "end attempt" (only with
   an active attempt; confirmation alert).
 - Day: day end, reminders, Apple Health rows with their current values.
@@ -236,7 +260,7 @@ A single day of the active attempt, editable for backfill. Serves UC-8
 - Status card: day number, passed / open / not passed, tasks done.
 - A backfill banner appears on any past day before today.
 - Day checklist in editable mode; note card when a note exists.
-- No gate: backfill and viewing never lock (UC-20).
+- No gate: backfill and viewing are free (UC-18).
 - In: from `/progress` (recent days), `/restart` (backfill button).
 
 ### `/note` — `src/app/note.tsx` (modal)
@@ -246,7 +270,7 @@ Editor for a note task of one day. Serves UC-2.
 - Missing task or dayKey → not-found empty state.
 - Day name, task title and description (localized), multiline text field
   (2000 chars, autofocus), save button with loading; success pops back.
-- No gate of its own: the checklist action that opens it is the gate.
+- No gate: opening and saving are free.
 
 ### `/restart` — `src/app/restart.tsx` (modal)
 
@@ -257,7 +281,7 @@ Serves UC-5, UC-8.
 - Eyebrow, title, progress copy ("N days done"), a backfill card
   (log the forgotten day → `/day/[dayKey]`), an adjust card (`/challenges`),
   footer buttons to start Day 1 today or tomorrow.
-- Starting a new attempt is gated (`startAttempt`).
+- No gate: restarting is free (UC-18).
 - In: from `/today` when a day slipped.
 
 ### `/attempts` — `src/app/attempts/index.tsx`
@@ -267,7 +291,7 @@ Attempt history. Serves UC-6.
 - Empty state when no attempts; otherwise an intro line and one row per
   attempt: number + challenge name, difficulty + start date, status
   (active / completed / failed / abandoned).
-- No gate (UC-20). Out: `/attempts/[id]`.
+- No gate (UC-18). Out: `/attempts/[id]`.
 
 ### `/attempts/[id]` — `src/app/attempts/[id].tsx`
 
@@ -276,14 +300,14 @@ One attempt, read-only, always available. Serves UC-6, UC-11.
 - Loading and not-found states; runtime header title (attempt number +
   name).
 - Range (start date → end date, or "ongoing") and difficulty, the
-  attempt overview (heatmap and stats), and a share-grid button →
-  `/share?kind=grid`.
+  attempt overview (heatmap and stats), attempt insights, and a share-grid button →
+  `/share?kind=grid`, gated (UC-20).
 
 ## Challenges
 
 ### `/challenges` — `src/app/challenges/index.tsx`
 
-Challenge library. Serves UC-1, UC-12, UC-13, UC-20.
+Challenge library. Serves UC-1, UC-12, UC-13.
 
 - Two sections: built-in templates, and "yours" (empty state when no
   custom challenges).
@@ -293,9 +317,7 @@ Challenge library. Serves UC-1, UC-12, UC-13, UC-20.
   (custom / built-in respectively), delete (confirmation).
 - Footer: create, import (document picker; validated on read with
   errors surfaced as alerts).
-- Gates: start (`startAttempt`), create/edit/duplicate (`createChallenge`),
-  import (`importChallenge`); locked actions open `/paywall` with
-  reason `locked`.
+- No gate: starting, creating, editing and importing are free (UC-18).
 
 ### `/challenges/start` — `src/app/challenges/start.tsx` (modal)
 
@@ -306,8 +328,7 @@ Start flow. Serves UC-1.
   attempt will be archived.
 - Difficulty choice cards when the challenge has more than one; start
   today or tomorrow (long-form dates); start button with loading.
-- Gate is upstream (`startAttempt` on `/challenges`); success pops the
-  stack to `/today`.
+- Success pops the stack to `/today`.
 
 ### `/challenges/edit` — `src/app/challenges/edit.tsx` (modal)
 
@@ -324,7 +345,7 @@ Serves UC-12, UC-13.
   with a rollback-days stepper when rollback is chosen.
 - Validation failures alert with a list of errors; save button with
   loading; success pops back.
-- Gate is upstream (`createChallenge`).
+- No gate: editing and saving are free.
 
 ## Photos and sharing
 
@@ -337,7 +358,7 @@ One progress photo. Serves UC-10, UC-11.
 - Share (→ `/share` with `kind: 'photo'`) and delete (confirmation
   alert) actions.
 - Missing photo or attempt → not-found empty state.
-- No gate (UC-20).
+- No gate: photo sharing is free (UC-18).
 
 ### `/photos/compare` — `src/app/photos/compare.tsx`
 
@@ -348,32 +369,41 @@ Before/after comparison. Serves UC-10, UC-11.
   defaults to the first and latest photo.
 - Share → `/share` with `kind: 'compare'`.
 - Fewer than two photos or a missing pick → empty state.
-- No gate (UC-20).
+- No gate: compare sharing is free (UC-18).
 
 ### `/share` — `src/app/share.tsx` (modal)
 
 Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
-  or milestone headline), grid (progress with days done and best
-  streak).
+  or milestone headline), and grid (attempt progress and available insights).
+- Swipe vertically or use the set buttons for Original, Abstract, or Sketch. Swipe
+  horizontally for Classic, black-background Recap, Transparent White, or
+  Transparent Black. Abstract uses a monochrome sheet, custom typography, and
+  horizontal line art. Sketch uses handwriting and pencil-hatched cells.
+  Transparent sheets support alpha or a local photo.
+- Use **Customize sheet** to choose available hydration, reading, and workout
+  metrics. Workout minutes can be selected by activity. The layout adapts to
+  the selection and the grid shows progress without a best-streak row.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
-- No gate (UC-20): sharing never locks.
+- Locked grid previews open `/paywall` (UC-20). Returning from purchase
+  or restore preserves the selected attempt, design, and photo. Milestone
+  cards show the milestone and stats with the full timeline reserved for
+  the grid card.
 
 ## Purchase and settings
 
 ### `/paywall` — `src/app/paywall.tsx` (modal)
 
-Trial and unlock. Serves UC-18 – UC-20.
+Grid-share unlock. Serves UC-19, UC-20.
 
-- A `reason` param tunes the headline: `notice` (the once-a-day notice),
-  `banner` (trial banner on today), `locked` (a gated action), `settings`.
+- Opened from the Settings purchase row. The share composer uses the same
+  purchase form for locked grid requests.
 - Purchased → thank-you state with a done button.
-- Otherwise: card with feature list, StoreKit price (loading /
-  unavailable / retry states), buy button (pending and error alerts),
-  restore (not-found alert), terms, a "your data stays" note with the
-  trial length, and "Not now" (back).
+- Otherwise: card with a grid-sharing feature list, StoreKit price
+  (loading / unavailable / retry states), buy button (pending and error
+  alerts), restore (not-found alert), terms, and "Not now" (back).
 
 ### `/settings/day-end` — `src/app/settings/day-end.tsx`
 
@@ -418,11 +448,41 @@ Privacy promises and purchase terms, as plain cards. Serves UC-22.
 
 Developer tools, dev builds only. Serves UC-23.
 
-- In dev builds only: shift the app clock, simulate trial expiry, restart
-  the trial, seed demo history, wipe all data. In production builds the
+- In dev builds only: shift the app clock, seed demo history, wipe all
+  data. In production builds the
   settings row is hidden, the route shows a locked empty state, and every
   action no-ops (`DEV_TOOLS_ENABLED = __DEV__` in `src/services/clock.ts`).
 - Warning card, clock section (simulated time, app state, offset
-  buttons), trial section (expire / reset trial), data section (seed
+  buttons), data section (seed
   demo history, wipe all data with a confirmation alert; wiping returns
   to `/`).
+
+### `/exercise` and `/exercise/add`
+
+The Exercise tab shows activity rows grouped by logical day, including source,
+duration, and total daily minutes. The manual form is accessible from Today,
+Exercise, the medium widget, and **Log Workout** in Shortcuts. It includes an
+activity dropdown, minutes, a day picker and, when the day belongs to the
+current attempt and the challenge has workout tasks, a **Task** dropdown (each
+workout task plus No task). The task defaults from the activity: outdoor
+activities (walking, running, hiking, cycling) go to the first empty outdoor
+workout task, others to the first empty task without an outdoor rule, then to
+any empty task, else No task. Editing a manual entry can move it to another
+task. Imported workout details offer a local hide action.
+
+Today logs exercise only inside each workout task's drawer; there is no
+standalone exercise section on Today. Progress displays up to three exercise icons for the attempt. Grid share
+sheets can include workout minutes for each selected activity.
+
+### `/check-in`
+
+The review opens when the native check-in inbox has a request. It shows the
+logical day, compatible tasks, an editable counter amount when applicable,
+and a preview of the change. Save rechecks the active attempt, day, and
+reviewed value. Cancel discards the request.
+
+## Home Screen widgets
+
+The small widget shows the day count, today's completion ring, and a status
+headline. The medium widget shows the day count and up to 28 progress squares
+alongside today's checklist, streak, and reading and workout shortcuts.

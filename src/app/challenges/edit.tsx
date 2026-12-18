@@ -36,6 +36,7 @@ interface DraftTask {
   step: string;
   unit: string;
   optional: boolean;
+  logMaterial: boolean;
   health: boolean;
   outdoor: boolean;
   healthMinutes: number;
@@ -150,6 +151,7 @@ export default function ChallengeEditor() {
       step: task.step !== undefined ? String(task.step) : '1',
       unit: i18n.localize(task.unit),
       optional: Boolean(task.optional),
+      logMaterial: Boolean(task.logMaterial),
       health: Boolean(task.health),
       outdoor: Boolean(task.health?.outdoor),
       healthMinutes: task.health?.minMinutes ?? 45,
@@ -206,6 +208,7 @@ export default function ChallengeEditor() {
         ...(task.type === 'counter' ? { step: Number(task.step.replace(',', '.')) || 1 } : {}),
         ...(task.unit.trim() && task.type === 'counter' ? { unit: task.unit.trim() } : {}),
         ...(task.optional ? { optional: true } : {}),
+        ...(task.logMaterial ? { logMaterial: true } : {}),
         ...(task.type === 'checkbox' && task.health
           ? {
               health: {
@@ -345,6 +348,14 @@ export default function ChallengeEditor() {
                     onChange: (v) => update(task.key, { optional: v }),
                   }}
                 />
+                <ListRow
+                  title={t('editor.logMaterial')}
+                  subtitle={t('editor.logMaterialBody')}
+                  toggle={{
+                    value: task.logMaterial,
+                    onChange: (v) => update(task.key, { logMaterial: v }),
+                  }}
+                />
                 {task.type === 'checkbox' ? (
                   <ListRow
                     title={t('editor.health')}
@@ -385,6 +396,7 @@ export default function ChallengeEditor() {
                 step: '1',
                 unit: '',
                 optional: false,
+                logMaterial: false,
                 health: false,
                 outdoor: false,
                 healthMinutes: 45,

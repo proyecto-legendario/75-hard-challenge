@@ -55,6 +55,19 @@ export type TypeVariant =
 
 export type Typography = Record<TypeVariant, TextStyle>;
 
+export const sketchShareColors = {
+  paper: '#82CEF3',
+  ink: '#122B38',
+  lightInk: '#D7F3FF',
+} as const;
+
+export const abstractShareColors = { black: '#080808', white: '#FAF9F2' } as const;
+
+export const shareMonochrome = {
+  black: '#000000',
+  white: '#FFFFFF',
+} as const;
+
 export const spacing = {
   none: 0,
   xxs: 2,

@@ -19,6 +19,7 @@ export interface ButtonProps {
   block?: boolean;
   size?: 'regular' | 'small';
   accessibilityHint?: string;
+  selected?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -42,6 +43,7 @@ export function Button({
   block = false,
   size = 'regular',
   accessibilityHint,
+  selected,
   style,
 }: ButtonProps) {
   const theme = useTheme();
@@ -53,7 +55,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, selected }}
       disabled={inactive}
       onPress={() => {
         hapticTap();
@@ -103,6 +105,7 @@ export function IconButton({
   disabled,
   color = 'text',
   filled = false,
+  expanded,
 }: {
   icon: IconName;
   label: string;
@@ -110,13 +113,15 @@ export function IconButton({
   disabled?: boolean;
   color?: keyof ColorTokens;
   filled?: boolean;
+  /** Set for disclosure buttons so VoiceOver announces open/closed. */
+  expanded?: boolean;
 }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: Boolean(disabled) }}
+      accessibilityState={{ disabled: Boolean(disabled), expanded }}
       disabled={disabled}
       hitSlop={theme.space.xs}
       onPress={onPress}

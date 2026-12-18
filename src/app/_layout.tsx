@@ -1,10 +1,12 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
+import { DailyCheckInInbox } from '@/features/DailyCheckInInbox';
+import { OpenFormInbox } from '@/features/OpenFormInbox';
 import { I18nProvider, useI18n } from '@/i18n';
 import { installNotificationHandler } from '@/services/notifications';
 import { resolveLocale, useAppStore } from '@/state/appStore';
@@ -20,20 +22,10 @@ function AppStack() {
   const status = useAppStore((s) => s.status);
   const bootError = useAppStore((s) => s.bootError);
   const boot = useAppStore((s) => s.boot);
-  const paywallNoticeDue = useAppStore((s) => s.paywallNoticeDue);
-  const acknowledge = useAppStore((s) => s.acknowledgePaywallNotice);
 
   useEffect(() => {
     if (status !== 'booting') void SplashScreen.hideAsync().catch(() => {});
   }, [status]);
-
-  // Gentle trial-ending notice: at most once per logical day, always dismissible.
-  useEffect(() => {
-    if (status !== 'ready' || !paywallNoticeDue) return;
-    void acknowledge().then(() =>
-      router.push({ pathname: '/paywall', params: { reason: 'notice' } }),
-    );
-  }, [status, paywallNoticeDue, acknowledge]);
 
   if (status === 'booting') return <LoadingState label={t('boot.loading')} />;
   if (status === 'error') {
@@ -66,7 +58,13 @@ function AppStack() {
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="paywall" options={{ ...modal, title: '' }} />
         <Stack.Screen name="restart" options={{ ...modal, title: '' }} />
+        <Stack.Screen
+          name="check-in"
+          options={{ ...modal, title: '', gestureEnabled: false, headerBackVisible: false }}
+        />
         <Stack.Screen name="note" options={{ ...modal, title: t('note.title') }} />
+        <Stack.Screen name="exercise/add" options={{ ...modal, title: t('exercise.widgetAdd') }} />
+        <Stack.Screen name="reading/add" options={{ ...modal, title: t('reading.widgetAdd') }} />
         <Stack.Screen name="share" options={{ ...modal, title: t('share.title') }} />
         <Stack.Screen name="day/[dayKey]" options={{ title: '' }} />
         <Stack.Screen name="photos/[id]" options={{ title: '' }} />
@@ -83,6 +81,8 @@ function AppStack() {
         <Stack.Screen name="settings/privacy" options={{ title: t('privacy.title') }} />
         <Stack.Screen name="dev" options={{ title: t('dev.title') }} />
       </Stack>
+      <DailyCheckInInbox />
+      <OpenFormInbox />
     </>
   );
 }

@@ -119,6 +119,10 @@ function readTask(v: unknown): TaskDefinition | null {
     if (typeof v.optional !== 'boolean') return null;
     if (v.optional) task.optional = true;
   }
+  if (v.logMaterial !== undefined) {
+    if (typeof v.logMaterial !== 'boolean') return null;
+    if (v.logMaterial) task.logMaterial = true;
+  }
   const health = readHealth(v.health);
   if (health === null) return null;
   if (health) {
