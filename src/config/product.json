@@ -10,7 +10,7 @@
   },
   "iap": {
     "productId": "com.legendario.hardline.lifetime",
-    "referencePriceUSD": "14.99"
+    "referencePriceUSD": "9.99"
   },
   "notifications": {
     "horizonDays": 7,
