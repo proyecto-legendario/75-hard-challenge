@@ -113,7 +113,7 @@ file (D10 holds).
 
 ## Commit checklist
 
-- [ ] Pure helpers: manifest build and validation, photo list from rows,
+- [x] Pure helpers: manifest build and validation, photo list from rows,
       file name; unit tests.
 - [ ] Export: `VACUUM INTO` snapshot, archive with fflate, share sheet;
       Settings → Data → Back up data. Repository-level test that the
