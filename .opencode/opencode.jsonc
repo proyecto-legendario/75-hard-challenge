@@ -64,6 +64,9 @@
         // resolution varies by engine.
         { "action": "edit", "resource": "../hardline-webpage/**", "effect": "allow" },
         { "action": "edit", "resource": "/Users/luisjimenez/Documents/Projects/hardline-webpage/**", "effect": "allow" },
+        // Plan 013: worktree of the same repo; same dual-pattern form.
+        { "action": "edit", "resource": "../hardline-webpage-013/**", "effect": "allow" },
+        { "action": "edit", "resource": "/Users/luisjimenez/Documents/Projects/hardline-webpage-013/**", "effect": "allow" },
         { "action": "shell", "resource": "git push *", "effect": "deny" },
         { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
         { "action": "shell", "resource": "sudo *", "effect": "deny" },
