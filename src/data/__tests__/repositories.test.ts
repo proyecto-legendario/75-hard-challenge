@@ -2,54 +2,17 @@
  * Runs the real migrations and SQLite repositories against Node's built-in
  * SQLite, so SQL errors surface in CI instead of on a device.
  */
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-
 import { BUILTIN_TEMPLATES } from '@/challenges/templates';
 
-import type { SqlDatabase } from '../database';
 import { MIGRATIONS } from '../migrations';
 import { migrate, NewerSchemaError } from '../sqlite/open';
 import { createSqliteRepositories } from '../sqlite/repositories';
+import { nodeDb } from '../testing/nodeDb';
 
 jest.mock('../ids', () => ({
   newId: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
 }));
 jest.mock('expo-sqlite', () => ({}));
-
-function nodeDb(): SqlDatabase {
-  const db = new DatabaseSync(':memory:');
-  const args = (p: unknown[]) =>
-    p.map((v) => (typeof v === 'boolean' ? Number(v) : v)) as SQLInputValue[];
-  const database: SqlDatabase = {
-    async withExclusiveTransactionAsync(task) {
-      await database.withTransactionAsync(() => task(database));
-    },
-    async execAsync(sql) {
-      db.exec(sql);
-    },
-    async runAsync(sql, ...params) {
-      const r = db.prepare(sql).run(...args(params));
-      return { changes: Number(r.changes) };
-    },
-    async getFirstAsync<T>(sql: string, ...params: unknown[]) {
-      return (db.prepare(sql).get(...args(params)) as T | undefined) ?? null;
-    },
-    async getAllAsync<T>(sql: string, ...params: unknown[]) {
-      return db.prepare(sql).all(...args(params)) as T[];
-    },
-    async withTransactionAsync(task) {
-      db.exec('BEGIN');
-      try {
-        await task();
-        db.exec('COMMIT');
-      } catch (e) {
-        db.exec('ROLLBACK');
-        throw e;
-      }
-    },
-  };
-  return database;
-}
 
 async function setup() {
   const db = nodeDb();
