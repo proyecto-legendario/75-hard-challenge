@@ -1,11 +1,14 @@
 ---
-plan: 013-apple-api-market-subagent
+plan: 026-apple-api-market-subagent
 status: done
 created: 2026-12-17
 scope: read-only Apple Search Ads + App Store Connect API exports wired to a new market subagent — scripts and report convention land in ../hardline-webpage, agent definition in the global opencode config
 ---
 
-# 013 — Apple APIs → market subagent (read-only)
+# 026 — Apple APIs → market subagent (read-only)
+
+> Originally numbered 013; renumbered to 026 after the parallel app
+> stream landed its own `013-grid-share-paywall.md`.
 
 ## Goal
 
