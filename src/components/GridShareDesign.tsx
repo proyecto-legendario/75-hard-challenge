@@ -1,3 +1,4 @@
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,13 +13,19 @@ import {
   type Theme,
 } from '@/theme';
 
+import { sharePosters, type PosterSet } from '@/theme/sharePosters';
+
 import { HeatmapGrid } from './HeatmapGrid';
 import type { IconName } from './Icon';
 import { SketchShareGrid } from './SketchShareGrid';
 import { Text, type TextProps } from './Text';
-import { fitShareGrid } from './shareGridLayout';
+import { fitShareGrid, posterCellMarks } from './shareGridLayout';
 
-export type GridShareSet = 'original' | 'abstract' | 'sketch';
+export type GridShareSet = 'original' | 'abstract' | 'sketch' | PosterSet;
+
+export function isPosterSet(set: GridShareSet): set is PosterSet {
+  return Object.hasOwn(sharePosters, set);
+}
 
 export type GridShareDesignId = 'classic' | 'recap' | 'overlayWhite' | 'overlayBlack';
 
@@ -33,6 +40,15 @@ export const abstractType = {
 
 export function gridSharePalette(theme: Theme, content: GridShareContent) {
   const { design, set, photoUri } = content;
+  if (isPosterSet(set)) {
+    const poster = sharePosters[set];
+    return {
+      background: poster.paper,
+      value: { color: poster.ink },
+      label: { color: poster.ink, opacity: 1 },
+      outline: undefined,
+    };
+  }
   const abstract = set === 'abstract';
   const sketch = set === 'sketch';
   const light =
@@ -146,6 +162,7 @@ export interface GridShareContent {
   goal: string;
   headline?: string;
   cells: readonly HeatmapCell[];
+  todayHasActivity?: boolean;
   water?: GridMetric;
   workouts?: readonly (GridMetric & { icon: IconName })[];
   pages?: GridMetric;
@@ -157,6 +174,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
   const theme = useTheme();
   const [gridFrame, setGridFrame] = useState({ width: 0, height: 0 });
   const palette = gridSharePalette(theme, content);
+  const poster = isPosterSet(content.set) ? sharePosters[content.set] : undefined;
   const abstract = content.set === 'abstract';
   const sketch = content.set === 'sketch';
   const columns = content.cells.length > 150 ? 22 : 12;
@@ -184,8 +202,9 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         : { fontWeight: theme.type.heading.fontWeight },
   ];
   const labelStyle = [palette.value, palette.label];
-  const headingStyle =
-    !abstract && !sketch && content.design === 'classic'
+  const headingStyle = poster
+    ? palette.value
+    : !abstract && !sketch && content.design === 'classic'
       ? { color: theme.colors.accent }
       : palette.value;
   const metric = ({ label, value }: GridMetric) => (
@@ -242,7 +261,13 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           <GridSheetText
             outline={palette.outline}
             variant="display"
-            style={abstract ? valueStyle : palette.value}
+            style={
+              poster
+                ? { color: poster.accent, fontFamily: poster.font }
+                : abstract
+                  ? valueStyle
+                  : palette.value
+            }
             maxFontSizeMultiplier={1}
           >
             {content.completed}
@@ -264,6 +289,13 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         style={{
           height: Math.max(0, gridHeight),
           alignItems: 'flex-start',
+          width: '100%',
+          ...(content.set === 'nocturno'
+            ? { borderColor: poster?.detail, borderWidth: 1, borderRadius: theme.radii.md }
+            : {}),
+          ...(content.set === 'editorial'
+            ? { borderTopColor: poster?.detail, borderTopWidth: 1 }
+            : {}),
         }}
       >
         {gridFrame.height > 0 && sketch ? (
@@ -274,6 +306,48 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
             gap={grid.gap}
             ink={palette.value.color}
           />
+        ) : gridFrame.height > 0 && poster ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              width: grid.columns * grid.cellSize + (grid.columns - 1) * grid.gap,
+              gap: grid.gap,
+            }}
+          >
+            {content.cells.map((cell) => {
+              const marks = posterCellMarks(cell.status, content.todayHasActivity ?? false);
+              const radius = content.set === 'impacto' ? 4 : content.set === 'editorial' ? 0 : 1;
+              return (
+                <Svg
+                  key={cell.dayKey}
+                  width={grid.cellSize}
+                  height={grid.cellSize}
+                  viewBox="0 0 12 12"
+                >
+                  <Rect
+                    x={0.6}
+                    y={0.6}
+                    width={10.8}
+                    height={10.8}
+                    rx={radius}
+                    stroke={poster.ink}
+                    fill={marks.full ? poster.ink : 'none'}
+                  />
+                  {marks.half && <Path d="M2 2H10L2 10Z" fill={poster.ink} />}
+                  {marks.cross && <Path d="M3 3L9 9M9 3L3 9" stroke={poster.ink} />}
+                  {marks.dot && (
+                    <Circle
+                      cx={marks.half ? 8 : 6}
+                      cy={marks.half ? 8 : 6}
+                      r={1.6}
+                      fill={poster.ink}
+                    />
+                  )}
+                </Svg>
+              );
+            })}
+          </View>
         ) : gridFrame.height > 0 ? (
           <HeatmapGrid
             cells={content.cells}
@@ -286,7 +360,18 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
         ) : null}
       </View>
       {content.water || content.pages || content.topGenres || content.workouts?.length ? (
-        <View style={{ gap: theme.space.xs }}>
+        <View
+          style={{
+            gap: theme.space.xs,
+            ...(content.set === 'impacto'
+              ? {
+                  backgroundColor: poster?.detail,
+                  padding: theme.space.sm,
+                  borderRadius: theme.radii.sm,
+                }
+              : {}),
+          }}
+        >
           {content.water || content.pages ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
               {content.water ? metric(content.water) : null}
