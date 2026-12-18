@@ -1,3 +1,4 @@
+import { SharePosterArt } from './SharePosterArt';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import {
   GridSheetText,
   gridSharePalette,
   isGridOverlay,
+  isPosterSet,
   type GridShareContent,
 } from './GridShareDesign';
 import { Text } from './Text';
@@ -223,6 +225,9 @@ export function ShareCard({
         overflow: 'hidden',
       }}
     >
+      {content.kind === 'grid' && isPosterSet(content.set) ? (
+        <SharePosterArt set={content.set} width={width} height={height} />
+      ) : null}
       {overlay && content.photoUri ? (
         <Image
           key={content.photoUri}
