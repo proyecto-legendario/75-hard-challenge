@@ -7,7 +7,9 @@ cases (`docs/use-cases.md`) it serves. Keep current with the product.
 Conventions:
 
 - The grid share composer uses `isUnlocked()` (D14) before exporting
-  a grid. The preview opens the purchase form when sharing is locked.
+  a grid. The preview opens the purchase form when sharing is locked. On iPhone,
+  the grid share modal uses screen capture protection before and after unlock.
+  If protection cannot start, the composer stays hidden and offers a retry.
 - All UI strings go through `t()` / `tp()` / `i18n.localize` (D06); all
   styling through theme tokens (see THEMING.md).
 - Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
