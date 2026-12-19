@@ -239,6 +239,59 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
     </View>
   );
 
+  const readingGenres = content.topGenres ? (
+    <View style={{ gap: theme.space.xxs }}>
+      <GridSheetText
+        outline={palette.outline}
+        variant="caption"
+        style={labelStyle}
+        maxFontSizeMultiplier={1}
+      >
+        {content.topGenres.label}
+      </GridSheetText>
+      <GridSheetText
+        outline={palette.outline}
+        variant="bodyStrong"
+        style={valueStyle}
+        maxFontSizeMultiplier={1}
+        numberOfLines={4}
+      >
+        {content.topGenres.items.join(' · ')}
+      </GridSheetText>
+    </View>
+  ) : null;
+  const workoutMinutes = content.workouts?.length ? (
+    <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
+      {content.workouts.map((workout) => (
+        <View
+          key={workout.label}
+          accessible
+          accessibilityLabel={`${workout.label}, ${workout.value}`}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.space.xs,
+            marginEnd: theme.space.sm,
+          }}
+        >
+          <SymbolView
+            name={workout.icon}
+            size={theme.sizes.iconSmall}
+            tintColor={palette.value.color}
+          />
+          <GridSheetText
+            outline={palette.outline}
+            variant="bodyStrong"
+            style={valueStyle}
+            maxFontSizeMultiplier={1}
+          >
+            {workout.value}
+          </GridSheetText>
+        </View>
+      ))}
+    </View>
+  ) : null;
+
   return (
     <>
       <View style={{ gap: theme.space.xxs, paddingTop: abstract || sketch ? theme.space.xxl : 0 }}>
@@ -393,64 +446,25 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
               : {}),
           }}
         >
-          {content.water || content.pages ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
-              {content.water ? metric(content.water) : null}
+          {sketch ? (
+            <>
+              {workoutMinutes}
               {content.pages ? metric(content.pages) : null}
-            </View>
-          ) : null}
-          {content.topGenres ? (
-            <View style={{ gap: theme.space.xxs }}>
-              <GridSheetText
-                outline={palette.outline}
-                variant="caption"
-                style={labelStyle}
-                maxFontSizeMultiplier={1}
-              >
-                {content.topGenres.label}
-              </GridSheetText>
-              <GridSheetText
-                outline={palette.outline}
-                variant="bodyStrong"
-                style={valueStyle}
-                maxFontSizeMultiplier={1}
-                numberOfLines={4}
-              >
-                {content.topGenres.items.join(' · ')}
-              </GridSheetText>
-            </View>
-          ) : null}
-          {content.workouts?.length ? (
-            <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
-              {content.workouts.map((workout) => (
-                <View
-                  key={workout.label}
-                  accessible
-                  accessibilityLabel={`${workout.label}, ${workout.value}`}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: theme.space.xs,
-                    marginEnd: theme.space.sm,
-                  }}
-                >
-                  <SymbolView
-                    name={workout.icon}
-                    size={theme.sizes.iconSmall}
-                    tintColor={palette.value.color}
-                  />
-                  <GridSheetText
-                    outline={palette.outline}
-                    variant="bodyStrong"
-                    style={valueStyle}
-                    maxFontSizeMultiplier={1}
-                  >
-                    {workout.value}
-                  </GridSheetText>
+              {readingGenres}
+              {content.water ? metric(content.water) : null}
+            </>
+          ) : (
+            <>
+              {content.water || content.pages ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
+                  {content.water ? metric(content.water) : null}
+                  {content.pages ? metric(content.pages) : null}
                 </View>
-              ))}
-            </View>
-          ) : null}
+              ) : null}
+              {readingGenres}
+              {workoutMinutes}
+            </>
+          )}
         </View>
       ) : null}
     </>

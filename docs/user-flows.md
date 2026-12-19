@@ -79,7 +79,8 @@ transparent designs with white or black text. Both export a transparent
 portrait PNG or a composite with a photo chosen on the device. Swipe the
 preview to change designs and tap Share to export the current card. Original
 uses the same slanted marks in its preview and exported PNG. Sketch also offers
-Blueberry, Guava, and Mint paper colors.
+Blueberry, Guava, and Mint paper colors. Its previews and PNGs show selected
+workout minutes first, then reading and average water.
 
 ## F7 — Challenges (`/challenges`)
 

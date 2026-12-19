@@ -394,6 +394,8 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 - Use **Customize sheet** to choose available hydration, reading, and workout
   metrics. Workout minutes can be selected by activity. The layout adapts to
   the selection and the grid shows progress without a best-streak row.
+  Sketch shows workout minutes first, then pages and top genres, and average
+  water last.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
 - Locked grid previews open `/paywall` (UC-20). Returning from purchase
