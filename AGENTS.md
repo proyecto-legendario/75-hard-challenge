@@ -7,6 +7,8 @@ this repo are in English (D03).
 
 **Active plans:** [`018`](./docs/plans/018-siri-daily-check-in.md)
 (Siri daily check-in) has the only open build work; its prototype shipped.
+[`031`](./docs/plans/031-app-store-page.md) (App Store page) adds the
+listing text and product-page images in `store/`.
 [`028`](./docs/plans/028-ember-app-design.md) (Ember app design),
 [`027`](./docs/plans/027-ember-share-grids.md),
 [`026`](./docs/plans/026-grid-share-poster-themes.md),

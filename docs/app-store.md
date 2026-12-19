@@ -1,5 +1,9 @@
 # App Store setup and privacy summary
 
+The listing text and product-page images live in [`store/`](../store/README.md)
+(plan 031): paste-ready fields for en-US and es-MX/es-ES and seven 6.9"
+images per locale rendered from real simulator captures.
+
 ## Apple Developer Program (team ID, cost, publishing)
 
 - **Simulator builds need nothing.** `npx expo run:ios` works without an
