@@ -78,7 +78,8 @@ share sheet. Grid sharing offers Classic, black-background Recap, and two
 transparent designs with white or black text. Both export a transparent
 portrait PNG or a composite with a photo chosen on the device. Swipe the
 preview to change designs and tap Share to export the current card. Original
-uses the same slanted marks in its preview and exported PNG.
+uses the same slanted marks in its preview and exported PNG. Sketch also offers
+Blueberry, Guava, and Mint paper colors.
 
 ## F7 — Challenges (`/challenges`)
 

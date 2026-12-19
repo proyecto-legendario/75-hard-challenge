@@ -1,25 +1,23 @@
-# 031 — Three Hardline progress posters
+# 031 — Sketch color cards
 
 status: in-progress
 
 ## Revised scope
 
-The owner revised the first implementation in `10d818d` after trying it in the simulator. Restore all 16 existing variants to their appearance before that commit, including the ruled Abstract footer, Editorial double rule, Doomed facets, transparent overlays and photo backgrounds.
+The owner replaced the three line posters from `de91f75` with three additional color cards inside Sketch. Restore the seven original tabs and their artwork. Keep Classic and Recap first, then offer the following cards before Transparent White and Transparent Black.
 
-Add three individual poster tabs after Original. Each interprets the six lines of the Hardline icon in a different part of the card.
+| Card      | Paper      | Handwriting  | Pencil marks |
+| --------- | ---------- | ------------ | ------------ |
+| Blueberry | Deep blue  | Vanilla      | Peach        |
+| Guava     | Guava pink | Burgundy     | Dark teal    |
+| Mint      | Pale mint  | Forest green | Violet       |
 
-| English | Spanish | Composition                                                                      |
-| ------- | ------- | -------------------------------------------------------------------------------- |
-| Track   | Pista   | Extend the icon's orange bend into six running lanes below the metrics on black. |
-| Echo    | Eco     | Put six turquoise arcs beside the day count on cobalt, like a sonar return.      |
-| Fold    | Pliegue | Bend six purple rules into two folds between the count and grid on lemon yellow. |
-
-Use the existing poster rendering, bilingual tabs, measurement and PNG export. Reserve space for the artwork as optional metrics change. Keep the artwork out of VoiceOver and preserve capture protection and the grid purchase gate.
+Use the same hand lettering, day shapes and optional insights as the existing Sketch cards. Keep paper colors fixed across appearances. Use each family's design list for paging, VoiceOver, measurement and PNG capture. Carry the selected design across tabs when available and fall back to Classic otherwise.
 
 ## Commit checklist
 
-- [x] Restore the seven existing families and remove the shared artwork layer.
-- [x] Add the three single-layout posters, localized tabs and contrast tests.
-- [x] Run `npm run check` and verify the simulator can select each poster.
-- [ ] Inspect exported PNGs against previews with short and long challenges, both languages and varying metric selections. Check the restored transparent and photo variants.
+- [x] Restore the original tabs and add three opaque Sketch palettes with contrast tests.
+- [x] Connect the carousel, bilingual accessibility names and export references to the available designs.
+- [x] Run `npm run check` and verify Sketch navigation on the simulator.
+- [ ] Compare the three PNG exports with their previews and check transparent photo sharing on iPhone.
 - [x] Update affected living docs in the same commit.

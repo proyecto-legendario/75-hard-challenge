@@ -11,7 +11,6 @@ export function SharePosterArt({
   width: number;
   height: number;
 }) {
-  if (set !== 'doomed' && set !== 'editorial') return null;
   const { accent, detail } = sharePosters[set];
 
   return (
@@ -35,9 +34,9 @@ export function SharePosterArt({
           />
           <Path d="M327 0L371 46 400 50M362 84L400 93" fill="none" stroke={accent} opacity={0.35} />
         </>
-      ) : (
+      ) : set === 'editorial' ? (
         <Path d="M22 10H378M22 15H378" stroke={detail} fill="none" />
-      )}
+      ) : null}
     </Svg>
   );
 }

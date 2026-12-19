@@ -21,7 +21,8 @@ forever; a one-time purchase unlocks sharing your progress grid.
   or choose Classic, black-background Recap, or a transparent grid with
   white or black text for grid sharing. Use the theme tabs to choose Original,
   Abstract, Sketch, or one of four color posters. Swipe the preview horizontally
-  to browse variants within Original, Abstract, and Sketch.
+  to browse variants within Original, Abstract, and Sketch. Sketch also offers
+  Blueberry, Guava, and Mint paper colors.
 - Three local reminder levels with editable schedules,
   Apple Health workouts, home and lock screen widgets, challenge
   export/import, three themes in light and dark, English and Spanish.

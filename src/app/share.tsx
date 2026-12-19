@@ -22,6 +22,8 @@ import {
 import { Button, EmptyState, Screen, ShareCard, Text, type ShareCardContent } from '@/components';
 import {
   ShareTransparencyPreview,
+  gridDesignsFor,
+  type GridShareDesignId,
   isGridOverlay,
   isPosterSet,
   type GridShareSet,
@@ -37,13 +39,8 @@ import { shareView, type ShareableRef } from '@/services/share';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
 
-const GRID_DESIGNS = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
-
 const GRID_SETS = [
   'original',
-  'track',
-  'echo',
-  'fold',
   'abstract',
   'sketch',
   'doomed',
@@ -53,9 +50,6 @@ const GRID_SETS = [
 ] as const;
 const GRID_SET_LABELS = {
   original: 'share.setOriginal',
-  track: 'share.setTrack',
-  echo: 'share.setEcho',
-  fold: 'share.setFold',
   abstract: 'share.setAbstract',
   sketch: 'share.setSketch',
   doomed: 'share.setDoomed',
@@ -63,7 +57,7 @@ const GRID_SET_LABELS = {
   impacto: 'share.setImpacto',
   nocturno: 'share.setNocturno',
 } as const;
-type GridCapture = `${GridShareSet}/${(typeof GRID_DESIGNS)[number]}`;
+type GridCapture = `${GridShareSet}/${GridShareDesignId}`;
 
 type Params = {
   /** milestone | grid | photo | compare */
@@ -171,7 +165,7 @@ function ShareComposer() {
     () =>
       Object.fromEntries(
         GRID_SETS.flatMap((set) =>
-          (isPosterSet(set) ? (['classic'] as const) : GRID_DESIGNS).map((design) => [
+          gridDesignsFor(set).map((design) => [
             `${set}/${design}`,
             createRef<ComponentRef<typeof View>>(),
           ]),
@@ -202,7 +196,8 @@ function ShareComposer() {
   const measuredKey = useRef('');
   const gridSet = GRID_SETS[setIndex];
   const poster = isPosterSet(gridSet);
-  const design = poster ? 'classic' : GRID_DESIGNS[page];
+  const designs = gridDesignsFor(gridSet);
+  const design = designs[page];
   const captureKey: GridCapture = `${gridSet}/${design}`;
   const pageWidth = width - theme.space.lg * 2;
   const [backgroundPhoto, setBackgroundPhoto] = useState<string>();
@@ -436,14 +431,17 @@ function ShareComposer() {
     }
   };
 
-  const designNames = [
-    t('share.designClassic'),
-    t('share.designRecap'),
-    t('share.designOverlayWhite'),
-    t('share.designOverlayBlack'),
-  ];
+  const designNames: Record<GridShareDesignId, string> = {
+    classic: t('share.designClassic'),
+    recap: t('share.designRecap'),
+    blueberry: t('share.designBlueberry'),
+    guava: t('share.designGuava'),
+    mint: t('share.designMint'),
+    overlayWhite: t('share.designOverlayWhite'),
+    overlayBlack: t('share.designOverlayBlack'),
+  };
   const moveToPage = (index: number) => {
-    const next = Math.min(GRID_DESIGNS.length - 1, Math.max(0, index));
+    const next = Math.min(designs.length - 1, Math.max(0, index));
     setPage(next);
     carousel.current?.scrollTo({ x: next * pageWidth, animated: false });
   };
@@ -538,7 +536,9 @@ function ShareComposer() {
                   tabOffsets.current[index] = nativeEvent.layout.x;
                 }}
                 onPress={() => {
-                  setInitialPage(page);
+                  const nextPage = Math.max(0, gridDesignsFor(set).indexOf(design));
+                  setInitialPage(nextPage);
+                  setPage(nextPage);
                   setSetIndex(index);
                   tabs.current?.scrollTo({ x: tabOffsets.current[index] ?? 0, animated: true });
                 }}
@@ -570,7 +570,7 @@ function ShareComposer() {
               scrollEventThrottle={16}
               onScroll={({ nativeEvent }) => {
                 const position = nativeEvent.contentOffset.x / pageWidth;
-                const next = Math.max(0, Math.min(GRID_DESIGNS.length - 1, Math.round(position)));
+                const next = Math.max(0, Math.min(designs.length - 1, Math.round(position)));
                 setHorizontalPending(Math.abs(position - next) > 0.002);
                 if (next !== page) {
                   setPage(next);
@@ -578,7 +578,7 @@ function ShareComposer() {
               }}
               style={{ width: pageWidth, height: previewHeight, flexGrow: 0 }}
             >
-              {GRID_DESIGNS.map((option) => (
+              {designs.map((option) => (
                 <View
                   key={option}
                   accessibilityElementsHidden={option !== design}
@@ -601,9 +601,9 @@ function ShareComposer() {
               accessibilityLabel={t('share.designLabel')}
               accessibilityValue={{
                 min: 1,
-                max: GRID_DESIGNS.length,
+                max: designs.length,
                 now: page + 1,
-                text: designNames[page],
+                text: designNames[design],
               }}
               accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
               onAccessibilityAction={({ nativeEvent }) => {
@@ -618,7 +618,7 @@ function ShareComposer() {
                 minHeight: theme.space.xl,
               }}
             >
-              {GRID_DESIGNS.map((option) => (
+              {designs.map((option) => (
                 <View
                   key={option}
                   style={{

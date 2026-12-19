@@ -7,9 +7,9 @@ import type { HeatmapCell } from '@/engine/types';
 
 import { abstractShareColors, shareMonochrome, THEME_PRESETS, useTheme, type Theme } from '@/theme';
 
+import { sketchPapers } from '@/theme/sketchPapers';
 import { sharePosters, type PosterSet } from '@/theme/sharePosters';
 
-import { EchoLines, FoldLines, TrackLines } from './HardlineGridLines';
 import { HeatmapGrid } from './HeatmapGrid';
 import type { IconName } from './Icon';
 import { SketchShareGrid } from './SketchShareGrid';
@@ -22,7 +22,22 @@ export function isPosterSet(set: GridShareSet): set is PosterSet {
   return Object.hasOwn(sharePosters, set);
 }
 
-export type GridShareDesignId = 'classic' | 'recap' | 'overlayWhite' | 'overlayBlack';
+const standardDesigns = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
+export type GridShareDesignId = (typeof standardDesigns)[number] | keyof typeof sketchPapers;
+const sketchDesigns: readonly GridShareDesignId[] = [
+  'classic',
+  'recap',
+  'blueberry',
+  'guava',
+  'mint',
+  'overlayWhite',
+  'overlayBlack',
+];
+
+export function gridDesignsFor(set: GridShareSet): readonly GridShareDesignId[] {
+  if (isPosterSet(set)) return ['classic'];
+  return set === 'sketch' ? sketchDesigns : standardDesigns;
+}
 
 export function isGridOverlay(design: GridShareDesignId): boolean {
   return design === 'overlayWhite' || design === 'overlayBlack';
@@ -56,11 +71,16 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
   const original = set === 'original';
 
   const ember = THEME_PRESETS.ember;
+  const paper =
+    sketch && (design === 'blueberry' || design === 'guava' || design === 'mint')
+      ? sketchPapers[design]
+      : undefined;
   const emberColors = light ? ember.dark : ember.light;
-  const accent = (original || sketch) && !overlay ? emberColors.accent : undefined;
+  const accent =
+    (original || sketch) && !overlay ? (paper?.accent ?? emberColors.accent) : undefined;
   const ink =
     sketch || original
-      ? emberColors.text
+      ? (paper?.text ?? emberColors.text)
       : light
         ? abstractShareColors.white
         : abstractShareColors.black;
@@ -71,7 +91,7 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
         ? light
           ? abstractShareColors.black
           : abstractShareColors.white
-        : emberColors.background,
+        : (paper?.background ?? emberColors.background),
     value: {
       color: ink,
       ...(sketch
@@ -221,14 +241,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
 
   return (
     <>
-      <View
-        style={{
-          gap: theme.space.xxs,
-          paddingTop: abstract || sketch ? theme.space.xxl : 0,
-          ...(content.set === 'echo' ? { minHeight: 114, paddingRight: 106 } : {}),
-        }}
-      >
-        {content.set === 'echo' && <EchoLines />}
+      <View style={{ gap: theme.space.xxs, paddingTop: abstract || sketch ? theme.space.xxl : 0 }}>
         <GridSheetText
           outline={palette.outline}
           variant="label"
@@ -280,7 +293,6 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           </GridSheetText>
         </View>
       </View>
-      {content.set === 'fold' && <FoldLines />}
       <View
         onLayout={({ nativeEvent: { layout } }) => {
           setGridFrame({ width: layout.width, height: layout.height });
@@ -441,7 +453,6 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           ) : null}
         </View>
       ) : null}
-      {content.set === 'track' && <TrackLines />}
     </>
   );
 }

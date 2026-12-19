@@ -379,18 +379,15 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
-- Choose Original, Track, Echo, Fold, Abstract, Sketch, Doomed, Editorial, Impacto, or
+- Choose Original, Abstract, Sketch, Doomed, Editorial, Impacto, or
   Nocturno from the horizontal text tabs. Original, Abstract, and Sketch offer
   Classic, black-background Recap, Transparent White, and Transparent Black
   via horizontal swipe. Transparent sheets support alpha or a local photo.
   Original uses slanted day marks in all variants and Ember paper and ink
-  in light and dark Classic. Sketch pairs
-  Ember paper and ink with orange pencil marks on opaque sheets. Its transparent
+  in light and dark Classic. Sketch adds Blueberry, Guava, and Mint between
+  Recap and Transparent White. Each pairs colored paper with handwritten
+  text and contrasting pencil marks. Its transparent
   variants use light or dark ink with contrasting outlines over photos.
-- Track runs six orange lanes along the bottom of a black card. Echo pairs
-  the count with turquoise sonar arcs on cobalt. Fold separates the count
-  and day marks with pleated purple lines on lemon yellow. Each is a single
-  poster available in the preview and exported PNG.
 - Each poster has one full-color design. Fill, half fills, crosses,
   dots, and outlines distinguish grid states in grayscale. Scroll down for
   customization.
