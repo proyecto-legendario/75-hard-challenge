@@ -160,7 +160,8 @@ flowchart LR
   a single photo or a before/after pair, rendered to PNG for the share sheet.
   Grid designs include Classic, black-background Recap, and transparent
   variants with white or black text and an optional local photo. Original
-  uses slanted day marks in every variant.
+  uses slanted day marks in every variant. Sketch also offers
+  Blueberry, Guava, and Mint paper colors.
 
 ## Customisation
 

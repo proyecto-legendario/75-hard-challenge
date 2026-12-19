@@ -7,6 +7,7 @@ import type { HeatmapCell } from '@/engine/types';
 
 import { abstractShareColors, shareMonochrome, THEME_PRESETS, useTheme, type Theme } from '@/theme';
 
+import { sketchPapers } from '@/theme/sketchPapers';
 import { sharePosters, type PosterSet } from '@/theme/sharePosters';
 
 import { HeatmapGrid } from './HeatmapGrid';
@@ -21,7 +22,22 @@ export function isPosterSet(set: GridShareSet): set is PosterSet {
   return Object.hasOwn(sharePosters, set);
 }
 
-export type GridShareDesignId = 'classic' | 'recap' | 'overlayWhite' | 'overlayBlack';
+const standardDesigns = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as const;
+export type GridShareDesignId = (typeof standardDesigns)[number] | keyof typeof sketchPapers;
+const sketchDesigns: readonly GridShareDesignId[] = [
+  'classic',
+  'recap',
+  'blueberry',
+  'guava',
+  'mint',
+  'overlayWhite',
+  'overlayBlack',
+];
+
+export function gridDesignsFor(set: GridShareSet): readonly GridShareDesignId[] {
+  if (isPosterSet(set)) return ['classic'];
+  return set === 'sketch' ? sketchDesigns : standardDesigns;
+}
 
 export function isGridOverlay(design: GridShareDesignId): boolean {
   return design === 'overlayWhite' || design === 'overlayBlack';
@@ -55,11 +71,16 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
   const original = set === 'original';
 
   const ember = THEME_PRESETS.ember;
+  const paper =
+    sketch && (design === 'blueberry' || design === 'guava' || design === 'mint')
+      ? sketchPapers[design]
+      : undefined;
   const emberColors = light ? ember.dark : ember.light;
-  const accent = (original || sketch) && !overlay ? emberColors.accent : undefined;
+  const accent =
+    (original || sketch) && !overlay ? (paper?.accent ?? emberColors.accent) : undefined;
   const ink =
     sketch || original
-      ? emberColors.text
+      ? (paper?.text ?? emberColors.text)
       : light
         ? abstractShareColors.white
         : abstractShareColors.black;
@@ -70,7 +91,7 @@ export function gridSharePalette(theme: Theme, content: GridShareContent) {
         ? light
           ? abstractShareColors.black
           : abstractShareColors.white
-        : emberColors.background,
+        : (paper?.background ?? emberColors.background),
     value: {
       color: ink,
       ...(sketch
@@ -217,6 +238,59 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
       </GridSheetText>
     </View>
   );
+
+  const readingGenres = content.topGenres ? (
+    <View style={{ gap: theme.space.xxs }}>
+      <GridSheetText
+        outline={palette.outline}
+        variant="caption"
+        style={labelStyle}
+        maxFontSizeMultiplier={1}
+      >
+        {content.topGenres.label}
+      </GridSheetText>
+      <GridSheetText
+        outline={palette.outline}
+        variant="bodyStrong"
+        style={valueStyle}
+        maxFontSizeMultiplier={1}
+        numberOfLines={4}
+      >
+        {content.topGenres.items.join(' · ')}
+      </GridSheetText>
+    </View>
+  ) : null;
+  const workoutMinutes = content.workouts?.length ? (
+    <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
+      {content.workouts.map((workout) => (
+        <View
+          key={workout.label}
+          accessible
+          accessibilityLabel={`${workout.label}, ${workout.value}`}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.space.xs,
+            marginEnd: theme.space.sm,
+          }}
+        >
+          <SymbolView
+            name={workout.icon}
+            size={theme.sizes.iconSmall}
+            tintColor={palette.value.color}
+          />
+          <GridSheetText
+            outline={palette.outline}
+            variant="bodyStrong"
+            style={valueStyle}
+            maxFontSizeMultiplier={1}
+          >
+            {workout.value}
+          </GridSheetText>
+        </View>
+      ))}
+    </View>
+  ) : null;
 
   return (
     <>
@@ -372,64 +446,25 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
               : {}),
           }}
         >
-          {content.water || content.pages ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
-              {content.water ? metric(content.water) : null}
+          {sketch ? (
+            <>
+              {workoutMinutes}
               {content.pages ? metric(content.pages) : null}
-            </View>
-          ) : null}
-          {content.topGenres ? (
-            <View style={{ gap: theme.space.xxs }}>
-              <GridSheetText
-                outline={palette.outline}
-                variant="caption"
-                style={labelStyle}
-                maxFontSizeMultiplier={1}
-              >
-                {content.topGenres.label}
-              </GridSheetText>
-              <GridSheetText
-                outline={palette.outline}
-                variant="bodyStrong"
-                style={valueStyle}
-                maxFontSizeMultiplier={1}
-                numberOfLines={4}
-              >
-                {content.topGenres.items.join(' · ')}
-              </GridSheetText>
-            </View>
-          ) : null}
-          {content.workouts?.length ? (
-            <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
-              {content.workouts.map((workout) => (
-                <View
-                  key={workout.label}
-                  accessible
-                  accessibilityLabel={`${workout.label}, ${workout.value}`}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: theme.space.xs,
-                    marginEnd: theme.space.sm,
-                  }}
-                >
-                  <SymbolView
-                    name={workout.icon}
-                    size={theme.sizes.iconSmall}
-                    tintColor={palette.value.color}
-                  />
-                  <GridSheetText
-                    outline={palette.outline}
-                    variant="bodyStrong"
-                    style={valueStyle}
-                    maxFontSizeMultiplier={1}
-                  >
-                    {workout.value}
-                  </GridSheetText>
+              {readingGenres}
+              {content.water ? metric(content.water) : null}
+            </>
+          ) : (
+            <>
+              {content.water || content.pages ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
+                  {content.water ? metric(content.water) : null}
+                  {content.pages ? metric(content.pages) : null}
                 </View>
-              ))}
-            </View>
-          ) : null}
+              ) : null}
+              {readingGenres}
+              {workoutMinutes}
+            </>
+          )}
         </View>
       ) : null}
     </>

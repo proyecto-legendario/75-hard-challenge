@@ -384,8 +384,9 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
   Classic, black-background Recap, Transparent White, and Transparent Black
   via horizontal swipe. Transparent sheets support alpha or a local photo.
   Original uses slanted day marks in all variants and Ember paper and ink
-  in light and dark Classic. Sketch pairs
-  Ember paper and ink with orange pencil marks on opaque sheets. Its transparent
+  in light and dark Classic. Sketch adds Blueberry, Guava, and Mint between
+  Recap and Transparent White. Each pairs colored paper with handwritten
+  text and contrasting pencil marks. Its transparent
   variants use light or dark ink with contrasting outlines over photos.
 - Each poster has one full-color design. Fill, half fills, crosses,
   dots, and outlines distinguish grid states in grayscale. Scroll down for
@@ -393,6 +394,8 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 - Use **Customize sheet** to choose available hydration, reading, and workout
   metrics. Workout minutes can be selected by activity. The layout adapts to
   the selection and the grid shows progress without a best-streak row.
+  Sketch shows workout minutes first, then pages and top genres, and average
+  water last.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
 - Locked grid previews open `/paywall` (UC-20). Returning from purchase
