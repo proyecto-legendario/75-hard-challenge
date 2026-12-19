@@ -387,6 +387,10 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
   in light and dark Classic. Sketch pairs
   Ember paper and ink with orange pencil marks on opaque sheets. Its transparent
   variants use light or dark ink with contrasting outlines over photos.
+- All seven grid styles use the six rounded diagonal lines from the Hardline
+  icon in the preview and PNG. Each style uses its own ink and stroke weight.
+  Transparent variants retain their alpha, and photo variants place the lines
+  between the photo and the grid.
 - Each poster has one full-color design. Fill, half fills, crosses,
   dots, and outlines distinguish grid states in grayscale. Scroll down for
   customization.

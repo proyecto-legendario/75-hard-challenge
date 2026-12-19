@@ -1,6 +1,6 @@
 # 031 — Hardline lines on shared progress grids
 
-status: proposed
+status: in-progress
 
 ## Goal
 
@@ -30,8 +30,8 @@ Original, Abstract and Sketch each retain Classic, Recap, white overlay and blac
 
 ## Commit checklist
 
-- [ ] Implement and test the six curves and family treatments. Check consistent spacing, finite coordinates and repeatable Sketch paths on short and tall cards.
-- [ ] Integrate all 16 variants. Preserve current controls, status meanings, entitlement checks and free cards. Run `npm run check`.
+- [x] Implement and test the six curves and family treatments. Check consistent spacing, finite coordinates and repeatable Sketch paths on short and tall cards.
+- [x] Integrate all 16 variants. Preserve current controls, status meanings, entitlement checks and free cards. Run `npm run check`.
 - [ ] Inspect every variant at full size and as a thumbnail. Check light and dark appearances, English and Spanish, long titles, narrow screens, 75-day and custom grids, and minimum and maximum insights. Confirm all day states remain distinguishable.
 - [ ] Compare preview and exported PNG framing for each family. Test both overlay inks over light and dark backgrounds, with and without a photo. Verify transparency, photo loading, and switching designs without stale artwork.
-- [ ] Update affected living docs in the same commit, including `docs/screens.md` and any changed sharing flows or known limitations.
+- [x] Update affected living docs in the same commit, including `docs/screens.md` and any changed sharing flows or known limitations.
