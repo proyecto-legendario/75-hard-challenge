@@ -1,4 +1,29 @@
+import { THEME_PRESETS } from './presets';
+
+const { dark } = THEME_PRESETS.ember;
+
 export const sharePosters = {
+  track: {
+    paper: dark.background,
+    ink: dark.text,
+    accent: dark.accent,
+    detail: '#9E3114',
+    font: 'HelveticaNeue-CondensedBlack',
+  },
+  echo: {
+    paper: '#102891',
+    ink: '#F6FBFF',
+    accent: '#57FFEB',
+    detail: '#267CC7',
+    font: 'Menlo',
+  },
+  fold: {
+    paper: '#F4F34A',
+    ink: '#2A1039',
+    accent: '#6811AD',
+    detail: '#B897D3',
+    font: 'Georgia',
+  },
   doomed: {
     paper: '#0c1716',
     ink: '#e7faf1',

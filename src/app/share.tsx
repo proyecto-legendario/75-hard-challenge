@@ -41,6 +41,9 @@ const GRID_DESIGNS = ['classic', 'recap', 'overlayWhite', 'overlayBlack'] as con
 
 const GRID_SETS = [
   'original',
+  'track',
+  'echo',
+  'fold',
   'abstract',
   'sketch',
   'doomed',
@@ -50,6 +53,9 @@ const GRID_SETS = [
 ] as const;
 const GRID_SET_LABELS = {
   original: 'share.setOriginal',
+  track: 'share.setTrack',
+  echo: 'share.setEcho',
+  fold: 'share.setFold',
   abstract: 'share.setAbstract',
   sketch: 'share.setSketch',
   doomed: 'share.setDoomed',

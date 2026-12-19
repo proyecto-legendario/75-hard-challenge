@@ -9,6 +9,7 @@ import { abstractShareColors, shareMonochrome, THEME_PRESETS, useTheme, type The
 
 import { sharePosters, type PosterSet } from '@/theme/sharePosters';
 
+import { EchoLines, FoldLines, TrackLines } from './HardlineGridLines';
 import { HeatmapGrid } from './HeatmapGrid';
 import type { IconName } from './Icon';
 import { SketchShareGrid } from './SketchShareGrid';
@@ -220,7 +221,14 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
 
   return (
     <>
-      <View style={{ gap: theme.space.xxs, paddingTop: abstract || sketch ? theme.space.xxl : 0 }}>
+      <View
+        style={{
+          gap: theme.space.xxs,
+          paddingTop: abstract || sketch ? theme.space.xxl : 0,
+          ...(content.set === 'echo' ? { minHeight: 114, paddingRight: 106 } : {}),
+        }}
+      >
+        {content.set === 'echo' && <EchoLines />}
         <GridSheetText
           outline={palette.outline}
           variant="label"
@@ -272,6 +280,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           </GridSheetText>
         </View>
       </View>
+      {content.set === 'fold' && <FoldLines />}
       <View
         onLayout={({ nativeEvent: { layout } }) => {
           setGridFrame({ width: layout.width, height: layout.height });
@@ -432,6 +441,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           ) : null}
         </View>
       ) : null}
+      {content.set === 'track' && <TrackLines />}
     </>
   );
 }

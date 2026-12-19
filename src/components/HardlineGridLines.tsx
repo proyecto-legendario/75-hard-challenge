@@ -1,93 +1,93 @@
-import { useId } from 'react';
-import { StyleSheet } from 'react-native';
-import Svg, { Defs, G, LinearGradient, Mask, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import type { GridLineTreatment } from '@/theme/gridLineTreatments';
+import { useTheme } from '@/theme';
+import { sharePosters } from '@/theme/sharePosters';
 
-const lineCount = 6;
+const lanes = [0, 1, 2, 3, 4, 5];
+const decoration = {
+  accessible: false,
+  accessibilityElementsHidden: true,
+  pointerEvents: 'none',
+} as const;
 
-export function hardlineGridPaths(width: number, height: number, treatment: GridLineTreatment) {
-  const scale = width / 360;
-  const centerX = width * treatment.anchorX;
-  const centerY = height * treatment.anchorY - 20 * scale;
-  const run = 2 * (width + height);
-
-  return Array.from({ length: lineCount }, (_, index) => {
-    const radius = (20 + index * treatment.spacing) * scale;
-    const tangent = radius * Math.SQRT1_2;
-    const left = centerX - tangent;
-    const right = centerX + tangent;
-    const y = centerY + tangent;
-    const weight = treatment.sketch ? [1, 0.85, 1.1, 0.9, 1.05, 0.95][index] : 1;
-    const drift = treatment.sketch ? (index % 2 === 0 ? 1 : -1) * scale : 0;
-
-    // The tangent points join each concentric arc to its two 45-degree diagonals.
-    return {
-      d: `M ${left - run} ${y - run + drift} L ${left} ${y} A ${radius} ${radius} 0 0 0 ${right} ${y} L ${right + run} ${y - run - drift}`,
-      strokeWidth: treatment.strokeWidth * scale * weight,
-    };
-  });
-}
-
-export function HardlineGridLines({
-  width,
-  height,
-  treatment,
-}: {
-  width: number;
-  height: number;
-  treatment: GridLineTreatment;
-}) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const gradientId = `hardlineGridGradient-${id}`;
-  const maskId = `hardlineGridMask-${id}`;
-  const maskCenter = treatment.maskCenter !== false;
-
-  if (width <= 0 || height <= 0) return null;
-
+export function TrackLines() {
+  const theme = useTheme();
+  const { accent } = sharePosters.track;
   return (
     <Svg
-      width={width}
-      height={height}
-      style={StyleSheet.absoluteFill}
-      pointerEvents="none"
-      accessible={false}
-      accessibilityElementsHidden
+      {...decoration}
+      width={theme.sizes.shareCardWidth}
+      height={94}
+      viewBox="0 0 360 94"
+      style={{ marginHorizontal: -(theme.space.lg + theme.space.xs) }}
     >
-      {maskCenter && (
-        <Defs>
-          <LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <Stop offset="0%" stopColor="white" />
-            <Stop offset="25%" stopColor="white" stopOpacity={0.18} />
-            <Stop offset="75%" stopColor="white" stopOpacity={0.18} />
-            <Stop offset="100%" stopColor="white" />
-          </LinearGradient>
-          <Mask
-            id={maskId}
-            x={0}
-            y={0}
-            width={width}
-            height={height}
-            maskUnits="userSpaceOnUse"
-            maskType="alpha"
-          >
-            <Rect width={width} height={height} fill={`url(#${gradientId})`} />
-          </Mask>
-        </Defs>
-      )}
-      <G mask={maskCenter ? `url(#${maskId})` : undefined}>
-        {hardlineGridPaths(width, height, treatment).map(({ d, strokeWidth }, index) => (
+      {lanes.map((i) => {
+        const radius = 22 + 10 * i;
+        const tangent = radius * Math.SQRT1_2;
+        const y = 12 + tangent;
+        return (
           <Path
-            key={index}
-            d={d}
+            key={i}
             fill="none"
-            stroke={index === lineCount - 1 ? (treatment.accent ?? treatment.ink) : treatment.ink}
-            strokeWidth={strokeWidth}
-            strokeLinecap={treatment.sketch ? 'round' : 'butt'}
-            opacity={treatment.opacity}
+            stroke={accent}
+            strokeWidth={6}
+            d={`M-10 ${y - 88 + tangent} L${78 - tangent} ${y} A${radius} ${radius} 0 0 0 78 ${12 + radius} H208 A${radius} ${radius} 0 0 0 ${208 + tangent} ${y} L${208 + 2 * tangent + 22} -10`}
           />
-        ))}
-      </G>
+        );
+      })}
+    </Svg>
+  );
+}
+
+export function EchoLines() {
+  const { accent } = sharePosters.echo;
+  return (
+    <Svg
+      {...decoration}
+      width={114}
+      height={114}
+      style={{ position: 'absolute', right: -12, top: 0 }}
+    >
+      <Circle cx={94} cy={57} r={4} fill={accent} />
+      {lanes.map((i) => {
+        const r = 14 + i * 14;
+        return (
+          <Path
+            key={i}
+            d={`M${94 - r * 0.5} ${57 - r * 0.866} A${r} ${r} 0 0 0 ${94 - r * 0.5} ${57 + r * 0.866}`}
+            fill="none"
+            stroke={accent}
+            strokeWidth={5 - i * 0.6}
+            opacity={1 - i * 0.1}
+            strokeLinecap="round"
+          />
+        );
+      })}
+    </Svg>
+  );
+}
+
+export function FoldLines() {
+  const theme = useTheme();
+  const { accent, ink } = sharePosters.fold;
+  return (
+    <Svg
+      {...decoration}
+      width={theme.sizes.shareCardWidth}
+      height={72}
+      viewBox="0 0 360 72"
+      style={{ marginHorizontal: -(theme.space.lg + theme.space.xs) }}
+    >
+      {lanes.map((i) => (
+        <Path
+          key={i}
+          d={`M-2 ${5 + i * 6} h80 l34 32 34 -32 h86 l34 32 34 -32 H362`}
+          fill="none"
+          stroke={i === 5 ? ink : accent}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+      ))}
     </Svg>
   );
 }

@@ -1,8 +1,8 @@
+import { SharePosterArt } from './SharePosterArt';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
-import { gridLineTreatment } from '@/theme/gridLineTreatments';
 
 import { AbstractShareFooter, abstractShareFooterHeight } from './AbstractShareFooter';
 import {
@@ -10,10 +10,9 @@ import {
   GridSheetText,
   gridSharePalette,
   isGridOverlay,
+  isPosterSet,
   type GridShareContent,
 } from './GridShareDesign';
-import { HardlineGridLines } from './HardlineGridLines';
-import { SharePosterArt } from './SharePosterArt';
 import { Text } from './Text';
 import { Thumbnail } from './Thumbnail';
 
@@ -226,6 +225,9 @@ export function ShareCard({
         overflow: 'hidden',
       }}
     >
+      {content.kind === 'grid' && isPosterSet(content.set) ? (
+        <SharePosterArt set={content.set} width={width} height={height} />
+      ) : null}
       {overlay && content.photoUri ? (
         <Image
           key={content.photoUri}
@@ -235,16 +237,6 @@ export function ShareCard({
           onLoad={onBackgroundLoad}
           onError={onBackgroundError}
         />
-      ) : null}
-      {content.kind === 'grid' ? (
-        <HardlineGridLines
-          width={width}
-          height={height}
-          treatment={gridLineTreatment(content.set, content.design, theme.isDark)}
-        />
-      ) : null}
-      {content.kind === 'grid' && content.set === 'doomed' ? (
-        <SharePosterArt width={width} height={height} />
       ) : null}
       {content.kind === 'grid' ? (
         <>
