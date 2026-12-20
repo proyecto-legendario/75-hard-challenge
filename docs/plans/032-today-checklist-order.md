@@ -1,6 +1,6 @@
 ---
 plan: 032-today-checklist-order
-status: in-progress
+status: done
 ---
 
 # 032 — Activity order in Today and Progress
@@ -46,12 +46,12 @@ Use the same relative order for the activity metrics shown in Progress.
       completed out of order, reopened, and restored from an existing
       attempt. Cover 75 Soft, both 75 Hard workouts, the progress photo,
       and custom tasks.
-- [ ] Verify on the iPhone simulator that a completed workout stays above
+- [x] Verify on the iPhone simulator that a completed workout stays above
       diet in Done and can record workout type and duration. Complete
       reading after diet and water and verify it moves above them and its
       material form still opens, including after the day is complete.
 - [x] Reorder the Progress insights.
-- [ ] Verify the Progress card in the simulator with exercise, reading,
+- [x] Verify the Progress card in the simulator with exercise, reading,
       and water data and with missing data, including the empty reading
       state shown in the screenshot.
 - [x] Update `docs/screens.md` and `docs/user-flows.md` in the same commit
