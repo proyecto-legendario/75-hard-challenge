@@ -64,7 +64,7 @@ flowchart LR
 Slanted marks show the attempt's day statuses and today's task completion.
 Progress also shows counts, stats, milestone and grid share buttons, the last seven
 days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
-The Progress insights card shows exercise icons first, then the top three
+The Progress insights card shows Top Exercises with activity icons first, then the top three
 logged reading categories with total pages when available, then average
 water per day with a water entry.
 
@@ -81,8 +81,9 @@ transparent designs with white or black text. Both export a transparent
 portrait PNG or a composite with a photo chosen on the device. Swipe the
 preview to change designs and tap Share to export the current card. Original
 uses the same slanted marks in its preview and exported PNG. Sketch also offers
-Blueberry, Guava, and Mint paper colors. Its previews and PNGs show selected
-workout minutes first, then reading and average water.
+Blueberry, Guava, and Mint paper colors. Grid previews, PNGs, and Customize
+sheet controls show Top Exercises first, then reading categories and pages,
+then average water.
 
 ## F7 — Challenges (`/challenges`)
 

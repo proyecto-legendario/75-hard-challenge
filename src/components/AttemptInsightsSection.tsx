@@ -13,15 +13,16 @@ import { Text } from './Text';
 export function AttemptInsightsSection({
   insights,
   exercise,
-  waterLast = false,
+  variant = 'history',
 }: {
   insights: AttemptInsights;
   exercise: ReturnType<typeof topExercise>;
-  waterLast?: boolean;
+  variant?: 'history' | 'progress';
 }) {
   const { t, formatNumber } = useI18n();
   const theme = useTheme();
   const { averageWaterLiters, waterLoggedDays, totalPages, topGenres } = insights;
+  const isProgress = variant === 'progress';
   const waterMetric = (
     <View style={{ gap: theme.space.xs }}>
       <Text variant="label" color="textMuted">
@@ -47,22 +48,29 @@ export function AttemptInsightsSection({
     <Section title={t('insights.title')}>
       <Card>
         <View style={{ gap: theme.space.lg }}>
-          {!waterLast && waterMetric}
+          {!isProgress && waterMetric}
           {exercise.length > 0 ? (
-            <Row gap="md">
-              {exercise.map(({ activity, minutes }) => (
-                <View
-                  key={activity}
-                  accessible
-                  accessibilityRole="image"
-                  accessibilityLabel={`${t(`exercise.${activity}`)}, ${t('exercise.minutes', {
-                    minutes: formatNumber(minutes),
-                  })}`}
-                >
-                  <Icon name={exerciseIcons[activity]} />
-                </View>
-              ))}
-            </Row>
+            <View style={{ gap: theme.space.xs }}>
+              {isProgress ? (
+                <Text variant="label" color="textMuted">
+                  {t('insights.topExercises')}
+                </Text>
+              ) : null}
+              <Row gap="md">
+                {exercise.map(({ activity, minutes }) => (
+                  <View
+                    key={activity}
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={`${t(`exercise.${activity}`)}, ${t('exercise.minutes', {
+                      minutes: formatNumber(minutes),
+                    })}`}
+                  >
+                    <Icon name={exerciseIcons[activity]} />
+                  </View>
+                ))}
+              </Row>
+            </View>
           ) : null}
           <View style={{ gap: theme.space.xs }}>
             <Text variant="label" color="textMuted">
@@ -89,7 +97,7 @@ export function AttemptInsightsSection({
               </Text>
             ) : null}
           </View>
-          {waterLast && waterMetric}
+          {isProgress && waterMetric}
         </View>
       </Card>
     </Section>

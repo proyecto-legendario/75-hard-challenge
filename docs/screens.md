@@ -205,7 +205,7 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
 - With an attempt: title with eyebrow, slanted day marks with a fill for
   today's task progress, completed and remaining counts, streak, milestone
   buttons (reached primary, upcoming secondary, locked disabled), a
-  share-grid button, free attempt insights (exercise icons, top reads with
+  share-grid button, free attempt insights (Top Exercises with activity icons, top reads with
   total pages when available, then average water), the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
 - Milestone share is free; the share-grid button is gated (UC-20).
@@ -395,8 +395,8 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
 - Use **Customize sheet** to choose available hydration, reading, and workout
   metrics. Workout minutes can be selected by activity. The layout adapts to
   the selection and the grid shows progress without a best-streak row.
-  Sketch shows workout minutes first, then pages and top genres, and average
-  water last.
+  The preview, exported image, and customization controls show Top Exercises
+  first, followed by Top Reading, total pages, and average water.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
 - Locked grid previews open `/paywall` (UC-20). Returning from purchase

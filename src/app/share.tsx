@@ -2,6 +2,7 @@ import { useFonts } from 'expo-font';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   createRef,
+  Fragment,
   useEffect,
   useId,
   useLayoutEffect,
@@ -328,13 +329,16 @@ function ShareComposer() {
         evaluation.days.filter((day) => day.outcome === 'grace').map((day) => day.dayKey),
       ),
       workouts: sections.workouts
-        ? workouts
-            .filter(({ activity }) => !hiddenActivities.includes(activity))
-            .map(({ activity, minutes }) => ({
-              label: t(`exercise.${activity}`),
-              value: t('exercise.minutes', { minutes: i18n.formatNumber(minutes) }),
-              icon: exerciseIcons[activity],
-            }))
+        ? {
+            label: t('insights.topExercises'),
+            items: workouts
+              .filter(({ activity }) => !hiddenActivities.includes(activity))
+              .map(({ activity, minutes }) => ({
+                label: t(`exercise.${activity}`),
+                value: t('exercise.minutes', { minutes: i18n.formatNumber(minutes) }),
+                icon: exerciseIcons[activity],
+              })),
+          }
         : undefined,
       water:
         sections.water && averageWaterLiters !== null
@@ -644,67 +648,68 @@ function ShareComposer() {
           <Text variant="heading">{t('share.customize')}</Text>
           {(
             [
-              ['water', 'insights.waterAverage', insights.averageWaterLiters !== null],
+              ['workouts', 'insights.topExercises', workouts.length > 0],
               ['reads', 'insights.topGenres', insights.topGenres.length > 0],
               ['pages', 'insights.totalPages', insights.totalPages !== null],
-              ['workouts', 'share.workoutMinutes', workouts.length > 0],
+              ['water', 'insights.waterAverage', insights.averageWaterLiters !== null],
             ] as const
           )
             .filter(([, , available]) => available)
             .map(([section, label]) => (
-              <View
-                key={section}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: theme.space.sm,
-                }}
-              >
-                <Text style={{ flexShrink: 1 }}>{t(label)}</Text>
-                <Switch
-                  accessibilityLabel={t(label)}
-                  value={sections[section]}
-                  disabled={sharing}
-                  onValueChange={(value) =>
-                    setSections((previous) => ({ ...previous, [section]: value }))
-                  }
-                />
-              </View>
-            ))}
-          {sections.workouts
-            ? workouts.map(({ activity, minutes }) => (
+              <Fragment key={section}>
                 <View
-                  key={activity}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: theme.space.sm,
-                    paddingStart: theme.space.md,
                   }}
                 >
-                  <View style={{ flexShrink: 1 }}>
-                    <Text>{t(`exercise.${activity}`)}</Text>
-                    <Text variant="caption">
-                      {t('exercise.minutes', { minutes: i18n.formatNumber(minutes) })}
-                    </Text>
-                  </View>
+                  <Text style={{ flexShrink: 1 }}>{t(label)}</Text>
                   <Switch
-                    accessibilityLabel={t(`exercise.${activity}`)}
-                    value={!hiddenActivities.includes(activity)}
+                    accessibilityLabel={t(label)}
+                    value={sections[section]}
                     disabled={sharing}
-                    onValueChange={(visible) =>
-                      setHiddenActivities((previous) =>
-                        visible
-                          ? previous.filter((item) => item !== activity)
-                          : [...previous, activity],
-                      )
+                    onValueChange={(value) =>
+                      setSections((previous) => ({ ...previous, [section]: value }))
                     }
                   />
                 </View>
-              ))
-            : null}
+                {section === 'workouts' && sections.workouts
+                  ? workouts.map(({ activity, minutes }) => (
+                      <View
+                        key={activity}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: theme.space.sm,
+                          paddingStart: theme.space.md,
+                        }}
+                      >
+                        <View style={{ flexShrink: 1 }}>
+                          <Text>{t(`exercise.${activity}`)}</Text>
+                          <Text variant="caption">
+                            {t('exercise.minutes', { minutes: i18n.formatNumber(minutes) })}
+                          </Text>
+                        </View>
+                        <Switch
+                          accessibilityLabel={t(`exercise.${activity}`)}
+                          value={!hiddenActivities.includes(activity)}
+                          disabled={sharing}
+                          onValueChange={(visible) =>
+                            setHiddenActivities((previous) =>
+                              visible
+                                ? previous.filter((item) => item !== activity)
+                                : [...previous, activity],
+                            )
+                          }
+                        />
+                      </View>
+                    ))
+                  : null}
+              </Fragment>
+            ))}
         </View>
       ) : null}
       {isOverlay ? (
