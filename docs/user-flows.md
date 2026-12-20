@@ -28,12 +28,14 @@ flowchart LR
 ## F2 — Daily check-in (`/today`)
 
 1. See the challenge, attempt number, current day, and date. Curved lines
-   track required tasks and pending tasks appear above completed tasks.
+   track required tasks and pending tasks appear above completed tasks. Both
+   groups use the same order: workouts, reading, diet, other activities, and water.
 2. Tap tasks to complete them; counters step with − / +; timers start/stop;
    photo opens camera or library; note opens `/note`. Tasks with
    `logMaterial: true` show as a plain check (no page counter); checking one
    opens its reading log inside the task card. Workout tasks (bound to Apple
-   Health workouts) work the same way with an exercise log.
+   Health workouts) work the same way with an exercise log. Both logs can
+   be opened from their completed rows.
    Everything on the screen is free.
 3. When the day passes: "Day N complete" card, with a share button on
    milestone days. Notes for the day save on blur.
@@ -62,9 +64,9 @@ flowchart LR
 Slanted marks show the attempt's day statuses and today's task completion.
 Progress also shows counts, stats, milestone and grid share buttons, the last seven
 days (each opens `/day/[dayKey]`) and attempt history (`/attempts`).
-Progress and attempt detail show the top three logged reading categories,
-average water per day with a water entry, and total pages below the category
-list when both are available.
+The Progress insights card shows exercise icons first, then the top three
+logged reading categories with total pages when available, then average
+water per day with a water entry.
 
 ## F5 — Photos (`/photos`)
 

@@ -13,36 +13,41 @@ import { Text } from './Text';
 export function AttemptInsightsSection({
   insights,
   exercise,
+  waterLast = false,
 }: {
   insights: AttemptInsights;
   exercise: ReturnType<typeof topExercise>;
+  waterLast?: boolean;
 }) {
   const { t, formatNumber } = useI18n();
   const theme = useTheme();
   const { averageWaterLiters, waterLoggedDays, totalPages, topGenres } = insights;
+  const waterMetric = (
+    <View style={{ gap: theme.space.xs }}>
+      <Text variant="label" color="textMuted">
+        {t('insights.waterAverage')}
+      </Text>
+      {averageWaterLiters === null ? (
+        <Text variant="callout" color="textMuted">
+          {t('insights.noWater')}
+        </Text>
+      ) : (
+        <>
+          <Text variant="body">
+            {t('insights.waterValue', { liters: formatNumber(averageWaterLiters) })}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            {t('insights.waterDays', { count: formatNumber(waterLoggedDays) })}
+          </Text>
+        </>
+      )}
+    </View>
+  );
   return (
     <Section title={t('insights.title')}>
       <Card>
         <View style={{ gap: theme.space.lg }}>
-          <View style={{ gap: theme.space.xs }}>
-            <Text variant="label" color="textMuted">
-              {t('insights.waterAverage')}
-            </Text>
-            {averageWaterLiters === null ? (
-              <Text variant="callout" color="textMuted">
-                {t('insights.noWater')}
-              </Text>
-            ) : (
-              <>
-                <Text variant="body">
-                  {t('insights.waterValue', { liters: formatNumber(averageWaterLiters) })}
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  {t('insights.waterDays', { count: formatNumber(waterLoggedDays) })}
-                </Text>
-              </>
-            )}
-          </View>
+          {!waterLast && waterMetric}
           {exercise.length > 0 ? (
             <Row gap="md">
               {exercise.map(({ activity, minutes }) => (
@@ -84,6 +89,7 @@ export function AttemptInsightsSection({
               </Text>
             ) : null}
           </View>
+          {waterLast && waterMetric}
         </View>
       </Card>
     </Section>

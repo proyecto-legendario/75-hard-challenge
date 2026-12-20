@@ -172,8 +172,9 @@ UC-11, UC-15, UC-18, UC-20.
   challenge and attempt, the current day and date, and a fan of curves
   with one line per required task; stats for streak and grace misses left; a day-complete card (final day gets its own copy) with a
   milestone share button on milestone days, or a "day ends at" caption;
-  the editable checklist with pending tasks above completed tasks; the day note (2000 chars, saved on
-  blur, draft reset per day).
+  the editable checklist with pending tasks above completed tasks. Both groups show
+  workouts, reading, diet, other activities, and water in that order. The day
+  note supports 2000 chars, saves on blur, and resets its draft per day.
 - A `logMaterial` counter task renders as a plain check with no page
   counter or steppers; its detail line lists logged titles. Checking it
   opens a drawer inside the card (chevron toggles it while checked or
@@ -204,8 +205,8 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
 - With an attempt: title with eyebrow, slanted day marks with a fill for
   today's task progress, completed and remaining counts, streak, milestone
   buttons (reached primary, upcoming secondary, locked disabled), a
-  share-grid button, free attempt insights (water average, top reads, and
-  total pages below the genre list when available), the last seven closed days (rows open `/day/[dayKey]`;
+  share-grid button, free attempt insights (exercise icons, top reads with
+  total pages when available, then average water), the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
 - Milestone share is free; the share-grid button is gated (UC-20).
 - Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,

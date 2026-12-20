@@ -76,6 +76,7 @@ export default function Progress() {
       />
       <AttemptOverview evaluation={evaluation} />
       <AttemptInsightsSection
+        waterLast
         insights={calculateAttemptInsights(attempt, evaluation, logs, materials)}
         exercise={topExercise(exerciseEntries, evaluation, attempt.endedDayKey)}
       />
