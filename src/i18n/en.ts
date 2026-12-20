@@ -173,6 +173,7 @@ export const en = {
   'insights.waterDays': 'Days with water logs: {count}',
   'insights.noWater': 'No water logged yet.',
   'insights.totalPages': 'Total pages',
+  'insights.topExercises': 'Top exercises',
   'insights.topGenres': 'Top reads',
   'insights.genreCount': 'Entries: {count}',
   'insights.noReading': 'No reading categories logged yet.',

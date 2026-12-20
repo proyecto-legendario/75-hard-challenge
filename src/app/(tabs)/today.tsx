@@ -15,6 +15,7 @@ import {
 import { TaskProgressLines } from '@/components/TaskProgressLines';
 import { DayChecklist, useActionFeedback } from '@/features/DayChecklist';
 import { MILESTONES } from '@/features/milestones';
+import { orderTodayTasks } from '@/features/todayTaskOrder';
 import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
@@ -248,7 +249,7 @@ export default function Today() {
       )}
 
       <DayChecklist
-        tasks={attempt.definition.tasks}
+        tasks={orderTodayTasks(attempt.definition.tasks)}
         day={today}
         logs={logs}
         editable

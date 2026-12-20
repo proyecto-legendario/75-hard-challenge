@@ -179,7 +179,7 @@ export interface GridShareContent {
   currentDay?: { key: string; progress: number };
   graceDays?: ReadonlySet<string>;
   water?: GridMetric;
-  workouts?: readonly (GridMetric & { icon: IconName })[];
+  workouts?: { label: string; items: readonly (GridMetric & { icon: IconName })[] };
   pages?: GridMetric;
   topGenres?: { label: string; items: string[] };
   photoUri?: string;
@@ -260,35 +260,45 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
       </GridSheetText>
     </View>
   ) : null;
-  const workoutMinutes = content.workouts?.length ? (
-    <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
-      {content.workouts.map((workout) => (
-        <View
-          key={workout.label}
-          accessible
-          accessibilityLabel={`${workout.label}, ${workout.value}`}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: theme.space.xs,
-            marginEnd: theme.space.sm,
-          }}
-        >
-          <SymbolView
-            name={workout.icon}
-            size={theme.sizes.iconSmall}
-            tintColor={palette.value.color}
-          />
-          <GridSheetText
-            outline={palette.outline}
-            variant="bodyStrong"
-            style={valueStyle}
-            maxFontSizeMultiplier={1}
+  const workoutMinutes = content.workouts?.items.length ? (
+    <View style={{ gap: theme.space.xxs }}>
+      <GridSheetText
+        outline={palette.outline}
+        variant="caption"
+        style={labelStyle}
+        maxFontSizeMultiplier={1}
+      >
+        {content.workouts.label}
+      </GridSheetText>
+      <View style={{ gap: theme.space.xs, flexDirection: 'row', flexWrap: 'wrap' }}>
+        {content.workouts.items.map((workout) => (
+          <View
+            key={workout.label}
+            accessible
+            accessibilityLabel={`${workout.label}, ${workout.value}`}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: theme.space.xs,
+              marginEnd: theme.space.sm,
+            }}
           >
-            {workout.value}
-          </GridSheetText>
-        </View>
-      ))}
+            <SymbolView
+              name={workout.icon}
+              size={theme.sizes.iconSmall}
+              tintColor={palette.value.color}
+            />
+            <GridSheetText
+              outline={palette.outline}
+              variant="bodyStrong"
+              style={valueStyle}
+              maxFontSizeMultiplier={1}
+            >
+              {workout.value}
+            </GridSheetText>
+          </View>
+        ))}
+      </View>
     </View>
   ) : null;
 
@@ -433,7 +443,7 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
           />
         ) : null}
       </View>
-      {content.water || content.pages || content.topGenres || content.workouts?.length ? (
+      {content.water || content.pages || content.topGenres || content.workouts?.items.length ? (
         <View
           style={{
             gap: theme.space.xs,
@@ -446,25 +456,10 @@ export function GridShareDesign({ content }: { content: GridShareContent }) {
               : {}),
           }}
         >
-          {sketch ? (
-            <>
-              {workoutMinutes}
-              {content.pages ? metric(content.pages) : null}
-              {readingGenres}
-              {content.water ? metric(content.water) : null}
-            </>
-          ) : (
-            <>
-              {content.water || content.pages ? (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.space.xl }}>
-                  {content.water ? metric(content.water) : null}
-                  {content.pages ? metric(content.pages) : null}
-                </View>
-              ) : null}
-              {readingGenres}
-              {workoutMinutes}
-            </>
-          )}
+          {workoutMinutes}
+          {readingGenres}
+          {content.pages ? metric(content.pages) : null}
+          {content.water ? metric(content.water) : null}
         </View>
       ) : null}
     </>

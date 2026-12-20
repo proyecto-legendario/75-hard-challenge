@@ -165,6 +165,7 @@ export const es: Record<MessageKey, string> = {
   'insights.waterDays': 'Días con registro de agua: {count}',
   'insights.noWater': 'Aún no hay registros de agua.',
   'insights.totalPages': 'Total paginas',
+  'insights.topExercises': 'Top ejercicios',
   'insights.topGenres': 'Top lecturas',
   'insights.genreCount': 'Registros: {count}',
   'insights.noReading': 'Aún no hay categorías de lectura registradas.',
