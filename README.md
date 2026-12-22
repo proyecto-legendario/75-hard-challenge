@@ -64,7 +64,7 @@ HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
    details on developer.apple.com.
 2. In the developer portal (or let Xcode/EAS do it), enable for
    `com.legendario.hardline`: **App Groups** (`group.com.legendario.hardline`,
-   also on `com.legendario.hardline.widget`), **HealthKit**, **Push
+   also on `com.legendario.hardline.progresswidget`), **HealthKit**, **Push
    Notifications** (see known-limitations #24).
 3. Plug in the phone and run `npm run ios:device`
    (`expo run:ios --device`), or build in the cloud:

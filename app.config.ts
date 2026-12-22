@@ -88,7 +88,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       '@kingstinct/react-native-healthkit',
       {
         NSHealthShareUsageDescription: HEALTH_SHARE,
-        NSHealthUpdateUsageDescription: false,
+        NSHealthUpdateUsageDescription:
+          'Hardline imports workouts from Apple Health to complete workout tasks. It does not add or change Health data.',
         background: false,
       },
     ],

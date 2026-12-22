@@ -86,7 +86,9 @@ described in the README.
 24. **`aps-environment` entitlement** is added by expo-notifications even
     though only local notifications are used; the App ID needs the Push
     Notifications capability enabled for signing, or remove it with a
-    config plugin.
+    config plugin. The HealthKit dependency also requires
+    `NSHealthUpdateUsageDescription` for App Store validation. Hardline
+    requests read access to workouts only.
 25. **Language names in Appearance are endonyms** (`English`, `Español`),
     hard-coded in `src/app/settings/appearance.tsx` rather than through
     `src/i18n` (D06). Accepted: language self-names are conventionally
