@@ -116,7 +116,9 @@ verified `purchased` transaction for the product id as the unlock).
 ## Capabilities on the App ID (developer portal / Xcode)
 
 - **App Groups**: `group.com.legendario.hardline` on the app **and** the
-  widget extension (`com.legendario.hardline.widget`).
+  widget extension (`com.legendario.hardline.progresswidget`). Both App Store provisioning profiles must
+  include `group.com.legendario.hardline`. Verify App Groups on both signed
+  targets before uploading the IPA. Verify HealthKit on the app target.
 - **HealthKit** on the app (read only; no clinical records, no background
   delivery).
 - **Push Notifications**: only because expo-notifications adds the

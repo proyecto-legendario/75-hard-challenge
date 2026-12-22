@@ -8,7 +8,7 @@ module.exports = (config) => ({
   name: 'HardlineWidget',
   displayName: product.displayName,
   deploymentTarget: '17.0',
-  bundleIdentifier: '.widget',
+  bundleIdentifier: '.progresswidget',
   colors: {
     // Fallbacks used before the app has written its first summary (Ember preset).
     $widgetBackground: { light: '#F4F2EE', dark: '#0B0B0C' },

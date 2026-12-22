@@ -2,5 +2,6 @@
   "CFBundleDisplayName": "Hardline",
   "NSCameraUsageDescription": "Hardline usa la cámara para tu foto de progreso diaria. Las fotos se quedan en tu iPhone.",
   "NSPhotoLibraryUsageDescription": "Hardline te deja elegir una foto de progreso de tu fototeca. Las fotos se quedan en tu iPhone.",
-  "NSHealthShareUsageDescription": "Hardline lee tus entrenamientos para marcar automáticamente las tareas de entreno. Nada sale de tu iPhone."
+  "NSHealthShareUsageDescription": "Hardline lee tus entrenamientos para marcar automáticamente las tareas de entreno. Nada sale de tu iPhone.",
+  "NSHealthUpdateUsageDescription": "Hardline importa entrenamientos de Salud para completar tareas de ejercicio. No añade ni modifica datos de Salud."
 }
