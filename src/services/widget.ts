@@ -10,7 +10,7 @@ let storage: ExtensionStorage | null = null;
 let lastWritten = '';
 
 /** Writes the summary to the App Group and reloads widget timelines if it changed. */
-export function publishWidgetSummary(summary: WidgetSummary): void {
+export function publishWidgetSummary(summary: WidgetSummary, { throwOnError = false } = {}): void {
   try {
     storage ??= new ExtensionStorage(APP_CONFIG.appGroup);
     // Ignore generatedAt when deciding whether anything changed.
@@ -18,9 +18,10 @@ export function publishWidgetSummary(summary: WidgetSummary): void {
     const comparable = JSON.stringify({ ...summary, generatedAt: 0 });
     if (comparable === lastWritten) return;
     storage.set(WIDGET_SUMMARY_KEY, json);
-    lastWritten = comparable;
     ExtensionStorage.reloadWidget();
+    lastWritten = comparable;
   } catch (e) {
+    if (throwOnError) throw e;
     // Widgets are best-effort; never break the app over them.
     console.warn('Widget update failed', e);
   }

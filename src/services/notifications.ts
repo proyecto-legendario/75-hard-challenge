@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
 import type { PlannedReminder } from './reminderPlan';
+import { registerStartupIntegration, STARTUP_DIAGNOSTICS_ENABLED } from './startupDiagnostics';
 
 /**
  * expo-notifications adapter. Permission is only requested from a screen that
@@ -20,6 +21,10 @@ export function installNotificationHandler(): void {
       shouldSetBadge: false,
     }),
   });
+}
+
+if (STARTUP_DIAGNOSTICS_ENABLED) {
+  registerStartupIntegration('notifications', installNotificationHandler);
 }
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';

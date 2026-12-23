@@ -592,6 +592,18 @@ export const es: Record<MessageKey, string> = {
   'library.openHint': 'Se abre en Safari',
 
   'dev.checkInFixture': 'Probar registro diario',
+  'startupDiagnostics.title': 'Diagnóstico de inicio',
+  'startupDiagnostics.instructions':
+    'Haz una prueba a la vez. Si Hardline se cierra, vuelve a abrirla e indica el nombre de la prueba que tocaste.',
+  'startupDiagnostics.notifications': 'Notificaciones',
+  'startupDiagnostics.siri': 'Atajos de Siri',
+  'startupDiagnostics.storekit': 'StoreKit',
+  'startupDiagnostics.widget': 'Widget',
+  'startupDiagnostics.healthkit': 'Salud de Apple (si está activada)',
+  'startupDiagnostics.running': 'Probando {name}…',
+  'startupDiagnostics.completed': '{name} terminó. Hardline sigue abierta.',
+  'startupDiagnostics.error': '{name} devolvió un error.',
+  'startupDiagnostics.skipped': 'Se omitió {name} porque está desactivada en Configuración.',
   'dev.title': 'Herramientas de desarrollo',
   'dev.disabled': 'Las herramientas de desarrollo no están disponibles en esta versión.',
   'dev.warning': 'SOLO EN DESARROLLO. Estas herramientas cambian el reloj y tus datos.',

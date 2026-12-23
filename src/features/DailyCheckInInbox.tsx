@@ -2,7 +2,12 @@ import { router, usePathname, useRootNavigationState } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { dailyCheckInBridge, peekDailyCheckInDraft } from '@/services/dailyCheckIn';
+import {
+  dailyCheckInBridge,
+  peekDailyCheckInDraft,
+  subscribeToSiriInbox,
+} from '@/services/dailyCheckIn';
+import { STARTUP_DIAGNOSTICS_ENABLED } from '@/services/startupDiagnostics';
 import { useAppStore } from '@/state/appStore';
 
 export function DailyCheckInInbox() {
@@ -10,6 +15,7 @@ export function DailyCheckInInbox() {
   const navigationKey = useRootNavigationState()?.key;
 
   useEffect(() => {
+    if (STARTUP_DIAGNOSTICS_ENABLED) return;
     if (!dailyCheckInBridge || !navigationKey || path === '/' || path === '/check-in') return;
     const bridge = dailyCheckInBridge;
     let active = true;
@@ -42,7 +48,7 @@ export function DailyCheckInInbox() {
       }
     };
 
-    const nativeSubscription = bridge.addListener('draftQueued', () => void check());
+    const nativeSubscription = subscribeToSiriInbox(bridge, 'draftQueued', () => void check());
     const foregroundSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void check();
     });

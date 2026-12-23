@@ -2,7 +2,8 @@ import { router, useGlobalSearchParams, usePathname, useRootNavigationState } fr
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { dailyCheckInBridge } from '@/services/dailyCheckIn';
+import { dailyCheckInBridge, subscribeToSiriInbox } from '@/services/dailyCheckIn';
+import { STARTUP_DIAGNOSTICS_ENABLED } from '@/services/startupDiagnostics';
 import { useAppStore } from '@/state/appStore';
 
 const destinations = {
@@ -32,6 +33,7 @@ export function OpenFormInbox() {
   });
 
   useEffect(() => {
+    if (STARTUP_DIAGNOSTICS_ENABLED) return;
     const bridge = dailyCheckInBridge;
     const take = bridge?.takeOpenForm?.bind(bridge);
     if (!bridge || !take || !ready) return;
@@ -58,7 +60,7 @@ export function OpenFormInbox() {
       }
     };
 
-    const nativeSubscription = bridge.addListener('openFormQueued', () => void check());
+    const nativeSubscription = subscribeToSiriInbox(bridge, 'openFormQueued', () => void check());
     const foregroundSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void check();
     });

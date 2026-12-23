@@ -23,6 +23,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     icon: { light: './assets/ember-icon-claro.png', dark: './assets/ember-icon-oscuro.png' },
     bundleIdentifier: APP_CONFIG.bundleIdentifier,
+    buildNumber: '3',
     supportsTablet: false,
     appleTeamId: process.env.APPLE_TEAM_ID,
     entitlements: {

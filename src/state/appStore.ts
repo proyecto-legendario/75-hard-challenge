@@ -57,6 +57,10 @@ import {
   reminderCategoryTaskIds,
   type ReminderPreferences,
 } from '@/services/reminderPreferences';
+import {
+  registerStartupIntegration,
+  STARTUP_DIAGNOSTICS_ENABLED,
+} from '@/services/startupDiagnostics';
 import { clearWidgetSummary, publishWidgetSummary } from '@/services/widget';
 import { buildWidgetSummary } from '@/services/widgetSummary';
 import { isChecklistReviewCurrent, type ChecklistReview } from '@/features/dailyCheckIn';
@@ -290,6 +294,81 @@ export const useAppStore = create<AppState>((set, get) => {
     }, 400);
   };
 
+  const publishCurrentWidget = () => {
+    const { attempt, evaluation, settings } = get();
+    const now = nowMs();
+    const todayKey = todayKeyFor(settings, now);
+    const i18n = createTranslator(resolveLocale(settings));
+    const tasks = attempt?.definition.tasks ?? [];
+    const today = evaluation?.today;
+    const dayEndsAt = dayEndInstant(todayKey, settings.dayEndMinutes).getTime();
+    publishWidgetSummary(
+      buildWidgetSummary({
+        now,
+        dayEndsAt,
+        evaluation,
+        challengeName: attempt ? i18n.localize(attempt.definition.name) : '',
+        tasks: tasks.map((t) => ({
+          title: i18n.localize(t.title),
+          done: Boolean(today?.taskDone[t.id]),
+          optional: Boolean(t.optional),
+        })),
+        labels: {
+          taskCount: today
+            ? i18n.t('today.taskCount', {
+                done: today.completedRequired,
+                total: today.requiredCount,
+              })
+            : undefined,
+          resetTaskCount: today
+            ? i18n.t('today.taskCount', { done: 0, total: today.requiredCount })
+            : undefined,
+          tasksRemaining: today
+            ? i18n.t('widget.tasksRemaining', {
+                count: today.requiredCount - today.completedRequired,
+              })
+            : undefined,
+          resetTasksRemaining: today
+            ? i18n.t('widget.tasksRemaining', { count: today.requiredCount })
+            : undefined,
+          day: i18n.t('widget.day'),
+          of: i18n.t('widget.of'),
+          streak: i18n.t('widget.streak'),
+          dayComplete: i18n.t('widget.dayComplete'),
+          newDay: i18n.t('widget.newDay'),
+          noChallenge: i18n.t('widget.noChallenge'),
+          startsIn: i18n.t('widget.startsIn'),
+          finished: i18n.t('widget.finished'),
+          restart: i18n.t('widget.restart'),
+          readingAdd: i18n.t('reading.widgetAdd'),
+          exerciseAdd: i18n.t('exercise.widgetAdd'),
+        },
+        light: buildTheme(settings.themePreset, false).colors,
+        dark: buildTheme(settings.themePreset, true).colors,
+      }),
+      { throwOnError: STARTUP_DIAGNOSTICS_ENABLED },
+    );
+  };
+
+  const initializeStoreKit = async () => {
+    const purchased = get().entitlementSnapshot.purchased;
+    const onOwned = () => {
+      void entitlementService.markPurchased().then((entitlementSnapshot) => {
+        set({ entitlementSnapshot });
+        recompute();
+      });
+    };
+    await entitlementService.provider.init(onOwned);
+    // Pick up an existing purchase without a prompt on a new device.
+    if (!purchased && (await entitlementService.provider.isOwned())) onOwned();
+  };
+
+  if (STARTUP_DIAGNOSTICS_ENABLED) {
+    registerStartupIntegration('storekit', initializeStoreKit);
+    registerStartupIntegration('healthkit', () => get().syncHealth());
+    registerStartupIntegration('widget', publishCurrentWidget);
+  }
+
   /** Widget snapshot + reminder schedule + day bookkeeping. Best effort. */
   const runSideEffects = async () => {
     const { attempt, evaluation, settings, reminders } = get();
@@ -318,54 +397,9 @@ export const useAppStore = create<AppState>((set, get) => {
     const i18n = createTranslator(resolveLocale(settings));
     const tasks = attempt?.definition.tasks ?? [];
     const today = evaluation?.today;
-    const dayEndsAt = dayEndInstant(todayKey, settings.dayEndMinutes).getTime();
-
+    if (STARTUP_DIAGNOSTICS_ENABLED) return;
     try {
-      publishWidgetSummary(
-        buildWidgetSummary({
-          now,
-          dayEndsAt,
-          evaluation,
-          challengeName: attempt ? i18n.localize(attempt.definition.name) : '',
-          tasks: tasks.map((t) => ({
-            title: i18n.localize(t.title),
-            done: Boolean(today?.taskDone[t.id]),
-            optional: Boolean(t.optional),
-          })),
-          labels: {
-            taskCount: today
-              ? i18n.t('today.taskCount', {
-                  done: today.completedRequired,
-                  total: today.requiredCount,
-                })
-              : undefined,
-            resetTaskCount: today
-              ? i18n.t('today.taskCount', { done: 0, total: today.requiredCount })
-              : undefined,
-            tasksRemaining: today
-              ? i18n.t('widget.tasksRemaining', {
-                  count: today.requiredCount - today.completedRequired,
-                })
-              : undefined,
-            resetTasksRemaining: today
-              ? i18n.t('widget.tasksRemaining', { count: today.requiredCount })
-              : undefined,
-            day: i18n.t('widget.day'),
-            of: i18n.t('widget.of'),
-            streak: i18n.t('widget.streak'),
-            dayComplete: i18n.t('widget.dayComplete'),
-            newDay: i18n.t('widget.newDay'),
-            noChallenge: i18n.t('widget.noChallenge'),
-            startsIn: i18n.t('widget.startsIn'),
-            finished: i18n.t('widget.finished'),
-            restart: i18n.t('widget.restart'),
-            readingAdd: i18n.t('reading.widgetAdd'),
-            exerciseAdd: i18n.t('exercise.widgetAdd'),
-          },
-          light: buildTheme(settings.themePreset, false).colors,
-          dark: buildTheme(settings.themePreset, true).colors,
-        }),
-      );
+      publishCurrentWidget();
     } catch (e) {
       console.warn('Widget summary failed', e);
     }
@@ -594,23 +628,10 @@ export const useAppStore = create<AppState>((set, get) => {
         await reload();
         set({ status: 'ready' });
         recompute();
-        const onOwned = () => {
-          void entitlementService.markPurchased().then((s) => {
-            set({ entitlementSnapshot: s });
-            recompute();
-          });
-        };
-        void entitlementService.provider
-          .init(onOwned)
-          // New device or lost Keychain: pick up an existing purchase without a prompt.
-          .then(() =>
-            entitlementSnapshot.purchased ? false : entitlementService.provider.isOwned(),
-          )
-          .then((owned) => {
-            if (owned) onOwned();
-          })
-          .catch(() => {});
-        void get().syncHealth();
+        if (!STARTUP_DIAGNOSTICS_ENABLED) {
+          void initializeStoreKit().catch(() => {});
+          void get().syncHealth();
+        }
       } catch (e) {
         set({ status: 'error', bootError: e instanceof Error ? e.message : String(e) });
       }
@@ -623,7 +644,7 @@ export const useAppStore = create<AppState>((set, get) => {
     async onForeground() {
       if (get().status !== 'ready') return;
       recompute();
-      await get().syncHealth();
+      if (!STARTUP_DIAGNOSTICS_ENABLED) await get().syncHealth();
     },
 
     async updateSettings(input) {

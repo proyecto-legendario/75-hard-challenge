@@ -610,6 +610,18 @@ export const en = {
 
   // Dev tools (dev builds only)
   'dev.checkInFixture': 'Test daily check-in',
+  'startupDiagnostics.title': 'Startup diagnostics',
+  'startupDiagnostics.instructions':
+    'Run one check at a time. If Hardline closes, reopen it and report the name of the check you tapped.',
+  'startupDiagnostics.notifications': 'Notifications',
+  'startupDiagnostics.siri': 'Siri shortcuts',
+  'startupDiagnostics.storekit': 'StoreKit',
+  'startupDiagnostics.widget': 'Widget',
+  'startupDiagnostics.healthkit': 'Apple Health (if enabled)',
+  'startupDiagnostics.running': 'Running {name}…',
+  'startupDiagnostics.completed': '{name} finished. Hardline is still open.',
+  'startupDiagnostics.error': '{name} returned an error.',
+  'startupDiagnostics.skipped': 'Skipped {name} because it is turned off in settings.',
   'dev.title': 'Developer tools',
   'dev.disabled': 'Developer tools are not available in this build.',
   'dev.warning': 'DEV BUILD ONLY. These tools change the clock and your data.',

@@ -20,7 +20,12 @@ described in the README.
    matching, reminder planning, widget summary) is unit tested.
 4. **Screens have no automated UI tests.** Engine, entitlement, schema,
    repositories (real SQL via `node:sqlite`), reminder planner, Health
-   matcher, widget summary, share-grid sizing and theme contrast are covered (237 tests).
+   matcher, widget summary, share-grid sizing and theme contrast are covered (283 tests).
+5. **TestFlight build `1.0.0 (2)` crashes on one iPhone running iOS 27.4 beta.**
+   Apple’s crash report ends in `React::ObjCTurboModule::performVoidMethodInvocation`
+   without naming the throwing module. Plan 036 adds an opt-in diagnostic
+   build that isolates startup integrations; the failing call and fix remain
+   unverified until the owner tests that build.
 
 ## Product trade-offs (accepted for v1)
 

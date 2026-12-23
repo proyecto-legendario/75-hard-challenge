@@ -9,6 +9,7 @@ import { DailyCheckInInbox } from '@/features/DailyCheckInInbox';
 import { OpenFormInbox } from '@/features/OpenFormInbox';
 import { I18nProvider, useI18n } from '@/i18n';
 import { installNotificationHandler } from '@/services/notifications';
+import { STARTUP_DIAGNOSTICS_ENABLED } from '@/services/startupDiagnostics';
 import { resolveLocale, useAppStore } from '@/state/appStore';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -80,6 +81,10 @@ function AppStack() {
         <Stack.Screen name="settings/appearance" options={{ title: t('appearance.title') }} />
         <Stack.Screen name="settings/privacy" options={{ title: t('privacy.title') }} />
         <Stack.Screen name="dev" options={{ title: t('dev.title') }} />
+        <Stack.Screen
+          name="startup-diagnostics"
+          options={{ title: t('startupDiagnostics.title') }}
+        />
       </Stack>
       <DailyCheckInInbox />
       <OpenFormInbox />
@@ -94,7 +99,7 @@ export default function RootLayout() {
   const onForeground = useAppStore((s) => s.onForeground);
 
   useEffect(() => {
-    installNotificationHandler();
+    if (!STARTUP_DIAGNOSTICS_ENABLED) installNotificationHandler();
     void boot();
   }, [boot]);
 

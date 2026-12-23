@@ -6,6 +6,7 @@ import { ListGroup, ListRow, Screen, ScreenTitle, Section, Text } from '@/compon
 import { formatDayEnd } from '@/engine/dayKey';
 import { useI18n } from '@/i18n';
 import { DEV_TOOLS_ENABLED } from '@/services/clock';
+import { STARTUP_DIAGNOSTICS_ENABLED } from '@/services/startupDiagnostics';
 import { useAppStore } from '@/state/appStore';
 
 export default function Settings() {
@@ -120,6 +121,13 @@ export default function Settings() {
             title={t('privacy.title')}
             onPress={() => router.push('/settings/privacy')}
           />
+          {STARTUP_DIAGNOSTICS_ENABLED ? (
+            <ListRow
+              icon="hammer.fill"
+              title={t('startupDiagnostics.title')}
+              onPress={() => router.push('/startup-diagnostics')}
+            />
+          ) : null}
           {DEV_TOOLS_ENABLED ? (
             <ListRow
               icon="hammer.fill"

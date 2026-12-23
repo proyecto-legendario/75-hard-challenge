@@ -120,7 +120,17 @@ flowchart TB
 ### `/` — `src/app/index.tsx`
 
 Entry router, no UI: redirects to `/today` after onboarding, `/onboarding`
-before it.
+before it. A build created with `EXPO_PUBLIC_STARTUP_DIAGNOSTICS=1` redirects
+directly to `/startup-diagnostics` instead.
+
+### `/startup-diagnostics` — `src/app/startup-diagnostics.tsx`
+
+TestFlight-only startup isolation screen, included only when
+`EXPO_PUBLIC_STARTUP_DIAGNOSTICS=1` is set at bundle time. It runs one startup
+integration at a time (notifications, Siri inbox listeners, StoreKit, widget,
+or enabled HealthKit) and reports whether the call returned. A native crash
+still closes the app; the owner records which check was running in TestFlight
+feedback.
 
 ### Root layout — `src/app/_layout.tsx`
 
