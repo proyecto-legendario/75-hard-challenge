@@ -78,8 +78,23 @@ export function createStoreKitProvider(productId: string): PurchaseProvider {
     async getProduct(): Promise<ProductInfo | null> {
       await ensureConnected();
       const products = await fetchProducts({ skus: [productId], type: 'in-app' });
-      const p = products?.find((x) => x.id === productId);
-      if (!p) return null;
+      const items = products ?? [];
+      const p =
+        items.find((x) => x.id === productId) ?? (items.length === 1 ? items[0] : undefined);
+      if (!p) {
+        console.warn('StoreKit did not return the Hardline unlock product', {
+          requestedProductId: productId,
+          returnedProductIds: items.map((item) => item.id),
+        });
+        return null;
+      }
+      if (!p.displayPrice) {
+        console.warn('StoreKit returned the Hardline unlock without a localized price', {
+          productId: p.id,
+          title: p.title,
+        });
+        return null;
+      }
       return {
         id: p.id,
         displayPrice: p.displayPrice,

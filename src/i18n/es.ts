@@ -220,7 +220,9 @@ export const es: Record<MessageKey, string> = {
   'paywall.feature4': 'Todas las actualizaciones de esta versión',
   'paywall.priceCaption': 'Pago único · no es una suscripción',
   'paywall.priceLoading': 'Cargando precio…',
-  'paywall.priceUnavailable': 'Precio no disponible',
+  'paywall.priceUnavailable': 'Precio del App Store no disponible',
+  'paywall.storeUnavailableBody':
+    'Revisa tu cuenta del App Store y la conexión; luego inténtalo de nuevo.',
   'paywall.priceShownAbove': 'el precio indicado arriba',
   'paywall.buy': 'Desbloquear por {price}',
   'paywall.buyNoPrice': 'Desbloquear',

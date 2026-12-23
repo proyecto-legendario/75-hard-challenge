@@ -87,12 +87,17 @@ export default function GridSharePaywall() {
         buyDisabled={!product}
       />
       {productStatus === 'unavailable' ? (
-        <Button
-          label={t('common.retry')}
-          variant="ghost"
-          size="small"
-          onPress={() => void loadProduct()}
-        />
+        <>
+          <Text variant="caption" color="textMuted" align="center">
+            {t('paywall.storeUnavailableBody')}
+          </Text>
+          <Button
+            label={t('common.retry')}
+            variant="ghost"
+            size="small"
+            onPress={() => void loadProduct()}
+          />
+        </>
       ) : null}
       <Button
         label={t('paywall.restore')}
