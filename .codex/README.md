@@ -1,9 +1,20 @@
 # Hardline Codex setup
 
-Start a new Codex session in a trusted checkout to load the project config.
-The main agent follows the plan approval, worktree, and delegation workflow
-in `AGENTS.md`. Model routing is static.
+Start a new session in a trusted checkout. The main thread uses Sol Low and
+orchestrates the approval, worktree, and integration workflow in
+[AGENTS.md](../AGENTS.md). Large plans can run up to three independent
+subagents at once, with one level of delegation.
 
-Locator, scout, and reviewer request a read-only shell sandbox. Builder
-requests workspace write access. Builder path limits and environment-file
-exclusions are role instructions. Host permission policies still apply.
+| Role     | Model     | Assignment                                          |
+| -------- | --------- | --------------------------------------------------- |
+| Locator  | Luna High | Targeted code lookup with path and line evidence    |
+| Scout    | Luna High | Bounded research and read-only lookups              |
+| Builder  | Sol Low   | Approved edits in assigned paths and focused checks |
+| Reviewer | Luna High | Diff evidence against the plan and repo invariants  |
+
+Chat uses Caveman. Agent handoffs use Megacave, with technical details quoted
+verbatim. Codex uses fixed role models. OpenCode manages its own model
+rotation and fallback. Codex agents inherit the session sandbox and approval
+settings. The scout's shell tool is disabled. Other role boundaries are
+instructions, including the locator's read-only command scope and the
+reviewer's use of git diff.

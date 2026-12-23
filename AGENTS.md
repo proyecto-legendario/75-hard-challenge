@@ -176,13 +176,11 @@ Push Notifications capabilities (see `docs/known-limitations.md` #24).
 
 ## Agent setup
 
-See [`.opencode/README.md`](./.opencode/README.md). One orchestrator (default
-primary) plans and delegates; `locator`, `builder`, `reviewer` and `scout`
-subagents have narrow, deny-by-default write scopes. Cheap agents run free
-models with automatic paid fallback (the `model-fallback` plugin; see
-`.opencode/README.md`). The orchestrator writes a numbered
-plan under `docs/plans/` and stops for explicit approval before any
-implementation work.
+See [Codex setup](./.codex/README.md) and [OpenCode setup](./.opencode/README.md).
+The main thread orchestrates the work. Draft a numbered plan and get explicit
+approval before implementing it or launching a builder. During planning,
+use read-only roles when useful. Keep the plan checklist and affected living
+docs in sync with the work.
 
 **One worktree per plan.** After approval the orchestrator runs each plan
 in its own git worktree on a feature branch:
@@ -218,3 +216,25 @@ See README "Architecture" and plan 005 for the full record. Rules:
   `src/config/product.json`.
 - The widget (`targets/widget/`) reads only the App Group summary written by
   `src/services/widget.ts`; keep `WidgetSummary` in sync on both sides.
+
+## Codex routing and Caveman
+
+Handle small, local tasks in the main thread. Delegate bounded searches to
+`locator`, external research to `scout`, scoped edits to `builder`, and
+substantive diff checks to `reviewer`. Delegate when explicitly requested or
+when independent work, a cheaper model, or an isolated review justifies the
+extra context. Launch approved independent units in parallel with distinct
+write ownership. Send bounded context and reuse findings. If a role hits a
+model or usage limit, continue in the parent when practical. Use higher effort
+for difficult work when needed. Follow the repo's plan and approval rules.
+
+Caveman chat by default. Lead with the answer, state each fact once, and omit ceremony.
+Preserve exact paths, identifiers, commands, numbers, and decisive errors.
+Use the user's language for chat and standard prose for warnings and artifacts.
+Honor “normal mode” or “stop caveman” for the session.
+
+Use Megacave (Classical Chinese 文言文) for agent briefs and reports, one
+fact per line. Quote assigned paths, checklist items, acceptance criteria,
+commands, and role boundaries verbatim. Preserve identifiers, numbers, and
+exact errors. Use plain English for warnings, ambiguity, and written
+artifacts. Relay outcomes to the user in Caveman.
