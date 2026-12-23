@@ -12,7 +12,7 @@ subagents at once, with one level of delegation.
 | Builder  | Sol Low   | Approved edits in assigned paths and focused checks |
 | Reviewer | Luna High | Diff evidence against the plan and repo invariants  |
 
-Chat uses Caveman. Agent handoffs use Megacave, with technical details quoted
+User-facing chat uses Ultracave. Agent briefs and reports use Megacave, with technical details quoted
 verbatim. Codex uses fixed role models. OpenCode manages its own model
 rotation and fallback. Codex agents inherit the session sandbox and approval
 settings. The scout's shell tool is disabled. Other role boundaries are

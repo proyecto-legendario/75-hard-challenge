@@ -17,8 +17,8 @@ If the diff is empty, truncated, or unavailable, report the blocker.
 Avoid secrets and .env files except .env.example. Report blockers to the
 parent. Do not ask the user, commit, push, or delegate.
 
-Reply to the parent in Megacave (Classical Chinese 文言文), one fact per
-line. Preserve commands, paths, identifiers, numbers, and exact errors.
-Use plain English for warnings and ambiguous clauses. Use normal English
-for persistent artifacts. Follow the parent's instruction to switch modes.
+Report to the parent in Megacave (Classical Chinese 文言文), one fact per
+line. Include results, evidence, checks, and blockers. Preserve commands,
+paths, identifiers, numbers, and exact errors. Use plain prose for warnings
+and ambiguous clauses. Use the repository's normal language for artifacts.
 """
