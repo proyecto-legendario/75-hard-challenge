@@ -6,15 +6,11 @@ described in the README.
 
 ## Not verified in this environment
 
-1. **Simulator only so far.** The Debug build (app plus `HardlineWidget`
-   extension) compiles with Xcode 26.6 and the iOS 26 SDK (Expo SDK 58
-   needs Xcode 26 / Swift 6.2), installs and launches on an iPhone 17 Pro
-   simulator (iOS 26.5) with the mock store, and shows onboarding. Flows
-   past onboarding were not walked through, and no signed device or
-   Release build has been made (needs `APPLE_TEAM_ID`).
-2. **StoreKit purchase flow untested against a real product.** Needs the
-   product in App Store Connect (or a StoreKit configuration file) and a
-   sandbox account. `EXPO_PUBLIC_MOCK_STORE=1` exercises the UI in dev.
+1. **Signed device QA is pending.** Apple processed iOS build 1 (1.0.0).
+   The build is attached to version 1.0 and available to the internal
+   Hardline Team TestFlight group. Record physical iPhone results in plan 035.
+2. **StoreKit purchase and restore await a TestFlight test.** The configured
+   non-consumable has a US$9.99 base price. The mock store exercises the UI in dev.
 3. **HealthKit, notifications, widgets, camera, share sheet** are only
    verifiable on a device or simulator; the pure logic behind each (workout
    matching, reminder planning, widget summary) is unit tested.
@@ -67,11 +63,11 @@ described in the README.
 ## Assumptions made
 
 18. **App name "Hardline" and bundle id `com.legendario.hardline`** are
-    placeholders in `src/config/product.json`. "75 Hard" is a trademark of
+    configured in `src/config/product.json`. "75 Hard" is a trademark of
     its creator; App Review may object to it in the app name or metadata.
     The app name avoids it; the built-in template is named after the
     program it implements. Rename the template if counsel advises.
-19. **Reference price $14.99** (config only; the UI always shows the
+19. **Reference price US$9.99** (config only; the UI always shows the
     StoreKit price).
 20. **Difficulty presets**: Medium = 3 forgiven misses, then a 7-day
     rollback; Soft = 80 % of tasks counts the day, never resets. 75 Medium

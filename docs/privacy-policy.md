@@ -31,4 +31,4 @@ advertising SDKs.
 **Deleting your data:** delete the app. This removes all app data; your
 purchase record may remain in the iOS Keychain until you reset your device.
 
-**Contact:** _add a support email before publishing._
+**Contact:** luisejijmenezrobles@gmail.com

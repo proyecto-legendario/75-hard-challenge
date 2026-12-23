@@ -5,7 +5,7 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plans:** [`018`](./docs/plans/018-siri-daily-check-in.md)
+**Active plans:** [035](./docs/plans/035-web-traffic-and-app-store-release.md) tracks the App Store release and organic website launch. [`018`](./docs/plans/018-siri-daily-check-in.md)
 (Siri daily check-in) has the only open build work; its prototype shipped.
 [`031`](./docs/plans/031-app-store-page.md) (App Store page) adds the
 listing text and product-page images in `store/`.

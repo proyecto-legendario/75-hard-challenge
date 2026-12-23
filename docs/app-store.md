@@ -4,6 +4,15 @@ The listing text and product-page images live in [`store/`](../store/README.md)
 (plan 031): paste-ready fields for en-US and es-MX/es-ES and seven 6.9"
 images per locale rendered from real simulator captures.
 
+## Release evidence
+
+On December 23, 2026, App Store Connect showed app 6849701850 with build 1
+(1.0.0) attached to iOS version 1.0 and available to the internal Hardline
+Team TestFlight group. The submission remains a draft. The public support
+destinations are the English and Spanish homepages at the `#support` anchor.
+See [plan 035](plans/035-web-traffic-and-app-store-release.md) for the remaining
+device, rights, purchase and storefront checks.
+
 ## Apple Developer Program (team ID, cost, publishing)
 
 - **Simulator builds need nothing.** `npx expo run:ios` works without an

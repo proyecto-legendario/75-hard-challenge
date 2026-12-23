@@ -182,13 +182,13 @@ What's New is not shown for a first version; keep it for 1.0.1.
 
 ## URLs and other fields
 
-| Field              | Value                                                                  |
-| ------------------ | ---------------------------------------------------------------------- |
-| Support URL        | `https://hardlinetracker.com/` (FAQ section)                           |
-| Marketing URL      | `https://hardlinetracker.com/` (es: `https://hardlinetracker.com/es/`) |
-| Privacy policy URL | `https://hardlinetracker.com/privacy.html` (es: `/es/privacy.html`)    |
-| Copyright          | `2026 <legal name of the account holder>` (see `docs/app-store.md`)    |
-| Category           | Health & Fitness (primary), Lifestyle (secondary)                      |
+| Field              | Value                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| Support URL        | `https://hardlinetracker.com/#support` (es: `https://hardlinetracker.com/es/#support`) |
+| Marketing URL      | `https://hardlinetracker.com/` (es: `https://hardlinetracker.com/es/`)                 |
+| Privacy policy URL | `https://hardlinetracker.com/privacy.html` (es: `/es/privacy.html`)                    |
+| Copyright          | `2026 Luis Jimenez` (see `docs/app-store.md`)                                          |
+| Category           | Health & Fitness (primary), Lifestyle (secondary)                                      |
 
 ## Images
 
