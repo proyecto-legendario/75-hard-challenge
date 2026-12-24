@@ -74,7 +74,9 @@ HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
 For the temporary TestFlight startup diagnosis build, set
 `EXPO_PUBLIC_STARTUP_DIAGNOSTICS=1` during the iOS bundle/archive step. The app
 then opens `/startup-diagnostics` with startup integrations held back so they
-can be invoked one at a time. Leave this variable unset for ordinary builds.
+can be invoked individually or together. The TestFlight owner completed both
+the individual checks and combined check without a crash. Leave this variable
+unset for ordinary builds.
 
 To change bundle id, app group, name or product id, edit
 **`src/config/product.json`** — both `app.config.ts` and the app read it. The

@@ -127,10 +127,11 @@ directly to `/startup-diagnostics` instead.
 
 TestFlight-only startup isolation screen, included only when
 `EXPO_PUBLIC_STARTUP_DIAGNOSTICS=1` is set at bundle time. It runs one startup
-integration at a time (notifications, Siri inbox listeners, StoreKit, widget,
-or enabled HealthKit) and reports whether the call returned. A native crash
-still closes the app; the owner records which check was running in TestFlight
-feedback.
+integration separately or all together (notification handler, reminders, Siri
+inbox listeners, StoreKit, widget, and enabled HealthKit) and reports whether
+each call returned. The owner completed the individual and combined checks
+without a crash. The original startup crash remains unexplained; if a check
+crashes, the owner records which check was running in TestFlight feedback.
 
 ### Root layout — `src/app/_layout.tsx`
 

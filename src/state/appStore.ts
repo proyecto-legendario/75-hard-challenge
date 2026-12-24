@@ -371,8 +371,9 @@ export const useAppStore = create<AppState>((set, get) => {
 
   /** Widget snapshot + reminder schedule + day bookkeeping. Best effort. */
   const runSideEffects = async () => {
-    const { attempt, evaluation, settings, reminders } = get();
-    if (get().status !== 'ready') return;
+    const snapshot = get();
+    const { attempt, evaluation, settings } = snapshot;
+    if (snapshot.status !== 'ready') return;
     const now = nowMs();
     const todayKey = todayKeyFor(settings, now);
 
@@ -394,9 +395,6 @@ export const useAppStore = create<AppState>((set, get) => {
       return;
     }
 
-    const i18n = createTranslator(resolveLocale(settings));
-    const tasks = attempt?.definition.tasks ?? [];
-    const today = evaluation?.today;
     if (STARTUP_DIAGNOSTICS_ENABLED) return;
     try {
       publishCurrentWidget();
@@ -405,131 +403,152 @@ export const useAppStore = create<AppState>((set, get) => {
     }
 
     try {
-      const active =
-        attempt &&
-        evaluation &&
-        (evaluation.status === 'active' || evaluation.status === 'scheduled');
-      const { level, general, activity } = settings.reminderPreferences;
-      if (!active || level === 'off') {
-        await cancelAllReminders();
-        set({ reminderCoverageThrough: null });
-        return;
-      }
-      const eod = reminders.find((r) => r.kind === 'end_of_day');
-      // Final logical day still to be lived (today counts unless it already passed).
-      const lastDayKey =
-        evaluation.status === 'scheduled'
-          ? addDays(evaluation.startDayKey, evaluation.durationDays - 1)
-          : addDays(
-              evaluation.todayKey,
-              Math.max(0, evaluation.remainingDays - (today?.passed ? 0 : 1)),
-            );
-      const categories = getReminderCategories(attempt.definition);
-      const groupedReminders: NonNullable<ReminderPlanInput['groupedReminders']>[number][] = [];
-      if (level === 'general') {
-        groupedReminders.push({
-          times: general,
-          title: i18n.t('reminder.generalTitle'),
-          body: i18n.t('reminder.generalBody'),
-        });
-      }
-      if (level === 'activity') {
-        for (const category of categories) {
-          const taskIds = reminderCategoryTaskIds(attempt.definition, category);
-          const readingTarget = tasks.find((task) => task.id === 'reading')?.target;
-          const remainingExercise = taskIds.filter((id) => !today?.taskDone[id]);
-          const copy = {
-            water: i18n.t('reminder.waterBody'),
-            exercise: i18n.t('reminder.exerciseBody'),
-            diet: i18n.t('reminder.foodBody'),
-            reading: readingTarget
-              ? i18n.t('reminder.readingBody', { pages: readingTarget })
-              : i18n.t('reminder.readingGenericBody'),
-            photo: i18n.t('reminder.photoBody'),
-          };
-          const title = {
-            water: i18n.t('reminders.water'),
-            exercise: i18n.t('reminders.exercise'),
-            diet: i18n.t('reminders.food'),
-            reading: i18n.t('reminders.reading'),
-            photo: i18n.t('reminders.photo'),
-          };
-          groupedReminders.push({
-            times: activity[category],
-            title: title[category],
-            body: copy[category],
-            taskIds,
-            todayBody:
-              category === 'exercise' &&
-              remainingExercise.length === 1 &&
-              remainingExercise[0] === 'workout-outdoor'
-                ? i18n.t('reminder.outdoorBody')
-                : undefined,
-          });
-        }
-        if (categories.length === 0) {
-          for (const reminder of reminders) {
-            if (!reminder.enabled || reminder.kind !== 'task' || !reminder.taskId || !reminder.time)
-              continue;
-            const task = tasks.find((candidate) => candidate.id === reminder.taskId);
-            if (!task) continue;
-            const title = i18n.localize(task.title);
-            groupedReminders.push({
-              times: [reminder.time],
-              title,
-              body: i18n.t('reminder.taskBody', { task: title }),
-              taskIds: [task.id],
-            });
-          }
-        }
-      }
-      const plan = planReminders({
-        now: new Date(now),
-        dayEndMinutes: settings.dayEndMinutes,
-        todayKey,
-        firstDayKey: attempt.startDayKey,
-        lastDayKey,
-        tasks: [
-          ...tasks.map((t) => ({ id: t.id, title: i18n.localize(t.title) })),
-          {
-            id: CHECKIN_REMINDER_ID,
-            title: i18n.t('reminder.checkinTitle'),
-            body: i18n.t('reminder.checkinBody'),
-          },
-        ],
-        todayDone: today?.taskDone ?? {},
-        todayRemaining: today ? today.requiredCount - today.completedRequired : tasks.length,
-        groupedReminders,
-        combinedTitle: i18n.t('reminder.combinedTitle'),
-        taskReminders: reminders
-          .filter((r) => level === 'basic' && r.kind === 'task' && r.time)
-          .map((r) => ({
-            taskId: r.taskId ?? CHECKIN_REMINDER_ID,
-            time: r.time!,
-            enabled: r.enabled,
-          })),
-        endOfDay: {
-          enabled: level === 'basic' && (eod?.enabled ?? false),
-          leadMinutes: eod?.leadMinutes ?? APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
-        },
-        horizonDays: APP_CONFIG.notifications.horizonDays,
-        maxPending: APP_CONFIG.notifications.maxPending,
-        formatDayEnd: i18n.formatMinutes(settings.dayEndMinutes),
-        text: {
-          taskTitle: (title) => title,
-          taskBody: (title) => i18n.t('reminder.taskBody', { task: title }),
-          endOfDayTitle: i18n.t('reminder.eodTitle'),
-          endOfDayBodyToday: (remaining, at) =>
-            i18n.tp('reminder.eodBodyToday', remaining, { time: at }),
-          endOfDayBodyFuture: (at) => i18n.t('reminder.eodBodyFuture', { time: at }),
-        },
-      });
-      const applied = await applyReminderPlan(plan);
-      set({ reminderCoverageThrough: applied ? (plan.at(-1)?.date ?? null) : null });
+      await reconcileReminders(snapshot, now, todayKey);
     } catch (e) {
       console.warn('Reminder scheduling failed', e);
     }
   };
+
+  const reconcileReminders = async (
+    { attempt, evaluation, settings, reminders }: AppState,
+    now: number,
+    todayKey: DayKey,
+  ) => {
+    const i18n = createTranslator(resolveLocale(settings));
+    const tasks = attempt?.definition.tasks ?? [];
+    const today = evaluation?.today;
+
+    const active =
+      attempt &&
+      evaluation &&
+      (evaluation.status === 'active' || evaluation.status === 'scheduled');
+    const { level, general, activity } = settings.reminderPreferences;
+    if (!active || level === 'off') {
+      await cancelAllReminders();
+      set({ reminderCoverageThrough: null });
+      return;
+    }
+    const eod = reminders.find((r) => r.kind === 'end_of_day');
+    // Final logical day still to be lived (today counts unless it already passed).
+    const lastDayKey =
+      evaluation.status === 'scheduled'
+        ? addDays(evaluation.startDayKey, evaluation.durationDays - 1)
+        : addDays(
+            evaluation.todayKey,
+            Math.max(0, evaluation.remainingDays - (today?.passed ? 0 : 1)),
+          );
+    const categories = getReminderCategories(attempt.definition);
+    const groupedReminders: NonNullable<ReminderPlanInput['groupedReminders']>[number][] = [];
+    if (level === 'general') {
+      groupedReminders.push({
+        times: general,
+        title: i18n.t('reminder.generalTitle'),
+        body: i18n.t('reminder.generalBody'),
+      });
+    }
+    if (level === 'activity') {
+      for (const category of categories) {
+        const taskIds = reminderCategoryTaskIds(attempt.definition, category);
+        const readingTarget = tasks.find((task) => task.id === 'reading')?.target;
+        const remainingExercise = taskIds.filter((id) => !today?.taskDone[id]);
+        const copy = {
+          water: i18n.t('reminder.waterBody'),
+          exercise: i18n.t('reminder.exerciseBody'),
+          diet: i18n.t('reminder.foodBody'),
+          reading: readingTarget
+            ? i18n.t('reminder.readingBody', { pages: readingTarget })
+            : i18n.t('reminder.readingGenericBody'),
+          photo: i18n.t('reminder.photoBody'),
+        };
+        const title = {
+          water: i18n.t('reminders.water'),
+          exercise: i18n.t('reminders.exercise'),
+          diet: i18n.t('reminders.food'),
+          reading: i18n.t('reminders.reading'),
+          photo: i18n.t('reminders.photo'),
+        };
+        groupedReminders.push({
+          times: activity[category],
+          title: title[category],
+          body: copy[category],
+          taskIds,
+          todayBody:
+            category === 'exercise' &&
+            remainingExercise.length === 1 &&
+            remainingExercise[0] === 'workout-outdoor'
+              ? i18n.t('reminder.outdoorBody')
+              : undefined,
+        });
+      }
+      if (categories.length === 0) {
+        for (const reminder of reminders) {
+          if (!reminder.enabled || reminder.kind !== 'task' || !reminder.taskId || !reminder.time)
+            continue;
+          const task = tasks.find((candidate) => candidate.id === reminder.taskId);
+          if (!task) continue;
+          const title = i18n.localize(task.title);
+          groupedReminders.push({
+            times: [reminder.time],
+            title,
+            body: i18n.t('reminder.taskBody', { task: title }),
+            taskIds: [task.id],
+          });
+        }
+      }
+    }
+    const plan = planReminders({
+      now: new Date(now),
+      dayEndMinutes: settings.dayEndMinutes,
+      todayKey,
+      firstDayKey: attempt.startDayKey,
+      lastDayKey,
+      tasks: [
+        ...tasks.map((t) => ({ id: t.id, title: i18n.localize(t.title) })),
+        {
+          id: CHECKIN_REMINDER_ID,
+          title: i18n.t('reminder.checkinTitle'),
+          body: i18n.t('reminder.checkinBody'),
+        },
+      ],
+      todayDone: today?.taskDone ?? {},
+      todayRemaining: today ? today.requiredCount - today.completedRequired : tasks.length,
+      groupedReminders,
+      combinedTitle: i18n.t('reminder.combinedTitle'),
+      taskReminders: reminders
+        .filter((r) => level === 'basic' && r.kind === 'task' && r.time)
+        .map((r) => ({
+          taskId: r.taskId ?? CHECKIN_REMINDER_ID,
+          time: r.time!,
+          enabled: r.enabled,
+        })),
+      endOfDay: {
+        enabled: level === 'basic' && (eod?.enabled ?? false),
+        leadMinutes: eod?.leadMinutes ?? APP_CONFIG.notifications.defaultEndOfDayLeadMinutes,
+      },
+      horizonDays: APP_CONFIG.notifications.horizonDays,
+      maxPending: APP_CONFIG.notifications.maxPending,
+      formatDayEnd: i18n.formatMinutes(settings.dayEndMinutes),
+      text: {
+        taskTitle: (title) => title,
+        taskBody: (title) => i18n.t('reminder.taskBody', { task: title }),
+        endOfDayTitle: i18n.t('reminder.eodTitle'),
+        endOfDayBodyToday: (remaining, at) =>
+          i18n.tp('reminder.eodBodyToday', remaining, { time: at }),
+        endOfDayBodyFuture: (at) => i18n.t('reminder.eodBodyFuture', { time: at }),
+      },
+    });
+    const applied = await applyReminderPlan(plan);
+    set({ reminderCoverageThrough: applied ? (plan.at(-1)?.date ?? null) : null });
+  };
+
+  if (STARTUP_DIAGNOSTICS_ENABLED) {
+    registerStartupIntegration('reminders', async () => {
+      const snapshot = get();
+      if (snapshot.status !== 'ready') throw new Error('App data is not ready');
+      const now = nowMs();
+      await reconcileReminders(snapshot, now, todayKeyFor(snapshot.settings, now));
+    });
+  }
 
   /** Shared guard for anything that records new check-in data. */
   const canWriteDay = (dayKey: DayKey): boolean => {

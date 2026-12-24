@@ -614,10 +614,13 @@ export const en = {
   'startupDiagnostics.instructions':
     'Run one check at a time. If Hardline closes, reopen it and report the name of the check you tapped.',
   'startupDiagnostics.notifications': 'Notifications',
+  'startupDiagnostics.reminders': 'Reminder scheduling',
   'startupDiagnostics.siri': 'Siri shortcuts',
   'startupDiagnostics.storekit': 'StoreKit',
   'startupDiagnostics.widget': 'Widget',
   'startupDiagnostics.healthkit': 'Apple Health (if enabled)',
+  'startupDiagnostics.all': 'Run all together',
+  'startupDiagnostics.combined': 'Combined check',
   'startupDiagnostics.running': 'Running {name}…',
   'startupDiagnostics.completed': '{name} finished. Hardline is still open.',
   'startupDiagnostics.error': '{name} returned an error.',

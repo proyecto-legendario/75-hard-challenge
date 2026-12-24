@@ -596,10 +596,13 @@ export const es: Record<MessageKey, string> = {
   'startupDiagnostics.instructions':
     'Haz una prueba a la vez. Si Hardline se cierra, vuelve a abrirla e indica el nombre de la prueba que tocaste.',
   'startupDiagnostics.notifications': 'Notificaciones',
+  'startupDiagnostics.reminders': 'Programación de recordatorios',
   'startupDiagnostics.siri': 'Atajos de Siri',
   'startupDiagnostics.storekit': 'StoreKit',
   'startupDiagnostics.widget': 'Widget',
   'startupDiagnostics.healthkit': 'Salud de Apple (si está activada)',
+  'startupDiagnostics.all': 'Ejecutar todas a la vez',
+  'startupDiagnostics.combined': 'Prueba conjunta',
   'startupDiagnostics.running': 'Probando {name}…',
   'startupDiagnostics.completed': '{name} terminó. Hardline sigue abierta.',
   'startupDiagnostics.error': '{name} devolvió un error.',

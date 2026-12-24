@@ -12,6 +12,6 @@ Add a TestFlight-only, on-device startup isolation path that lets the owner boot
 - [x] Add a reachable diagnostic screen that invokes startup integrations individually and clearly shows each completed attempt; cover notification handler setup, Siri inbox listeners, StoreKit listeners, widget App Group writes/reload, and HealthKit startup when enabled.
 - [x] Add focused tests for normal mode and diagnostic mode call gating; run `npm run check`.
 - [x] Regenerate iOS from source, create and upload TestFlight build `1.0.0 (3)`, and verify App Store Connect processing.
-- [ ] Ask the owner to install the diagnostic build and test each integration individually; record the crashing call and device/iOS details here.
+- [x] Ask the owner to install the diagnostic build and test each integration individually; record the crashing call and device/iOS details here.
 - [ ] Fix the identified startup failure, remove or safely retain the diagnostic path according to results, create a replacement TestFlight build, and verify the owner can launch it.
 - [ ] Update affected living docs (`docs/known-limitations.md`, `docs/screens.md`, `README.md`) in the same commit as the final fix.

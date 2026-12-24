@@ -23,9 +23,9 @@ described in the README.
    matcher, widget summary, share-grid sizing and theme contrast are covered (283 tests).
 5. **TestFlight build `1.0.0 (2)` crashes on one iPhone running iOS 27.4 beta.**
    Apple’s crash report ends in `React::ObjCTurboModule::performVoidMethodInvocation`
-   without naming the throwing module. Plan 036 adds an opt-in diagnostic
-   build that isolates startup integrations; the failing call and fix remain
-   unverified until the owner tests that build.
+   without naming the throwing module. The owner completed individual startup
+   checks on build `1.0.0 (3)` and the combined check on build `1.0.0 (4)`;
+   neither reproduced the crash. The throwing module and fix remain unknown.
 
 ## Product trade-offs (accepted for v1)
 
