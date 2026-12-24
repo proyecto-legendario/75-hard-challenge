@@ -5,8 +5,12 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plans:** [`018`](./docs/plans/018-siri-daily-check-in.md)
-(Siri daily check-in) has the only open build work; its prototype shipped.
+**Active plans:** [`037`](./docs/plans/037-testflight-release-candidate.md)
+(normal-launch TestFlight candidate `1.0.1 (5)`) is `VALID` and awaits the
+owner's device startup checks. It follows [`036`](./docs/plans/036-startup-crash-diagnosis.md):
+the individual and combined diagnostic checks passed, but the original
+startup crash is still unexplained. [`018`](./docs/plans/018-siri-daily-check-in.md)
+(Siri daily check-in) has open build work; its prototype shipped.
 [`031`](./docs/plans/031-app-store-page.md) (App Store page) adds the
 listing text and product-page images in `store/`.
 [`028`](./docs/plans/028-ember-app-design.md) (Ember app design),

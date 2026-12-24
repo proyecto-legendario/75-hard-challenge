@@ -25,7 +25,10 @@ described in the README.
    Apple’s crash report ends in `React::ObjCTurboModule::performVoidMethodInvocation`
    without naming the throwing module. The owner completed individual startup
    checks on build `1.0.0 (3)` and the combined check on build `1.0.0 (4)`;
-   neither reproduced the crash. The throwing module and fix remain unknown.
+   neither reproduced the crash because diagnostic mode holds automatic
+   startup integrations back. Normal-launch candidate `1.0.1 (5)` is now in
+   TestFlight for the same device; the throwing module and fix remain unknown
+   until that path is verified.
 
 ## Product trade-offs (accepted for v1)
 

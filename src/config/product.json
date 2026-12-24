@@ -4,7 +4,7 @@
   "scheme": "hardline",
   "bundleIdentifier": "com.legendario.hardline",
   "appGroup": "group.com.legendario.hardline",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entitlement": {
     "keychainService": "com.legendario.hardline.entitlement"
   },

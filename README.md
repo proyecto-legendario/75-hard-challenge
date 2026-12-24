@@ -78,6 +78,9 @@ can be invoked individually or together. The TestFlight owner completed both
 the individual checks and combined check without a crash. Leave this variable
 unset for ordinary builds.
 
+Plan 037 uploaded TestFlight candidate `1.0.1 (5)` with this variable unset so
+the normal automatic startup path can be checked on the owner's iPhone.
+
 To change bundle id, app group, name or product id, edit
 **`src/config/product.json`** — both `app.config.ts` and the app read it. The
 widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
