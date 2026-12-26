@@ -250,95 +250,6 @@
         box-shadow: 0 40px 80px -36px rgb(17 17 17 / 0.55);
       }
 
-      /* ── Why (ledger) ─────────────────────────────────── */
-      .ledger {
-        position: relative;
-        z-index: 2;
-        margin-top: 110px;
-        width: 1120px;
-        background: var(--night-surface);
-        border: 2px solid var(--night-line);
-        border-radius: 56px;
-        padding: 24px 72px;
-      }
-      .ledger li {
-        list-style: none;
-        display: grid;
-        gap: 14px;
-        padding: 48px 0;
-        border-bottom: 2px dashed var(--night-line);
-      }
-      .ledger li:last-child {
-        border-bottom: 0;
-      }
-      .ledger b {
-        font-size: 60px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-      }
-      .ledger span {
-        font-size: 42px;
-        line-height: 1.3;
-        color: var(--night-soft);
-      }
-      .ledger i {
-        font-style: normal;
-        font-family: var(--mono);
-        font-size: 30px;
-        letter-spacing: 0.06em;
-        color: var(--night-accent);
-        text-transform: uppercase;
-      }
-      .marks {
-        position: relative;
-        z-index: 2;
-        margin-top: 96px;
-        display: grid;
-        grid-template-columns: repeat(15, 52px);
-        gap: 18px 16px;
-      }
-      .marks i {
-        height: 86px;
-        border-radius: 10px;
-        background: var(--night-raised);
-        transform: skewX(-14deg);
-      }
-      .marks i.c {
-        background: var(--night-accent);
-      }
-      .marks i.t {
-        background: transparent;
-        box-shadow: inset 0 0 0 6px var(--night-ink);
-      }
-      .brand {
-        position: relative;
-        z-index: 2;
-        margin-top: 110px;
-        display: flex;
-        align-items: center;
-        gap: 36px;
-      }
-      .brand img {
-        width: 168px;
-        height: 168px;
-        border-radius: 38px;
-        box-shadow: 0 0 0 2px var(--night-line);
-      }
-      .brand b {
-        font-size: 76px;
-        font-weight: 700;
-        letter-spacing: -0.04em;
-      }
-      .brand span {
-        display: block;
-        margin-top: 6px;
-        font-family: var(--mono);
-        font-size: 30px;
-        letter-spacing: 0.06em;
-        color: var(--night-muted);
-        text-transform: uppercase;
-      }
-
       /* ── Contact sheet ────────────────────────────────── */
       body.sheet {
         display: flex;
@@ -389,19 +300,9 @@
             sub: 'Anywhere from 21:00 to 06:00. Streaks, reminders and widgets follow it.',
           },
           s7: {
-            eyebrow: 'Why Hardline',
-            h: 'Private. Free.<br><em>Honest about<br>the rules.</em>',
-            rows: [
-              ['100% on your iPhone', 'No account, no server, no analytics.', 'Data not collected'],
-              ['Free, for real', 'Every tracking feature. No trial, no countdown.', 'Free forever'],
-              [
-                'One payment, optional',
-                'Share your progress grid. Not a subscription.',
-                'One-time',
-              ],
-              ['No shame', 'Missing a day erases nothing. Your history stays.', 'Archived'],
-            ],
-            tag: 'English · Español',
+            eyebrow: '<b>#07</b> · Share your progress',
+            h: 'Day 1.<br><em>Worth sharing.</em>',
+            sub: 'Share a milestone, a photo or your progress grid. You choose who sees it.',
           },
         },
         es: {
@@ -436,19 +337,9 @@
             sub: 'Entre las 21:00 y las 06:00. Rachas, recordatorios y widgets lo siguen.',
           },
           s7: {
-            eyebrow: 'Por qué Hardline',
-            h: 'Privado. Gratis.<br><em>Fiel a las reglas.</em>',
-            rows: [
-              ['100 % en tu iPhone', 'Sin cuenta, sin servidor, sin analíticas.', 'Sin datos'],
-              [
-                'Gratis, de verdad',
-                'Todas las funciones de registro. Sin prueba.',
-                'Gratis siempre',
-              ],
-              ['Un pago, opcional', 'Comparte tu cuadrícula. No es suscripción.', 'Pago único'],
-              ['Sin culpa', 'Fallar un día no borra nada. Tu historia queda.', 'Archivado'],
-            ],
-            tag: 'Español · English',
+            eyebrow: '<b>#07</b> · Comparte tu progreso',
+            h: 'El primer día<br><em>también cuenta.</em>',
+            sub: 'Comparte un logro, una foto o tu cuadrícula. Tú eliges con quién.',
           },
         },
       };
@@ -461,7 +352,7 @@
         4: { tone: 'night', capture: 'today-dark', lines: 2 },
         5: { tone: '', art: 'widgets' },
         6: { tone: '', capture: 'dayend-light' },
-        7: { tone: 'night', art: 'why' },
+        7: { tone: 'night', capture: 'milestone' },
       };
 
       const esc = (s) => s; // copy above is trusted, authored here
@@ -503,14 +394,6 @@
       <div class="widget-row">${w('small', 'light', 1.02)}${w('small', 'dark', 1.02)}</div>
       ${w('medium', 'dark', 1.02)}
     </div>`;
-        } else if (def.art === 'why') {
-          const marks = Array.from(
-            { length: 75 },
-            (_, i) => `<i class="${i < 20 ? 'c' : i === 20 ? 't' : ''}"></i>`,
-          ).join('');
-          art = `<ul class="ledger">${c.rows.map(([b, s, tag]) => `<li><i>// ${tag}</i><b>${b}</b><span>${s}</span></li>`).join('')}</ul>
-      <div class="marks">${marks}</div>
-      <div class="brand"><img src="../../assets/ember-icon-oscuro.png" alt=""><div><b>Hardline</b><span>${c.tag}</span></div></div>`;
         }
         return `<section class="slide ${def.tone}">
     <div class="copy">
@@ -527,7 +410,7 @@
       document.documentElement.lang = lang;
       if (q.has('sheet')) {
         document.body.classList.add('sheet');
-        const names = ['today', 'progress', 'levels', 'checklist', 'widgets', 'day-end', 'why'];
+        const names = ['today', 'progress', 'levels', 'checklist', 'widgets', 'day-end', 'share'];
         const dir = lang === 'es' ? 'es-MX' : 'en-US';
         document.body.innerHTML = names
           .map((nm, i) => `<img src="out/${dir}/0${i + 1}-${nm}.png" alt="">`)

@@ -1,14 +1,15 @@
 # App Store page
 
-Everything the App Store product page needs from this repo except the build:
-listing text and product-page images, in English and Spanish. Plan:
-[`031`](../docs/plans/031-app-store-page.md). Setup, privacy label, IAP and
+App Store product page materials and checks for a signed iPhone release, including
+listing text and product-page images in English and Spanish. Plan:
+[`031`](../docs/plans/031-app-store-page.md). Setup, privacy label and
 review notes: [`docs/app-store.md`](../docs/app-store.md).
 
 | Path                        | Holds                                                                     |
 | --------------------------- | ------------------------------------------------------------------------- |
 | `listing.md`                | Name, subtitle, keywords, promotional text, description, What's New, URLs |
 | `check-listing.mjs`         | Checks `listing.md` against App Store Connect limits                      |
+| `check-ipa.py`              | Checks the exported app and widget before a TestFlight upload             |
 | `screenshots/slides.html`   | The seven image templates (copy for both locales lives here)              |
 | `screenshots/render.mjs`    | Renders the images with headless Chrome and verifies them                 |
 | `screenshots/captures/`     | Simulator captures used inside the rendered iPhone                        |
@@ -19,6 +20,17 @@ node store/check-listing.mjs          # character / byte limits
 node store/screenshots/render.mjs     # all images (or: render.mjs es 3)
 open "store/screenshots/slides.html?lang=en&sheet=1"   # contact sheet
 ```
+
+## Checking a signed build
+
+On macOS, run `python3 store/check-ipa.py /path/to/Hardline.ipa 7` with the
+expected build number. The script verifies both signatures, profiles, IDs,
+App Groups, privacy manifests, four App Intents, localized shortcuts, the
+widget URL scheme, device packaging and the absence of the former purchase identifier.
+It also rejects embedded StoreKit test configurations and XCTest bundles.
+Confirm the release flags separately, then compare the export with the
+processed build in App Store Connect. See the
+[release record](../docs/release-readiness.md) for the remaining checks.
 
 ## Uploading
 
@@ -50,7 +62,11 @@ Captures are real screens of the app so the images stay true to it (Guideline
 6. Spanish: set the simulator to `es-MX`
    (`xcrun simctl spawn <udid> defaults write -g AppleLanguages -array es-MX es`,
    relaunch), reset data in Developer tools and repeat steps 4–5.
-7. Save as `captures/<en|es>-<name>.png` (`xcrun simctl io <udid> screenshot`)
+7. Capture `milestone` on a fresh Day 1 with a single task checked. Open
+   `hardline://share?kind=milestone&day=1` in the localized app and wait for
+   the Share button. Slide 7 uses build 7 on iPhone 17 at 1206 × 2622.
+   The template scales this screen to the same frame as the other slides.
+8. Save as `captures/<en|es>-<name>.png` (`xcrun simctl io <udid> screenshot`)
    and re-render.
 
 The Today line extensions in slides 1 and 4 continue the in-app header lines

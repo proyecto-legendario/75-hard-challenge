@@ -3,6 +3,11 @@
 You are a senior mobile engineer and product designer. Build a production-quality
 iPhone app from scratch in one pass. Make no mistakes.
 
+> **Current scope (D15).** The owner has replaced the original trial and
+> purchase requirements below. All features, including grid export, are
+> free. No commerce SDK, purchase state, restore flow or trial is required.
+> The original brief is retained for context. See [the current decision](docs/decisions.md#d15--all-features-free-including-sharing-2026-12-25).
+
 ## Product
 A tracker for the 75 Hard challenge and custom challenges like it. The 75 Hard
 rules: for 75 consecutive days, complete two 45-minute workouts (one outdoors),

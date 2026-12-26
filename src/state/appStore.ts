@@ -37,13 +37,6 @@ import type {
   TaskDefinition,
   TaskLog,
 } from '@/engine/types';
-import {
-  evaluateEntitlement,
-  type EntitlementSnapshot,
-  type EntitlementState,
-} from '@/entitlement/machine';
-import type { ProductInfo, PurchaseOutcome } from '@/entitlement/providers/types';
-import { entitlementService } from '@/entitlement/service';
 import { createTranslator, deviceLocale, type Locale } from '@/i18n';
 import { nowMs, setDevTimeOffset } from '@/services/clock';
 import { hapticCelebrate, hapticSuccess, hapticTap, setHapticsEnabled } from '@/services/haptics';
@@ -106,10 +99,6 @@ interface AppState {
   reminderCoverageThrough: Date | null;
   evaluation: AttemptEvaluation | null;
   now: number;
-  entitlementSnapshot: EntitlementSnapshot;
-  entitlement: EntitlementState;
-  product: ProductInfo | null;
-  productStatus: 'idle' | 'loading' | 'ready' | 'unavailable';
   healthSyncing: boolean;
 
   boot(): Promise<void>;
@@ -177,9 +166,6 @@ interface AppState {
   saveExercise(input: ExerciseInput & { id?: string }): Promise<void>;
   removeExercise(id: string): Promise<void>;
   syncHealth(fullHistory?: boolean): Promise<void>;
-  loadProduct(): Promise<void>;
-  purchase(): Promise<PurchaseOutcome>;
-  restorePurchases(): Promise<boolean>;
   devSetTimeOffset(ms: number): Promise<void>;
   devResetAll(): Promise<void>;
   devSeedDemo(): Promise<void>;
@@ -278,11 +264,10 @@ export const useAppStore = create<AppState>((set, get) => {
 
   /** Pure-ish derivation from current state + clock; schedules side effects. */
   const recompute = () => {
-    const { attempt, logs, settings, entitlementSnapshot } = get();
+    const { attempt, logs, settings } = get();
     const now = nowMs();
     const evaluation = computeEvaluation(attempt, logs, settings, now);
-    const entitlement = evaluateEntitlement(entitlementSnapshot);
-    set({ evaluation, entitlement, now });
+    set({ evaluation, now });
     scheduleSideEffects();
   };
 
@@ -350,21 +335,7 @@ export const useAppStore = create<AppState>((set, get) => {
     );
   };
 
-  const initializeStoreKit = async () => {
-    const purchased = get().entitlementSnapshot.purchased;
-    const onOwned = () => {
-      void entitlementService.markPurchased().then((entitlementSnapshot) => {
-        set({ entitlementSnapshot });
-        recompute();
-      });
-    };
-    await entitlementService.provider.init(onOwned);
-    // Pick up an existing purchase without a prompt on a new device.
-    if (!purchased && (await entitlementService.provider.isOwned())) onOwned();
-  };
-
   if (STARTUP_DIAGNOSTICS_ENABLED) {
-    registerStartupIntegration('storekit', initializeStoreKit);
     registerStartupIntegration('healthkit', () => get().syncHealth());
     registerStartupIntegration('widget', publishCurrentWidget);
   }
@@ -627,10 +598,6 @@ export const useAppStore = create<AppState>((set, get) => {
     reminderCoverageThrough: null,
     evaluation: null,
     now: Date.now(),
-    entitlementSnapshot: { purchased: false },
-    entitlement: { kind: 'free' },
-    product: null,
-    productStatus: 'idle',
     healthSyncing: false,
 
     async boot() {
@@ -642,13 +609,11 @@ export const useAppStore = create<AppState>((set, get) => {
         const settings = parseSettings(await repos.settings.getAll());
         setDevTimeOffset(settings.devTimeOffsetMs);
         setHapticsEnabled(settings.hapticsEnabled);
-        const entitlementSnapshot = await entitlementService.load();
-        set({ settings, entitlementSnapshot });
+        set({ settings });
         await reload();
         set({ status: 'ready' });
         recompute();
         if (!STARTUP_DIAGNOSTICS_ENABLED) {
-          void initializeStoreKit().catch(() => {});
           void get().syncHealth();
         }
       } catch (e) {
@@ -1205,43 +1170,6 @@ export const useAppStore = create<AppState>((set, get) => {
         console.warn('Health sync failed', e);
       } finally {
         set({ healthSyncing: false });
-      }
-    },
-
-    async loadProduct() {
-      if (get().productStatus === 'loading') return;
-      set({ productStatus: 'loading' });
-      try {
-        const product = await entitlementService.provider.getProduct();
-        set({ product, productStatus: product ? 'ready' : 'unavailable' });
-      } catch {
-        set({ productStatus: 'unavailable' });
-      }
-    },
-
-    async purchase() {
-      try {
-        const outcome = await entitlementService.provider.purchase();
-        if (outcome.kind === 'purchased') {
-          set({ entitlementSnapshot: await entitlementService.markPurchased() });
-          recompute();
-        }
-        return outcome;
-      } catch (e) {
-        return { kind: 'error', message: e instanceof Error ? e.message : String(e) };
-      }
-    },
-
-    async restorePurchases() {
-      try {
-        const owned = await entitlementService.provider.restore();
-        if (owned) {
-          set({ entitlementSnapshot: await entitlementService.markPurchased() });
-          recompute();
-        }
-        return owned;
-      } catch {
-        return false;
       }
     },
 

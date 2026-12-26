@@ -1,6 +1,6 @@
 ---
 plan: 037-testflight-release-candidate
-status: in-progress
+status: done
 ---
 
 # 037 — TestFlight release candidate 1.0.1
@@ -22,5 +22,5 @@ until the owner confirms normal startup on the affected iPhone.
 - [x] Regenerate iOS, archive/export signed `1.0.1 (5)` with diagnostics unset,
       and verify version, build number, and signing entitlements in the IPA.
 - [x] Upload to App Store Connect and confirm build `5` is `VALID` in TestFlight.
-- [ ] Owner installs build `1.0.1 (5)` and confirms upgrade cold launch,
+- [x] Owner installs build `1.0.1 (5)` and confirms upgrade cold launch,
       force-quit/relaunch, and launch after device restart on the affected iPhone.

@@ -4,7 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { ErrorState, LoadingState } from '@/components';
+import { ErrorState, IconButton, LoadingState } from '@/components';
+import { closeModal } from '@/features/closeModal';
 import { DailyCheckInInbox } from '@/features/DailyCheckInInbox';
 import { OpenFormInbox } from '@/features/OpenFormInbox';
 import { I18nProvider, useI18n } from '@/i18n';
@@ -49,6 +50,10 @@ function AppStack() {
     contentStyle: { backgroundColor: theme.colors.background },
   };
   const modal = { presentation: 'modal' as const, headerShown: true };
+  const dismissibleModal = {
+    ...modal,
+    headerRight: () => <IconButton icon="xmark" label={t('common.close')} onPress={closeModal} />,
+  };
 
   return (
     <>
@@ -57,7 +62,6 @@ function AppStack() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('tabs.today') }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="paywall" options={{ ...modal, title: '' }} />
         <Stack.Screen name="restart" options={{ ...modal, title: '' }} />
         <Stack.Screen
           name="check-in"
@@ -65,8 +69,8 @@ function AppStack() {
         />
         <Stack.Screen name="note" options={{ ...modal, title: t('note.title') }} />
         <Stack.Screen name="exercise/add" options={{ ...modal, title: t('exercise.widgetAdd') }} />
-        <Stack.Screen name="reading/add" options={{ ...modal, title: t('reading.widgetAdd') }} />
-        <Stack.Screen name="share" options={{ ...modal, title: t('share.title') }} />
+        <Stack.Screen name="reading/add" options={{ ...dismissibleModal, title: '' }} />
+        <Stack.Screen name="share" options={{ ...dismissibleModal, title: t('share.title') }} />
         <Stack.Screen name="day/[dayKey]" options={{ title: '' }} />
         <Stack.Screen name="photos/[id]" options={{ title: '' }} />
         <Stack.Screen name="photos/compare" options={{ title: t('compare.title') }} />

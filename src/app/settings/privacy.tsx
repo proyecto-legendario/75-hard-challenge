@@ -1,20 +1,15 @@
-import { View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 
-import { Card, Screen, Section, Text } from '@/components';
+import { Button, Card, Screen, Text } from '@/components';
+import { APP_CONFIG } from '@/config/app';
 import { useI18n, type MessageKey } from '@/i18n';
 import { useTheme } from '@/theme';
 
-const POINTS: MessageKey[] = [
-  'privacy.p1',
-  'privacy.p2',
-  'privacy.p3',
-  'privacy.p4',
-  'privacy.p5',
-  'privacy.p6',
-];
+const POINTS: MessageKey[] = ['privacy.p1', 'privacy.p2', 'privacy.p3', 'privacy.p4', 'privacy.p6'];
 
 export default function Privacy() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const policyUrl = APP_CONFIG.privacyPolicy[locale];
   const theme = useTheme();
   return (
     <Screen>
@@ -28,13 +23,14 @@ export default function Privacy() {
           ))}
         </View>
       </Card>
-      <Section title={t('privacy.termsTitle')}>
-        <Card>
-          <Text variant="callout" color="textMuted">
-            {t('privacy.terms')}
-          </Text>
-        </Card>
-      </Section>
+      <Button
+        label={t('privacy.openPolicy')}
+        variant="secondary"
+        onPress={() => {
+          void Linking.openURL(policyUrl).catch(() => Alert.alert(t('privacy.title'), policyUrl));
+        }}
+        block
+      />
     </Screen>
   );
 }

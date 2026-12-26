@@ -20,7 +20,8 @@ Append-only log. A superseded decision stays with its number and a
 | D11 | custom day end                       | active            | 2026-11-28 |
 | D12 | one-time purchase after in-app trial | superseded-by-D13 | 2026-11-28 |
 | D13 | free core, paid sharing              | superseded-by-D14 | 2026-12-05 |
-| D14 | free core, grid-share-only unlock    | active            | 2026-12-08 |
+| D14 | free core, grid-share-only unlock    | superseded-by-D15 | 2026-12-08 |
+| D15 | all features free, including sharing | active            | 2026-12-25 |
 
 ## Format
 
@@ -151,7 +152,7 @@ challenges only; history, photos and progress stay readable forever.
 
 ## D13 — free core, paid sharing (2026-12-05)
 
-Status: active
+Status: superseded-by-D14
 
 The app is free forever; no trial. One non-consumable lifetime unlock
 gates sharing — progress-photo, milestone and grid cards to social media —
@@ -173,7 +174,7 @@ local design, not a shared backend.
 
 ## D14 — free core, grid-share-only unlock (2026-12-08)
 
-Status: active
+Status: superseded-by-D15
 
 The app is free forever; no trial (as in D13). One non-consumable
 lifetime unlock gates **only sharing the progress grid to social
@@ -185,3 +186,18 @@ survives from D12/D13: everything locked goes only through
 `isUnlocked()`. Duo challenges, when a later plan ships them, join the
 same unlock. Owner decision taken 2026-12-08, approving plan 013
 (which supersedes proposed plan 008). Supersedes D13.
+
+## D15 — all features free, including sharing (2026-12-25)
+
+Status: active
+
+Hardline has one free version. The owner chose to distribute it without
+payments or payout setup. This supersedes D14 and the commerce portion of
+D08. The app no longer needs StoreKit, a purchase flag, a trial clock or a
+restore path. A previous TestFlight install may leave an unused Keychain
+item. The app neither reads nor changes it.
+
+Every grid layout, background and export option is available from the
+first eligible attempt. Milestones still depend on progress. Screen capture
+protection still covers the grid composer on iPhone. Users choose when and
+where to share via the iOS share sheet. See [plan 039](plans/039-free-app-store-release.md).

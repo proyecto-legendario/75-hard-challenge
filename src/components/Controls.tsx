@@ -306,7 +306,7 @@ export function Stat({
   );
 }
 
-/** Calm, non-blocking notice (clock warnings, purchase state). */
+/** Calm, non-blocking notice (clock warnings, permission problems). */
 export function Banner({
   icon,
   title,

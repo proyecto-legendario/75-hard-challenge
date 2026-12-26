@@ -23,7 +23,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     icon: { light: './assets/ember-icon-claro.png', dark: './assets/ember-icon-oscuro.png' },
     bundleIdentifier: APP_CONFIG.bundleIdentifier,
-    buildNumber: '5',
+    buildNumber: '7',
     supportsTablet: false,
     appleTeamId: process.env.APPLE_TEAM_ID,
     entitlements: {
@@ -31,6 +31,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      NSPhotoLibraryAddUsageDescription:
+        'Hardline saves a copy of the progress card you choose to your photo library.',
       CFBundleAllowMixedLocalizations: true,
       CFBundleLocalizations: ['en', 'es'],
     },
@@ -67,18 +69,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        image: './assets/splash-icon.png',
-        imageWidth: 160,
+        image: './assets/ember-icon-claro.png',
+        imageWidth: 112,
         resizeMode: 'contain',
         backgroundColor: '#F4F2EE',
-        dark: { image: './assets/splash-icon.png', backgroundColor: '#0B0B0C' },
+        dark: { image: './assets/ember-icon-oscuro.png', backgroundColor: '#0B0B0C' },
       },
     ],
     'expo-sqlite',
-    // No Face ID: the Keychain items are not biometric-protected.
-    ['expo-secure-store', { faceIDPermission: false }],
     'expo-localization',
-    'expo-iap',
     '@bacons/apple-targets',
     [
       'expo-image-picker',

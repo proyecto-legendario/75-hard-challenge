@@ -2,8 +2,8 @@
 
 A fully local iPhone app for the [75 Hard](https://75hard.com) challenge and
 challenges like it. Pick a challenge and a difficulty, tick off a daily
-checklist, and keep the streak. No account, no server, no tracking. Free
-forever; a one-time purchase unlocks sharing your progress grid.
+checklist, and keep the streak. No account, no server, no tracking.
+Every feature is free, including progress grid sharing.
 
 - **Built-in challenges:** 75 Hard, 75 Medium, 75 Soft — plain JSON data in
   `src/challenges/templates/`, run by the same engine as custom challenges.
@@ -39,7 +39,7 @@ build setup and troubleshooting:
 
 ```bash
 npm install
-npm run check          # typecheck + lint + format check + 237 unit tests
+npm run check          # typecheck + lint + format check + unit tests
 npx expo run:ios       # prebuild, pod install, build and launch on a simulator
 npm start              # dev server for an installed dev build
 ```
@@ -55,7 +55,7 @@ bundle inside the app:
   current IP.
 
 This app **needs a custom development build** — Expo Go cannot load
-HealthKit, StoreKit (expo-iap), Nitro modules or the WidgetKit extension.
+HealthKit, Nitro modules or the WidgetKit extension.
 
 ### On a physical iPhone
 
@@ -78,21 +78,21 @@ can be invoked individually or together. The TestFlight owner completed both
 the individual checks and combined check without a crash. Leave this variable
 unset for ordinary builds.
 
-Plan 037 uploaded TestFlight candidate `1.0.1 (5)` with this variable unset so
-the normal automatic startup path can be checked on the owner's iPhone.
+The owner verified normal startup on `1.0.1 (5)` after upgrade, force-quit and
+device restart. See [release readiness](docs/release-readiness.md) for the
+replacement candidate, App Store checks and remaining device tests.
 
-To change bundle id, app group, name or product id, edit
+To change bundle ID, app group, name or privacy links, edit
 **`src/config/product.json`** — both `app.config.ts` and the app read it. The
 widget's Swift copy of the app group is in `targets/widget/Summary.swift`.
 
-### In-app purchase
+### Sharing
 
-The unlock is a **non-consumable** product created in App Store Connect with
-the id in `src/config/product.json` (`iap.productId`). Full steps, sandbox
-testing and review notes: [`docs/app-store.md`](./docs/app-store.md). In a
-dev build, run `EXPO_PUBLIC_MOCK_STORE=1 npm start` and select the
-purchase marked `(dev)` to unlock grid sharing without a charge. See the
-[simulator steps](docs/plans/015-grid-share-designs.md#test-grid-sharing-on-the-ios-simulator).
+Start a challenge and open **Progress**. Choose **Share progress grid**,
+pick a design and tap **Share**. The iOS share sheet opens with a PNG.
+The same composer works for archived attempts and from Today after a
+challenge ends. The app needs no account, store connection or payment.
+See [the App Store guide](./docs/app-store.md) for submission checks.
 
 ### Dev tools
 
@@ -124,14 +124,14 @@ history, and wipe all data. The screen and every action are disabled when
             ┌───────────────┴──────────────┐      ┌───────┴───────┐
             │ state (Zustand) appStore.ts  │      │ theme · i18n  │
             │ hydrate → evaluate → effects │      └───────────────┘
-            └──┬─────────────┬─────────────┬─────────────────────────┐
-               │             │             │                         │
-   ┌───────────▼───┐ ┌───────▼───────┐ ┌───▼──────────────────┐ ┌────▼──────────┐
-   │ engine (pure) │ │ data (SQLite) │ │ services             │ │ entitlement   │
-   │ day keys,     │ │ migrations,   │ │ notifications, health│ │ pure machine, │
-   │ evaluate,     │ │ repositories  │ │ photos, share,       │ │ Keychain,     │
-   │ types         │ │ (interfaces)  │ │ export/import, widget│ │ StoreKit      │
-   └───────────────┘ └───────────────┘ └──────────┬───────────┘ └───────────────┘
+            └──┬─────────────┬─────────────┤
+               │             │             │
+   ┌───────────▼───┐ ┌───────▼───────┐ ┌───▼──────────────────┐
+   │ engine (pure) │ │ data (SQLite) │ │ services             │
+   │ day keys,     │ │ migrations,   │ │ notifications, health│
+   │ evaluate,     │ │ repositories  │ │ photos, share,       │
+   │ types         │ │ (interfaces)  │ │ export/import, widget│
+   └───────────────┘ └───────────────┘ └──────────┬───────────┘
                                                   │ App Group JSON
                                       ┌───────────▼───────────┐
                                       │ targets/widget (Swift)│
@@ -152,11 +152,6 @@ dayEndMinutes})` returns day states, streaks, reset events, attempt status
 - **Services** (`src/services/`): notifications (pure planner + scheduler),
   Apple Health (`HealthProvider` interface + pure matcher), photos, share
   images, export/import, widget summary, clock (dev offset), haptics.
-- **Entitlement** (`src/entitlement/`): pure state machine
-  (`free` / `purchased`), Keychain storage,
-  `PurchaseProvider` interface with a StoreKit (expo-iap) implementation.
-  `isUnlocked(feature)` (via `useUnlocked` / `useGate`) is the only gate;
-  it gates only the grid share — everything else is free.
 - **State** (`src/state/appStore.ts`): Zustand store hydrated from
   repositories. Every write: repository → reload → engine → side effects
   (widget summary, reminder schedule, completion archiving).
@@ -165,24 +160,23 @@ dayEndMinutes})` returns day states, streaks, reset events, attempt status
 - **App Intents** (`modules/daily-check-in/ios/`): Swift actions published
   through Expo prebuild. Progress reads the widget summary. App Intents
   that open entry forms pass a fixed destination to the Expo router.
-- **Network**: none except StoreKit. No analytics, no backend.
+- **Network**. Tracking and export work offline. The system handles
+  destinations chosen by the user, including browser links and sharing.
 
-The design record — file structure, SQLite schema, challenge JSON schema and
-the entitlement state machine — is in
+The original architecture, SQLite schema and challenge JSON schema are in
 [`docs/plans/005-expo-ios-app.md`](./docs/plans/005-expo-ios-app.md). Theming:
 [`THEMING.md`](./THEMING.md).
 
 ## Tests
 
-`npm test` runs 237 tests:
+`npm test` covers these areas.
 
 - **Engine**: day keys across DST (spring gap, fall repeat), custom day end
   crossing midnight and 22:00 ends, every difficulty mode, grace/rollback/
   restart, backfill, opening the app after several days, clock set ahead
   and back, timezone moves west and across the date line, completion and
   final-day states.
-- **Entitlement**: free by default, purchase persists, reinstall,
-  grid-share gate on/off.
+- **Sharing**. Grid layout, design variants, PNG export and share-sheet errors.
 - **Schema**: templates, validation errors, newer-version rejection,
   round-trip export.
 - **Data**: real migrations and repository SQL against `node:sqlite`.
@@ -192,18 +186,17 @@ the entitlement state machine — is in
 
 ## Privacy
 
-Everything stays on the device unless the user shares it. App Store privacy
-answer: **Data Not Collected**. Details and the privacy policy to host:
+Hardline processes data locally. The user controls sharing. The intended
+App Privacy answer is **Data Not Collected**. See the release record for
+publication status and the following documents for scope.
 [`docs/app-store.md`](./docs/app-store.md),
 [`docs/privacy-policy.md`](./docs/privacy-policy.md).
 
 ## Not done, not verified, assumed
 
-See [`docs/known-limitations.md`](./docs/known-limitations.md). In short:
-the app builds with Xcode 26 and launches on the iOS simulator; StoreKit,
-HealthKit, notifications and widgets still need a device pass, and a few
-product trade-offs (date-line travel,
-on-device purchase trust) are documented with their mitigations.
+See [known limitations](./docs/known-limitations.md) and the
+[release record](./docs/release-readiness.md) for observed behavior and
+the remaining signed-device checks.
 
 ## Documentation layout
 

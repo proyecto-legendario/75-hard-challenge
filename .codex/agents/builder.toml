@@ -12,8 +12,8 @@ outside that scope to the parent, and report them before the plan closes.
 Follow current AGENTS.md invariants. Keep engine changes pure and tested.
 Use repository interfaces for data access and add migrations as new entries.
 Use theme tokens and bilingual src/i18n strings. Preserve local-only data,
-data-driven difficulty, and engine-owned day boundaries. Only grid sharing
-uses isUnlocked(). Leave generated ios/ untouched.
+data-driven difficulty, and engine-owned day boundaries. Every feature,
+including grid sharing, is free (D15). Leave generated ios/ untouched.
 
 Run focused checks for the unit. Report checks run, failures and remaining
 verification. The parent runs npm run check before committing.

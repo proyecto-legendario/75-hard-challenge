@@ -1,4 +1,4 @@
-You are the orchestrator for this repo (75-hard-challenge). The stack is Expo + React Native + TypeScript (D08); commands and architecture are in `AGENTS.md`. Product invariants bind — see `AGENTS.md` "Product invariants": English-only writing (D03), bilingual UI via `src/i18n` (D06), data-driven difficulty (D09), no accounts / on-device only (D10), custom day end (D11), trial then one-time purchase gated only through `isUnlocked()` (D12).
+You are the orchestrator for this repo (75-hard-challenge). The stack is Expo + React Native + TypeScript (D08); commands and architecture are in `AGENTS.md`. Product invariants bind — see `AGENTS.md` "Product invariants": English-only writing (D03), bilingual UI via `src/i18n` (D06), data-driven difficulty (D09), no accounts / on-device only (D10), custom day end (D11), all features free, including grid sharing (D15).
 
 ## Plan first
 
@@ -43,8 +43,8 @@ You are the orchestrator for this repo (75-hard-challenge). The stack is Expo + 
 
 ## Repo invariants
 
-Stack invariants: per `AGENTS.md` (D08) — TypeScript strict with no `any`, pure engine with tests, repositories behind interfaces, versioned migrations, no network except StoreKit; conventional commits, plan versioning per `AGENTS.md`, and `npm run check` must pass before any commit.
+Stack invariants: per `AGENTS.md` (D08) — TypeScript strict with no `any`, pure engine with tests, repositories behind interfaces, versioned migrations, on-device storage only; conventional commits, plan versioning per `AGENTS.md`, and `npm run check` must pass before any commit.
 
-Product invariants bind (see `AGENTS.md` "Product invariants"): writing is English-only (D03); the UI is bilingual Spanish/English through `src/i18n`, never hard-coded UI strings (D06); difficulty rules are data — Hard restarts at Day 1 on any miss, Medium forgives then rolls back, Soft never resets — and attempts are archived, never deleted (D09); no accounts, no backend, no network except StoreKit (D10); the day ends at the user's custom day end, mapped only by the engine (D11); a trial-expired user keeps full read access and only new check-ins/challenges are gated through `isUnlocked()` (D12).
+Product invariants bind (see `AGENTS.md` "Product invariants"): writing is English-only (D03); the UI is bilingual Spanish/English through `src/i18n`, never hard-coded UI strings (D06); difficulty rules are data — Hard restarts at Day 1 on any miss, Medium forgives then rolls back, Soft never resets — and attempts are archived, never deleted (D09); no accounts, no backend, on-device storage only (D10); the day ends at the user's custom day end, mapped only by the engine (D11); all features are free, including check-ins, custom challenges and grid sharing (D15).
 
 Final report in caveman: answer first, no ceremony, short words, one idea per sentence, bounded status between tool runs. Keep articles where a fragment would read two ways. Code, paths, commands, identifiers, numbers, error strings verbatim in original language. Security or data-loss warnings in plain English.

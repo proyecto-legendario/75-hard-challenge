@@ -169,7 +169,6 @@ export const es: Record<MessageKey, string> = {
   'insights.topGenres': 'Top lecturas',
   'insights.genreCount': 'Registros: {count}',
   'insights.noReading': 'Aún no hay categorías de lectura registradas.',
-  'progress.unlockGridShare': 'Desbloquea para compartir en redes',
   'progress.recentDays': 'Días recientes',
   'progress.noClosedDays': 'Los días terminados aparecen aquí.',
   'progress.dayRow': 'Día {day} · {date}',
@@ -210,35 +209,6 @@ export const es: Record<MessageKey, string> = {
   'restart.startToday': 'Empezar el Día 1 hoy',
   'restart.startTomorrow': 'Empezar el Día 1 mañana',
   'restart.nothingTitle': 'Tu intento sigue en marcha.',
-
-  'paywall.headline': 'Comparte tu cuadrícula de progreso',
-  'paywall.title': 'Desbloquea Hardline para siempre',
-  'paywall.body': 'Un solo pago. Sin suscripción, sin renovaciones, sin cuenta.',
-  'paywall.feature1': 'Comparte tu cuadrícula de progreso en redes sociales',
-  'paywall.feature2': 'Una tarjeta pulida de todo tu intento, día a día',
-  'paywall.feature3': 'Registro, historial y widgets gratis para siempre',
-  'paywall.feature4': 'Todas las actualizaciones de esta versión',
-  'paywall.priceCaption': 'Pago único · no es una suscripción',
-  'paywall.priceLoading': 'Cargando precio…',
-  'paywall.priceUnavailable': 'Precio no disponible',
-  'paywall.priceShownAbove': 'el precio indicado arriba',
-  'paywall.buy': 'Desbloquear por {price}',
-  'paywall.buyNoPrice': 'Desbloquear',
-  'paywall.restore': 'Restaurar compra',
-  'paywall.notNow': 'Ahora no',
-  'paywall.terms':
-    'Al confirmar se cobra un pago único de {price} a tu Apple ID. No se renueva. El desbloqueo se restaura en cualquier dispositivo con el mismo Apple ID mediante “Restaurar compra”. Se aplica el Contrato de Licencia de Usuario Final estándar de Apple.',
-  'paywall.thanksTitle': 'Desbloqueado. Gracias.',
-  'paywall.thanksBody': 'Ahora todo es tuyo. Ve a terminar la lista.',
-  'paywall.pendingTitle': 'Esperando aprobación',
-  'paywall.pendingBody':
-    'La compra necesita aprobación (por ejemplo, “Pedir la compra”). Se desbloquea automáticamente al aprobarse.',
-  'paywall.errorTitle': 'Compra no completada',
-  'paywall.errorBody': 'No se te cobró. Revisa tu conexión e inténtalo de nuevo.',
-  'paywall.restoredTitle': 'Compra restaurada',
-  'paywall.restoredBody': 'Todo está desbloqueado de nuevo.',
-  'paywall.notFoundTitle': 'No se encontró ninguna compra',
-  'paywall.notFoundBody': 'No encontramos una compra anterior para este Apple ID.',
 
   'share.title': 'Compartir',
   'share.action': 'Compartir',
@@ -375,10 +345,6 @@ export const es: Record<MessageKey, string> = {
     'Cada tarea necesita un título, y los contadores y temporizadores una meta mayor que cero.',
   'editor.errorRules': 'Revisa la sección de reglas.',
 
-  'settings.purchase': 'Compra',
-  'settings.lifetime': 'Desbloqueo de por vida',
-  'settings.unlocked': 'Desbloqueado',
-  'settings.free': 'Gratis',
   'settings.challenge': 'Reto',
   'settings.challenges': 'Retos',
   'settings.endAttempt': 'Terminar intento actual',
@@ -473,6 +439,8 @@ export const es: Record<MessageKey, string> = {
   'health.noBoundTasks': 'Tu reto actual no tiene tareas de entreno.',
   'health.boundTasks': '{count} tarea(s) se pueden completar con entrenos.',
   'health.syncNow': 'Buscar entrenos ahora',
+  'health.requestFailed':
+    'Salud no pudo completar la solicitud de acceso. La sincronización sigue desactivada.',
   'health.unavailable': 'Apple Salud no está disponible en este dispositivo.',
   'health.permissionNote':
     'iOS no indica a las apps si se concedió el acceso de lectura. Si no aparecen entrenos, revisa Ajustes → Salud → Acceso a datos y dispositivos → Hardline.',
@@ -500,13 +468,10 @@ export const es: Record<MessageKey, string> = {
   'privacy.p3':
     'Sin analíticas, sin anuncios, sin rastreo, sin SDK de terceros que recopilen datos.',
   'privacy.p4':
-    'Apple Salud es opcional y de solo lectura: los entrenos se leen para marcar tareas y nunca se guardan en otro sitio ni se envían.',
-  'privacy.p5': 'La única conexión de red es con la App Store, para la compra.',
+    'Si conectas Apple Salud, Hardline guarda los datos de tus entrenamientos en este iPhone para tu registro de ejercicio y marca las tareas correspondientes. Nunca escribe en Apple Salud.',
   'privacy.p6':
-    'Algo sale de tu iPhone solo cuando tú lo compartes con el menú de compartir. Borrar la app borra tus datos; tu compra se queda en el Llavero de iOS.',
-  'privacy.termsTitle': 'Condiciones de compra',
-  'privacy.terms':
-    'Hardline es gratis para siempre: registrar, historial, fotos y widgets nunca cuestan nada. Un único pago desbloquea compartir la cuadrícula de progreso en redes sociales. No hay suscripción. Apple gestiona el pago. Restaura tu compra en cualquier dispositivo con el mismo Apple ID.',
+    'Tú eliges qué compartir desde el menú de compartir. Al borrar Hardline se eliminan sus datos locales.',
+  'privacy.openPolicy': 'Leer la política de privacidad completa',
 
   'clock.warningTitle': 'El reloj de tu iPhone cambió',
   'clock.warningBody':
@@ -598,7 +563,6 @@ export const es: Record<MessageKey, string> = {
   'startupDiagnostics.notifications': 'Notificaciones',
   'startupDiagnostics.reminders': 'Programación de recordatorios',
   'startupDiagnostics.siri': 'Atajos de Siri',
-  'startupDiagnostics.storekit': 'StoreKit',
   'startupDiagnostics.widget': 'Widget',
   'startupDiagnostics.healthkit': 'Salud de Apple (si está activada)',
   'startupDiagnostics.all': 'Ejecutar todas a la vez',
@@ -611,7 +575,7 @@ export const es: Record<MessageKey, string> = {
   'dev.disabled': 'Las herramientas de desarrollo no están disponibles en esta versión.',
   'dev.warning': 'SOLO EN DESARROLLO. Estas herramientas cambian el reloj y tus datos.',
   'dev.clock': 'Reloj',
-  'dev.state': 'Hoy {today} · intento {status} · {entitlement}',
+  'dev.state': 'Hoy {today} · intento {status}',
   'dev.resetClock': 'Hora real',
   'dev.data': 'Datos',
   'dev.seed': 'Generar 20 días de historial de demo',

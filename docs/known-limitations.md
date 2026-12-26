@@ -4,31 +4,21 @@ Living doc. What does not work, is not verified, or was assumed. Nothing in
 v1 is silently skipped: if it is not here, it was built and tested as
 described in the README.
 
-## Not verified in this environment
+## Release verification
 
-1. **Simulator only so far.** The Debug build (app plus `HardlineWidget`
-   extension) compiles with Xcode 26.6 and the iOS 26 SDK (Expo SDK 58
-   needs Xcode 26 / Swift 6.2), installs and launches on an iPhone 17 Pro
-   simulator (iOS 26.5) with the mock store, and shows onboarding. Flows
-   past onboarding were not walked through, and no signed device or
-   Release build has been made (needs `APPLE_TEAM_ID`).
-2. **StoreKit purchase flow untested against a real product.** Needs the
-   product in App Store Connect (or a StoreKit configuration file) and a
-   sandbox account. `EXPO_PUBLIC_MOCK_STORE=1` exercises the UI in dev.
-3. **HealthKit, notifications, widgets, camera, share sheet** are only
-   verifiable on a device or simulator; the pure logic behind each (workout
-   matching, reminder planning, widget summary) is unit tested.
-4. **Screens have no automated UI tests.** Engine, entitlement, schema,
-   repositories (real SQL via `node:sqlite`), reminder planner, Health
-   matcher, widget summary, share-grid sizing and theme contrast are covered (283 tests).
-5. **TestFlight build `1.0.0 (2)` crashes on one iPhone running iOS 27.4 beta.**
-   Apple’s crash report ends in `React::ObjCTurboModule::performVoidMethodInvocation`
-   without naming the throwing module. The owner completed individual startup
-   checks on build `1.0.0 (3)` and the combined check on build `1.0.0 (4)`;
-   neither reproduced the crash because diagnostic mode holds automatic
-   startup integrations back. Normal-launch candidate `1.0.1 (5)` is now in
-   TestFlight for the same device; the throwing module and fix remain unknown
-   until that path is verified.
+1. **Signed builds are available.** See [release readiness](release-readiness.md)
+   for the candidate, tested scenarios and outstanding App Store checks.
+2. **Free sharing.** Build `1.0.1 (7)` passed active and archived grid
+   exports and all seven design sets in the iOS simulator. Earlier builds
+   still include the retired purchase flow. Build 7 awaits iPhone testing.
+3. **Device-only checks.** Verify widget updates, camera use, real Apple Health
+   workouts, notification delivery and the share sheet on the target iPhone.
+4. **Startup history.** Build `1.0.0 (2)` crashed on an iPhone running iOS 27.4
+   beta. Apple’s report ended in `React::ObjCTurboModule::performVoidMethodInvocation`
+   without identifying the module. Individual and combined checks passed
+   on diagnostic builds 3 and 4. The owner confirmed upgrade launch,
+   force-quit and relaunch, and launch after a restart on normal build
+   `1.0.1 (5)`. The original cause is unknown. Repeat on the release build.
 
 ## Product trade-offs (accepted for v1)
 
@@ -39,17 +29,11 @@ described in the README.
 6. **Changing the day end moves "today" immediately.** Check-ins already
    logged keep their day; if the new setting puts "now" on the previous
    day, logs for the later day wait until it comes back around.
-7. **Removed by plan 013.** The trial no longer exists (D14): the app is
-   free forever and only the grid share is paid, so no expiry can end
-   a streak. Kept as a placeholder to keep numbering stable.
-8. **Purchases are trusted on device.** StoreKit 2 verifies transactions
-   locally; there is no server receipt validation (no backend by design). A
-   refunded purchase is not revoked automatically (the cached Keychain flag
-   is never cleared offline, to avoid locking out legitimate users).
-9. **Keychain persistence across reinstall is iOS behaviour, not a
-   guarantee.** Apple has kept Keychain items after app deletion for years
-   but does not document it as permanent. A user who resets their device
-   loses the purchase record; Restore Purchases recovers it.
+7. **Retired.** There is no trial or expiry (D15).
+8. **Retired.** All features work without a store receipt.
+9. **Legacy test installs.** An old Keychain flag may remain after an
+   upgrade. The free app neither reads nor writes it. Progress and photos
+   stay in their existing storage.
 10. **The reminder queue holds up to 60 alerts over at most seven days.**
     A full activity schedule can exhaust the queue in about four days. Open
     Hardline to refill it and refresh local delivery times after travel.
@@ -74,13 +58,12 @@ described in the README.
 
 ## Assumptions made
 
-18. **App name "Hardline" and bundle id `com.legendario.hardline`** are
-    placeholders in `src/config/product.json`. "75 Hard" is a trademark of
-    its creator; App Review may object to it in the app name or metadata.
-    The app name avoids it; the built-in template is named after the
-    program it implements. Rename the template if counsel advises.
-19. **Reference price $14.99** (config only; the UI always shows the
-    StoreKit price).
+18. **Brand and content rights.** Hardline is independent. The listing
+    identifies the 75 Hard challenge by name and disclaims affiliation.
+    The owner confirmed the content-rights answer recorded in App Store
+    Connect for app `6849701850`.
+19. **Retired.** D15 supersedes all references to a paid release.
+
 20. **Difficulty presets**: Medium = 3 forgiven misses, then a 7-day
     rollback; Soft = 80 % of tasks counts the day, never resets. 75 Medium
     and 75 Soft task lists are common community variants, not an official

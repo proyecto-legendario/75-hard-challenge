@@ -19,7 +19,6 @@ import { calculateAttemptInsights } from '@/features/attemptInsights';
 import { topExercise } from '@/features/exerciseLog';
 import { AttemptOverview } from '@/features/AttemptOverview';
 import { MILESTONES } from '@/features/milestones';
-import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
@@ -30,7 +29,6 @@ export default function Progress() {
   const i18n = useI18n();
   const { t } = i18n;
   const theme = useTheme();
-  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const attempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
   const evaluation = useAppStore((s) => s.evaluation);
@@ -105,7 +103,7 @@ export default function Progress() {
               ))}
             </Row>
             <Button
-              label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
+              label={t('progress.shareGrid')}
               icon="square.and.arrow.up"
               variant="secondary"
               block

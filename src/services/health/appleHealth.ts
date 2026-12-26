@@ -34,7 +34,12 @@ export const appleHealthProvider: HealthProvider = {
   async requestPermission() {
     // HealthKit never reveals whether read access was granted; a completed
     // request is the best signal available.
-    return requestAuthorization({ toRead: [WorkoutTypeIdentifier] });
+    try {
+      return await requestAuthorization({ toRead: [WorkoutTypeIdentifier] });
+    } catch {
+      // iOS may time out before presenting its permission sheet.
+      return false;
+    }
   },
   async workoutsBetween(start, end) {
     const samples = await queryWorkoutSamples({

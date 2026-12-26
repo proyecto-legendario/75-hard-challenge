@@ -16,7 +16,6 @@ export default function DevTools() {
   const { t, localize } = useI18n();
   const theme = useTheme();
   const settings = useAppStore((s) => s.settings);
-  const entitlement = useAppStore((s) => s.entitlement);
   const counter = useAppStore((s) =>
     s.attempt?.definition.tasks.find((task) => task.type === 'counter'),
   );
@@ -50,7 +49,6 @@ export default function DevTools() {
               {t('dev.state', {
                 today: evaluation?.todayKey ?? '—',
                 status: evaluation?.status ?? '—',
-                entitlement: entitlement.kind,
               })}
             </Text>
             <Row gap="sm" style={{ flexWrap: 'wrap' }}>

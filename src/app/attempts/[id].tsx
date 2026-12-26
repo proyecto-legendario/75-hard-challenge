@@ -6,7 +6,6 @@ import { AttemptInsightsSection } from '@/components/AttemptInsightsSection';
 import { calculateAttemptInsights } from '@/features/attemptInsights';
 import { topExercise } from '@/features/exerciseLog';
 import { AttemptOverview } from '@/features/AttemptOverview';
-import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 
@@ -14,7 +13,6 @@ import { useAppStore } from '@/state/appStore';
 export default function AttemptDetail() {
   const i18n = useI18n();
   const { t } = i18n;
-  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const { id } = useLocalSearchParams<{ id: string }>();
   const loadAttemptDetail = useAppStore((s) => s.loadAttemptDetail);
   const materials = useAppStore((s) => s.materials);
@@ -68,7 +66,7 @@ export default function AttemptDetail() {
           exercise={topExercise(exerciseEntries, evaluation, attempt.endedDayKey)}
         />
         <Button
-          label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
+          label={t('progress.shareGrid')}
           icon="square.and.arrow.up"
           variant="secondary"
           block

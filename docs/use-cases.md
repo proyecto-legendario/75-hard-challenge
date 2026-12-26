@@ -20,6 +20,7 @@ flowchart LR
     TODAY["/today"]
     PROGRESS["/progress"]
     PHOTOS["/photos"]
+    LIBRARY["/library"]
     SETTINGS["/settings"]
     DAY["/day/[dayKey]"]
     NOTE["/note"]
@@ -32,7 +33,6 @@ flowchart LR
     PHOTO["/photos/[id]"]
     COMPARE["/photos/compare"]
     SHARE["/share"]
-    PAYWALL["/paywall"]
     DAYEND["/settings/day-end"]
     REMINDERS["/settings/reminders"]
     HEALTH["/settings/health"]
@@ -75,15 +75,14 @@ flowchart LR
     UC17["UC-17 Appearance and language"]
   end
 
-  subgraph S_buy["Purchase"]
-    UC18["UC-18 Free core"]
-    UC19["UC-19 Unlock"]
-    UC20["UC-20 Share gate"]
+  subgraph S_access["Access and export"]
+    UC18["UC-18 All features included"]
+    UC20["UC-20 Share a grid"]
   end
 
   subgraph S_shell["Shell, privacy and tools"]
     UC21["UC-21 App shell"]
-    UC22["UC-22 Privacy and terms"]
+    UC22["UC-22 Privacy"]
     UC23["UC-23 Developer tools"]
   end
 
@@ -106,9 +105,8 @@ flowchart LR
   UC15 --> TODAY & SETTINGS & HEALTH
   UC16 --> WIDGET
   UC17 --> SETTINGS & APPEARANCE
-  UC18 --> ONB & TODAY & PAYWALL
-  UC19 --> PAYWALL & SETTINGS
-  UC20 --> TODAY & PAYWALL & CHALLENGES
+  UC18 --> ONB & TODAY & PROGRESS & SHARE
+  UC20 --> TODAY & PROGRESS & ATTEMPT & SHARE
   UC21 --> ROOT & LAYOUT
   UC22 --> PRIVACY
   UC23 --> DEV & SETTINGS
@@ -180,18 +178,17 @@ flowchart LR
 - **UC-17 Appearance and language** — Three theme presets, light/dark/system,
   English or Spanish.
 
-## Purchase
+## Access and export
 
-- **UC-18 Free core** — Every feature is free forever: tracking, history,
-  photos, widgets, export. No trial, no countdown.
-- **UC-19 Unlock** — One non-consumable purchase; restore on any device.
-  It gates only sharing the progress grid to social media.
-- **UC-20 Share gate** — Today, Progress, and attempt details all open the
-  same grid composer. Free users can preview the selected attempt and use
-  “Unlock grid sharing” to purchase or restore before exporting. Photo and milestone cards
-  are free. Grid cards include the full timeline, with optional hydration,
-  reading, and workout metrics selected in the composer. Reading and hydration insights are free on Progress and attempt
-  history detail.
+- **UC-18 All features included** — Tracking, history, photos, widgets,
+  challenges and sharing work offline without an account or payment (D15).
+- **UC-19 Retired** — D15 removed the purchase and restore flow.
+- **UC-20 Share a grid** — Open the composer from Progress, a completed
+  challenge on Today or an attempt in History. Pick a design, optional local
+  photo and any available hydration, reading or workout metrics. Tap Share
+  to export the full timeline as a PNG. The iOS share sheet lets the user
+  choose a destination or cancel. The grid preview stays protected against
+  screen capture on iPhone.
 
 ## Shell, privacy and tools
 
@@ -199,8 +196,9 @@ flowchart LR
   on failure), re-evaluates the day every 30 seconds and on foreground
   (D11) and registers all screens and modals. `/` routes to
   onboarding or today.
-- **UC-22 Privacy and terms** — Settings → Privacy shows the on-device
-  promises and the purchase terms as plain cards.
+- **UC-22 Privacy** — Settings → Privacy shows the on-device
+  summary and explains who controls sharing. A button opens the full policy in the system
+  browser in the selected language.
 - **UC-23 Developer tools** — In dev builds only: shift the app clock,
   seed demo history, wipe all
   data. In production builds the settings row is hidden, the route shows

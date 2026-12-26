@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import {
   createRef,
   Fragment,
@@ -31,7 +31,6 @@ import {
 } from '@/components/GridShareDesign';
 import { APP_CONFIG } from '@/config/app';
 import { diffDays } from '@/engine/dayKey';
-import { isUnlocked } from '@/entitlement/machine';
 import { calculateAttemptInsights } from '@/features/attemptInsights';
 import { exerciseIcons, exerciseTotals, type ExerciseActivity } from '@/features/exerciseLog';
 import { useI18n } from '@/i18n';
@@ -83,7 +82,6 @@ export default function Share() {
 
 function ProtectedGridShare() {
   const { t } = useI18n();
-  const unlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const captureKey = useId();
   const [status, setStatus] = useState<'pending' | 'ready' | 'failed'>('pending');
   const [attempt, setAttempt] = useState(0);
@@ -92,7 +90,7 @@ function ProtectedGridShare() {
     let active = true;
     let release: (() => Promise<void>) | undefined;
 
-    // Keep protection while a paywall covers the modal or a dismissal gesture is in progress.
+    // Keep protection active throughout the modal's dismissal gesture.
     captureOperation = captureOperation.then(async () => {
       if (!active) return;
       try {
@@ -128,12 +126,6 @@ function ProtectedGridShare() {
           setAttempt((previous) => previous + 1);
         }}
       />
-      {!unlocked ? (
-        <Button
-          label={t('progress.unlockGridShare')}
-          onPress={() => router.push({ pathname: '/paywall' })}
-        />
-      ) : null}
     </Screen>
   );
 }
@@ -151,7 +143,6 @@ function ShareComposer() {
   const current = useAppStore((s) => s.evaluation);
   const currentLogs = useAppStore((s) => s.logs);
   const currentAttempt = useAppStore((s) => s.attempt);
-  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const attempts = useAppStore((s) => s.attempts);
   const photos = useAppStore((s) => s.photos);
   const materials = useAppStore((s) => s.materials);
@@ -403,10 +394,6 @@ function ShareComposer() {
   const fontPending = isGrid && !poster && gridSet !== 'original' && !fontsLoaded;
   const onShare = async () => {
     if (layoutPending || fontPending || horizontalPending) return;
-    if (isGrid && !isUnlocked(useAppStore.getState().entitlement, 'share')) {
-      router.push({ pathname: '/paywall' });
-      return;
-    }
     setSharing(true);
     try {
       await shareView(isGrid ? gridRefs[captureKey] : ref, t('share.title'), transparent);
@@ -457,7 +444,10 @@ function ShareComposer() {
         ) : null}
         <ShareCard
           ref={card.kind === 'grid' ? gridRefs[`${card.set}/${card.design}`] : ref}
-          gridLayoutKey={card.kind === 'grid' ? layoutKey : undefined}
+          // Measure each design even when two poster previews have the same size.
+          gridLayoutKey={
+            card.kind === 'grid' ? `${card.set}/${card.design}:${layoutKey}` : undefined
+          }
           content={card}
           gridHeight={card.kind === 'grid' ? cardHeight : undefined}
           onGridMeasure={
@@ -506,7 +496,7 @@ function ShareComposer() {
     <Screen
       footer={
         <Button
-          label={t(isGrid && !gridUnlocked ? 'progress.unlockGridShare' : 'share.action')}
+          label={t('share.action')}
           icon="square.and.arrow.up"
           loading={sharing}
           disabled={

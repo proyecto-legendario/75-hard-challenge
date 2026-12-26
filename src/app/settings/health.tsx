@@ -15,6 +15,8 @@ export default function HealthSettings() {
   const syncHealth = useAppStore((s) => s.syncHealth);
   const syncing = useAppStore((s) => s.healthSyncing);
   const bound = useAppStore((s) => s.attempt?.definition.tasks.filter((x) => x.health).length ?? 0);
+  const [requesting, setRequesting] = useState(false);
+  const [requestFailed, setRequestFailed] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -22,11 +24,14 @@ export default function HealthSettings() {
   }, []);
 
   const toggle = async (next: boolean) => {
+    if (requesting) return;
     if (next) {
-      // Permission is requested here, right after the explanation on this screen.
-      try {
-        await appleHealthProvider.requestPermission();
-      } catch {
+      setRequestFailed(false);
+      setRequesting(true);
+      const completed = await appleHealthProvider.requestPermission();
+      setRequesting(false);
+      if (!completed) {
+        setRequestFailed(true);
         return;
       }
     }
@@ -59,6 +64,15 @@ export default function HealthSettings() {
       {available === false ? (
         <Banner icon="exclamationmark.triangle" title={t('health.unavailable')} tone="warning" />
       ) : null}
+      {requestFailed ? (
+        <Banner
+          icon="exclamationmark.triangle"
+          title={t('health.requestFailed')}
+          tone="warning"
+          actionLabel={t('common.retry')}
+          onAction={() => void toggle(true)}
+        />
+      ) : null}
       <ListGroup>
         <ListRow
           title={t('health.toggle')}
@@ -68,7 +82,7 @@ export default function HealthSettings() {
           toggle={{
             value: enabled,
             onChange: (v) => void toggle(v),
-            disabled: available === false,
+            disabled: available === false || requesting,
           }}
         />
       </ListGroup>

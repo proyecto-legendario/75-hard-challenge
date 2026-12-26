@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const W = 1320;
 const H = 2868;
 
-const SLIDES = ['today', 'progress', 'levels', 'checklist', 'widgets', 'day-end', 'why'];
+const SLIDES = ['today', 'progress', 'levels', 'checklist', 'widgets', 'day-end', 'share'];
 const LOCALES = { en: 'en-US', es: 'es-MX' }; // es-ES uploads the es-MX files
 
 const chrome =

@@ -12,21 +12,9 @@ import { useAppStore } from '@/state/appStore';
 export default function Settings() {
   const i18n = useI18n();
   const { t } = i18n;
-  const entitlement = useAppStore((s) => s.entitlement);
   const attempt = useAppStore((s) => s.attempt);
   const settings = useAppStore((s) => s.settings);
-  const restore = useAppStore((s) => s.restorePurchases);
   const abandonAttempt = useAppStore((s) => s.abandonAttempt);
-
-  const status = entitlement.kind === 'purchased' ? t('settings.unlocked') : t('settings.free');
-
-  const onRestore = async () => {
-    const owned = await restore();
-    Alert.alert(
-      owned ? t('paywall.restoredTitle') : t('paywall.notFoundTitle'),
-      owned ? t('paywall.restoredBody') : t('paywall.notFoundBody'),
-    );
-  };
 
   const onEnd = () =>
     Alert.alert(t('settings.endTitle'), t('settings.endBody'), [
@@ -41,27 +29,6 @@ export default function Settings() {
   return (
     <Screen edgeTop>
       <ScreenTitle title={t('tabs.settings')} />
-
-      <Section title={t('settings.purchase')}>
-        <ListGroup>
-          <ListRow
-            icon={entitlement.kind === 'purchased' ? 'checkmark.seal.fill' : 'lock.open'}
-            iconColor="accent"
-            title={t('settings.lifetime')}
-            value={status}
-            onPress={
-              entitlement.kind === 'purchased'
-                ? undefined
-                : () => router.push({ pathname: '/paywall', params: { reason: 'settings' } })
-            }
-          />
-          <ListRow
-            icon="arrow.clockwise"
-            title={t('paywall.restore')}
-            onPress={() => void onRestore()}
-          />
-        </ListGroup>
-      </Section>
 
       <Section title={t('settings.challenge')}>
         <ListGroup>

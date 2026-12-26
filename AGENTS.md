@@ -5,11 +5,15 @@ challenges like it. Stack: Expo (dev builds) + React Native + TypeScript
 (D08). Product brief: [`prompt.md`](./prompt.md). All docs and writing in
 this repo are in English (D03).
 
-**Active plans:** [`037`](./docs/plans/037-testflight-release-candidate.md)
-(normal-launch TestFlight candidate `1.0.1 (5)`) is `VALID` and awaits the
-owner's device startup checks. It follows [`036`](./docs/plans/036-startup-crash-diagnosis.md):
-the individual and combined diagnostic checks passed, but the original
-startup crash is still unexplained. [`018`](./docs/plans/018-siri-daily-check-in.md)
+**Active plans:** [`039`](./docs/plans/039-free-app-store-release.md) covers
+the fully free iPhone release, including grid sharing. It supersedes the
+purchase work in [`038`](./docs/plans/038-publish-readiness.md).
+See the [release record](./docs/release-readiness.md) for verified results
+and open items.
+[`037`](./docs/plans/037-testflight-release-candidate.md) is done. The owner
+confirmed all three startup checks on `1.0.1 (5)`. The cause of the build 2
+crash in [`036`](./docs/plans/036-startup-crash-diagnosis.md) remains unknown.
+[`018`](./docs/plans/018-siri-daily-check-in.md)
 (Siri daily check-in) has open build work; its prototype shipped.
 [`031`](./docs/plans/031-app-store-page.md) (App Store page) adds the
 listing text and product-page images in `store/`.
@@ -29,8 +33,7 @@ close their last checklist item.
 
 Done: [`005`](./docs/plans/005-expo-ios-app.md) (the v1 app, superseding
 [`003`](./docs/plans/003-mvp.md)); [`013`](./docs/plans/013-grid-share-paywall.md)
-(grid-share-only paywall per D14, superseding 008; StoreKit sanity verified
-with the mock store, price US$9.99);
+(historical paid sharing, superseded by D15 and plan 039),
 [`011`](./docs/plans/011-hardline-webpage.md) (marketing repo
 `hardline-webpage`, live at `https://hardline-webpage.vercel.app`); and
 015–017, 019, 020 and 023–025. A ticked item that says a check "is not
@@ -44,13 +47,14 @@ recorded" shipped without that verification on record.
   (`restart` | `rollback` N days | `continue`) on the challenge definition.
   Hard (the default for 75 Hard) keeps the strict rule: any miss restarts at
   Day 1. Attempts are archived, never deleted.
-- **No accounts, on-device only** (D10): no backend, no network except
-  StoreKit, no analytics. UUID keys, timestamps and `deleted_at` everywhere.
+- **No accounts, on-device only** (D10). No backend, tracking or analytics.
+  Sharing and browser links are user-initiated. UUID keys, timestamps and
+  `deleted_at` everywhere.
 - **Day boundary** is the user's custom day end, 21:00–06:00, default
   midnight (D11). Only the engine maps instants to day keys.
-- **Free core, grid-share unlock** (D14): the app is free forever; a
-  one-time purchase gates only sharing the progress grid to social
-  media. Gating goes only through `isUnlocked()`.
+- **All features are free** (D15), including grid sharing from Today,
+  Progress and attempt history. No purchases, subscriptions, trials or
+  store login. Keep milestone eligibility and grid preview privacy intact.
 - **Built-in 75 Hard** tasks: strict diet, two 45-minute workouts (one
   outdoors), one gallon of water, ten pages of nonfiction, one progress
   photo — all required under Hard.
@@ -133,13 +137,11 @@ cd ios && xcodebuild -workspace Hardline.xcworkspace -scheme Hardline \
 - A cold build takes several minutes: run it in the background and read
   the log; don't pipe the whole output into context. Look for
   `** BUILD SUCCEEDED **` or `grep -n "error:" ios/build/xcodebuild.log`.
-- The first build resolves Swift packages (OpenIAP for `expo-iap`) from
-  GitHub, so it needs network access.
+- The first build may need network access to fetch native dependencies.
 - This builds both targets: the app and the `HardlineWidget` extension.
 
 **Run on a simulator:** `npx expo run:ios` (builds, boots a simulator,
-installs, starts Metro). `EXPO_PUBLIC_MOCK_STORE=1 npx expo run:ios` uses
-the mock store so the paywall works without App Store Connect.
+installs, starts Metro). Grid export is available on first use.
 
 **Run on a device / archive:** needs signing. Set `APPLE_TEAM_ID` in `.env.local`
 (git-ignored) or the environment (read by `app.config.ts` as `ios.appleTeamId`; prebuild warns
@@ -216,7 +218,7 @@ See README "Architecture" and plan 005 for the full record. Rules:
   changes are new entries in `src/data/migrations.ts`, never edits.
 - Routes in `src/app/` use only `src/components/`, `useTheme()` tokens and
   `t()`; no raw colors or font sizes outside `src/theme/` (see THEMING.md).
-- Product values (bundle id, app group, product id) live in
+- Product values (bundle id, app group, version and policy URLs) live in
   `src/config/product.json`.
 - The widget (`targets/widget/`) reads only the App Group summary written by
   `src/services/widget.ts`; keep `WidgetSummary` in sync on both sides.

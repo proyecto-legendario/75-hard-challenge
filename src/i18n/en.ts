@@ -177,7 +177,6 @@ export const en = {
   'insights.topGenres': 'Top reads',
   'insights.genreCount': 'Entries: {count}',
   'insights.noReading': 'No reading categories logged yet.',
-  'progress.unlockGridShare': 'Unlock to share on social media',
   'progress.recentDays': 'Recent days',
   'progress.noClosedDays': 'Finished days show up here.',
   'progress.dayRow': 'Day {day} · {date}',
@@ -221,36 +220,6 @@ export const en = {
   'restart.startToday': 'Start Day 1 today',
   'restart.startTomorrow': 'Start Day 1 tomorrow',
   'restart.nothingTitle': 'Your attempt is still going.',
-
-  // Paywall
-  'paywall.headline': 'Share your progress grid',
-  'paywall.title': 'Unlock Hardline for life',
-  'paywall.body': 'One purchase. No subscription, no renewals, no account.',
-  'paywall.feature1': 'Share your progress grid to social media',
-  'paywall.feature2': 'A polished, day-by-day card of your whole attempt',
-  'paywall.feature3': 'Tracking, history and widgets stay free forever',
-  'paywall.feature4': 'Every future update to this version',
-  'paywall.priceCaption': 'One-time purchase · not a subscription',
-  'paywall.priceLoading': 'Loading price…',
-  'paywall.priceUnavailable': 'Price unavailable',
-  'paywall.priceShownAbove': 'the price shown above',
-  'paywall.buy': 'Unlock for {price}',
-  'paywall.buyNoPrice': 'Unlock',
-  'paywall.restore': 'Restore purchase',
-  'paywall.notNow': 'Not now',
-  'paywall.terms':
-    'A one-time payment of {price} is charged to your Apple ID when you confirm. It does not renew. The unlock is restored on any device signed in with the same Apple ID through “Restore purchase”. Apple’s standard Licensed Application End User License Agreement applies.',
-  'paywall.thanksTitle': 'Unlocked. Thank you.',
-  'paywall.thanksBody': 'Everything is yours now. Go finish the list.',
-  'paywall.pendingTitle': 'Waiting for approval',
-  'paywall.pendingBody':
-    'The purchase needs approval (for example Ask to Buy). It unlocks automatically once approved.',
-  'paywall.errorTitle': 'Purchase not completed',
-  'paywall.errorBody': 'You were not charged. Check your connection and try again.',
-  'paywall.restoredTitle': 'Purchase restored',
-  'paywall.restoredBody': 'Everything is unlocked again.',
-  'paywall.notFoundTitle': 'No purchase found',
-  'paywall.notFoundBody': 'We could not find a previous purchase for this Apple ID.',
 
   // Share
   'share.title': 'Share',
@@ -391,10 +360,6 @@ export const en = {
   'editor.errorRules': 'Check the rules section.',
 
   // Settings
-  'settings.purchase': 'Purchase',
-  'settings.lifetime': 'Lifetime unlock',
-  'settings.unlocked': 'Unlocked',
-  'settings.free': 'Free',
   'settings.challenge': 'Challenge',
   'settings.challenges': 'Challenges',
   'settings.endAttempt': 'End current attempt',
@@ -488,6 +453,8 @@ export const en = {
   'health.noBoundTasks': 'Your current challenge has no workout tasks.',
   'health.boundTasks': '{count} task(s) can be completed from workouts.',
   'health.syncNow': 'Check for workouts now',
+  'health.requestFailed':
+    'Apple Health couldn’t finish the access request. Workout sync is still off.',
   'health.unavailable': 'Apple Health is not available on this device.',
   'health.permissionNote':
     'iOS does not tell apps whether read access was granted. If workouts don’t appear, check Settings → Health → Data Access & Devices → Hardline.',
@@ -514,13 +481,10 @@ export const en = {
     'Check-ins, notes, your reading log and settings are stored in a database on this iPhone. Photos are stored as files in the app’s private folder, with location data removed.',
   'privacy.p3': 'No analytics, no ads, no tracking, no third-party SDKs that collect data.',
   'privacy.p4':
-    'Apple Health is optional and read-only: workouts are read to tick tasks and are never stored elsewhere or sent anywhere.',
-  'privacy.p5': 'The only network connection is to the App Store, for the purchase.',
+    'If you connect Apple Health, Hardline saves workout details on this iPhone for your exercise log and checks off matching tasks. It never writes to Apple Health.',
   'privacy.p6':
-    'Anything leaves your iPhone only when you share it yourself through the share sheet. Deleting the app deletes your data; your purchase record stays in the iOS Keychain.',
-  'privacy.termsTitle': 'Purchase terms',
-  'privacy.terms':
-    'Hardline is free forever: tracking, history, photos and widgets never cost anything. A single one-time purchase unlocks sharing the progress grid to social media. There is no subscription. Payment is handled by Apple. Restore your purchase on any device with the same Apple ID.',
+    'You choose what to share through the share sheet. Deleting Hardline removes its local data.',
+  'privacy.openPolicy': 'Read the full privacy policy',
 
   'clock.warningTitle': 'Your iPhone’s clock changed',
   'clock.warningBody':
@@ -616,7 +580,6 @@ export const en = {
   'startupDiagnostics.notifications': 'Notifications',
   'startupDiagnostics.reminders': 'Reminder scheduling',
   'startupDiagnostics.siri': 'Siri shortcuts',
-  'startupDiagnostics.storekit': 'StoreKit',
   'startupDiagnostics.widget': 'Widget',
   'startupDiagnostics.healthkit': 'Apple Health (if enabled)',
   'startupDiagnostics.all': 'Run all together',
@@ -629,7 +592,7 @@ export const en = {
   'dev.disabled': 'Developer tools are not available in this build.',
   'dev.warning': 'DEV BUILD ONLY. These tools change the clock and your data.',
   'dev.clock': 'Clock',
-  'dev.state': 'Today {today} · attempt {status} · {entitlement}',
+  'dev.state': 'Today {today} · attempt {status}',
   'dev.resetClock': 'Real time',
   'dev.data': 'Data',
   'dev.seed': 'Seed 20 days of demo history',

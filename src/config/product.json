@@ -5,12 +5,9 @@
   "bundleIdentifier": "com.legendario.hardline",
   "appGroup": "group.com.legendario.hardline",
   "version": "1.0.1",
-  "entitlement": {
-    "keychainService": "com.legendario.hardline.entitlement"
-  },
-  "iap": {
-    "productId": "com.legendario.hardline.lifetime",
-    "referencePriceUSD": "9.99"
+  "privacyPolicy": {
+    "en": "https://hardlinetracker.com/privacy.html",
+    "es": "https://hardlinetracker.com/es/privacy.html"
   },
   "notifications": {
     "horizonDays": 7,

@@ -100,39 +100,40 @@ flowchart LR
   START -->|active attempt| WARN["Banner: it will be archived"]
 ```
 
-## F8 — Paywall (`/paywall`)
+## F8 — Share a progress grid (`/share?kind=grid`)
 
-Free users can choose a design in the grid composer. The unlock button
-opens the purchase form. Return from the form to the selected attempt,
-design, and photo, then tap Share once unlocked. Settings can also open
-the paywall.
+Choose **Share progress grid** on Progress, on Today after completing the
+challenge, or in an attempt’s detail screen. History passes the selected
+attempt ID. Current and archived grids have the same designs and options.
+A failed privacy check hides the grid until the user retries. Closing the
+preview or cancelling the share sheet leaves the attempt unchanged.
 
 ```mermaid
 flowchart LR
-  PREVIEW["Grid preview and design picker"] -->|Unlock grid sharing| FORM["/paywall"]
-  FORM -->|Purchase or restore| READY["Same preview with Share enabled"]
-  FORM -->|Cancel| PREVIEW
-  SETTINGSROW["Settings purchase row"] --> PAYWALL["/paywall"]
-  PAYWALL -->|Purchase or restore| DONE["Thank-you, Done"]
+  ENTRY["Progress, completed challenge or attempt history"] --> GRID["Grid preview"]
+  GRID -->|Pick design and metrics| GRID
+  GRID -->|Share| SHEET["iOS share sheet with PNG"]
+  SHEET -->|Cancel| GRID
+  GRID -->|Close| BACK["Previous screen"]
 ```
 
 ## F9 — Settings (`/settings`)
 
-Purchase status and restore; challenges, history, end attempt; day end,
-reminders, Apple Health; appearance (theme, mode, language, haptics);
-privacy and purchase terms; developer tools in dev builds only.
+Manage challenges, history and the current attempt. Adjust day end,
+reminders, Apple Health, theme, language and haptics. Privacy explains
+local storage and links to the policy in the selected language. Developer
+tools appear only in development builds.
 
 ## F10 — Backfill a past day (`/day/[dayKey]`)
 
 From Progress (last seven days) or the restart screen, open a closed day,
 edit what actually happened, and the engine re-evaluates the attempt.
-Never gated.
 
 ## F11 — Attempt history (`/attempts`, `/attempts/[id]`)
 
 Read-only list of every attempt (status: active, completed, failed,
 abandoned), each opening a detail with range, difficulty, heatmap, stats
-and a share-grid button (gated for free users). Always available.
+and a button that shares that attempt’s grid.
 
 ## F12 — Log what you read (inline under reading task)
 

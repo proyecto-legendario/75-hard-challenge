@@ -2,7 +2,6 @@ export const startupIntegrationIds = [
   'notifications',
   'reminders',
   'siri',
-  'storekit',
   'widget',
   'healthkit',
 ] as const;

@@ -42,6 +42,15 @@ for (const [key, text] of Object.entries(fields)) {
     `${ok ? 'ok  ' : 'FAIL'} ${key.padEnd(22)} ${String(len).padStart(4)} / ${rule.max}${rule.bytes ? ' bytes' : ''}`,
   );
 
+  if (field === 'whatsnew' && text !== '') {
+    fail(`leave ${key} blank for the first public release`);
+  }
+  if (['description', 'promotional'].includes(field)) {
+    const paidCopy =
+      /one(?:-| )time (?:purchase|payment)|optional purchase|restore (?:your )?purchase|unlock(?:s|ed)? (?:sharing|grid)|compra única|(?:pago único|pago opcional)|restaurar (?:tu )?compra/iu;
+    if (paidCopy.test(text)) fail(`remove the retired purchase language from ${key}`);
+  }
+
   if (field === 'keywords') {
     const terms = text.split(',');
     const indexed = new Set([

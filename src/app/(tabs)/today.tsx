@@ -16,7 +16,6 @@ import { TaskProgressLines } from '@/components/TaskProgressLines';
 import { DayChecklist, useActionFeedback } from '@/features/DayChecklist';
 import { MILESTONES } from '@/features/milestones';
 import { orderTodayTasks } from '@/features/todayTaskOrder';
-import { isUnlocked } from '@/entitlement/machine';
 import { useI18n } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
 import { useTheme } from '@/theme';
@@ -46,7 +45,6 @@ export default function Today() {
   const i18n = useI18n();
   const { t, tp } = i18n;
   const theme = useTheme();
-  const gridUnlocked = useAppStore((s) => isUnlocked(s.entitlement, 'share'));
   const feedback = useActionFeedback();
   const attempt = useAppStore((s) => s.attempt);
   const attempts = useAppStore((s) => s.attempts);
@@ -84,7 +82,7 @@ export default function Today() {
                 {t('today.completedBody', { days: last.definition.durationDays })}
               </Text>
               <Button
-                label={t(gridUnlocked ? 'progress.shareGrid' : 'progress.unlockGridShare')}
+                label={t('progress.shareGrid')}
                 icon="square.and.arrow.up"
                 onPress={() =>
                   router.push({

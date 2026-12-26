@@ -1,34 +1,35 @@
 # Hardline privacy policy
 
-_Last updated: 2026-11-28_
+_Last updated December 25, 2026_
 
-Hardline is a habit and challenge tracker that works entirely on your
-iPhone.
+Hardline works on your iPhone. We do not collect, sell or track your data.
+You do not need an account. The app has no analytics or advertising tools.
 
-**What we collect:** nothing. Hardline has no account system and no
-servers. We do not receive, store or sell any of your data.
+## What stays on your iPhone
 
-**What stays on your device:** your challenges, daily check-ins, notes,
-book reading log and summaries, progress photos and settings are stored only in the app's
-private storage on your iPhone. Photos are re-encoded on import, which
-removes location and other metadata. The date you first opened the app and
-whether you bought the unlock are stored in the iOS Keychain on your device.
+Hardline stores your challenges, check-ins, settings, notes, reading and
+exercise logs, and progress photos in its private storage. It re-encodes
+photos to remove location metadata. Hardline shares a local summary with
+its widgets and shortcuts so they can show your progress.
 
-**Apple Health:** if you turn it on, Hardline reads your workouts on your
-device to mark workout tasks as done. It never writes health data and never
-sends health data anywhere.
+## Apple Health
 
-**Sharing:** images and challenge files leave your device only when you
-choose to share them through the iOS share sheet, and go only where you send
-them.
+If you connect Apple Health, Hardline reads workouts to update your exercise
+log and mark matching tasks complete. It saves workout identifiers, activities,
+start times and durations locally. Hardline does not write to Apple Health
+or send us your workouts. You can turn off imports in Settings.
 
-**Purchases:** payments are processed by Apple. We do not see your payment
-details.
+## What you choose to share
 
-**Analytics and ads:** none. No tracking, no third-party analytics or
-advertising SDKs.
+You choose which cards, photos, grid details or challenge files to share
+and where to send them using the iOS share sheet. If you choose Save Image,
+Hardline requests permission to add a copy to Photos. The recipient or app
+you choose controls any copies it receives. If you open a reading link or
+this policy, your browser loads the website you select.
 
-**Deleting your data:** delete the app. This removes all app data; your
-purchase record may remain in the iOS Keychain until you reset your device.
+## Removing your data
 
-**Contact:** _add a support email before publishing._
+Deleting Hardline removes the app’s local records. This does not delete
+originals in Photos or Apple Health, or copies you shared elsewhere.
+
+For privacy questions, email us through [Hardline support](https://hardlinetracker.com/#support).

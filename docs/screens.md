@@ -6,13 +6,12 @@ cases (`docs/use-cases.md`) it serves. Keep current with the product.
 
 Conventions:
 
-- The grid share composer uses `isUnlocked()` (D14) before exporting
-  a grid. The preview opens the purchase form when sharing is locked. On iPhone,
-  the grid share modal uses screen capture protection before and after unlock.
-  If protection cannot start, the composer stays hidden and offers a retry.
+- All grid designs export for free (D15). The iPhone grid share modal
+  protects previews from screen capture. If protection cannot start,
+  the composer stays hidden and offers a retry.
 - All UI strings go through `t()` / `tp()` / `i18n.localize` (D06); all
   styling through theme tokens (see THEMING.md).
-- Modals: `/paywall`, `/restart`, `/note`, `/share`, `/challenges/start`,
+- Modals: `/restart`, `/note`, `/share`, `/challenges/start`,
   `/challenges/edit`. Headerless: `/`, the tabs, `/onboarding`. Stack
   titles are registered in `src/app/_layout.tsx`.
 - The navigation graph below is part of this doc: a route or navigation
@@ -20,8 +19,7 @@ Conventions:
 
 ## Navigation graph
 
-Every route and its navigation edges. The grid preview can open the
-unlock form in `/paywall`. Back navigation is omitted.
+The graph omits back navigation. Sharing opens the iOS share sheet.
 
 ```mermaid
 flowchart TB
@@ -59,8 +57,7 @@ flowchart TB
     SHARE["/share (modal)"]
   end
 
-  subgraph S_buy["Purchase and settings"]
-    PAYWALL["/paywall (modal)"]
+  subgraph S_settings["Settings"]
     DAYEND["/settings/day-end"]
     REMINDERS["/settings/reminders"]
     HEALTH["/settings/health"]
@@ -85,7 +82,6 @@ flowchart TB
   PHOTOS -->|compare| COMPARE
   PHOTOS -->|thumbnail| PHOTO
 
-  SETTINGS -->|not purchased| PAYWALL
   SETTINGS --> CHALLENGES
   SETTINGS --> ATTEMPTS
   SETTINGS --> DAYEND
@@ -110,7 +106,6 @@ flowchart TB
 
   PHOTO -->|share| SHARE
   COMPARE -->|share| SHARE
-  SHARE -->|unlock grid sharing| PAYWALL
 
   DEV -->|after wipe| ROOT
 ```
@@ -128,7 +123,7 @@ directly to `/startup-diagnostics` instead.
 TestFlight-only startup isolation screen, included only when
 `EXPO_PUBLIC_STARTUP_DIAGNOSTICS=1` is set at bundle time. It runs one startup
 integration separately or all together (notification handler, reminders, Siri
-inbox listeners, StoreKit, widget, and enabled HealthKit) and reports whether
+inbox listeners, widget and enabled HealthKit) and reports whether
 each call returned. The owner completed the individual and combined checks
 without a crash. The original startup crash remains unexplained; if a check
 crashes, the owner records which check was running in TestFlight feedback.
@@ -137,7 +132,7 @@ crashes, the owner records which check was running in TestFlight feedback.
 
 Providers (theme, i18n) and the Stack registry.
 
-- Boot: splash held while loading; a boot error shows a retry state.
+- Boot uses the light or dark Ember mark while loading. A boot error shows a retry state.
 - Re-evaluates the day every 30 seconds and on foregrounding (custom day
   end, D11).
 
@@ -205,8 +200,7 @@ UC-11, UC-15, UC-18, UC-20.
 - Check-ins, the note and everything else on the screen are free
   (UC-18).
 - Out: `/library` ("See all" on reading list), `/share` (grid, milestone),
-  `/challenges`, `/restart`; the completed-state grid share is gated
-  (UC-20).
+  `/challenges` and `/restart`. Completing a challenge also offers its grid (UC-20).
 
 ### `/progress` — `src/app/(tabs)/progress.tsx`
 
@@ -219,7 +213,8 @@ Attempt progress at a glance. Serves UC-3, UC-6, UC-11.
   share-grid button, free attempt insights (Top Exercises with activity icons, top reads with
   total pages when available, then average water), the last seven closed days (rows open `/day/[dayKey]`;
   empty when none), a history row (`/attempts`).
-- Milestone share is free; the share-grid button is gated (UC-20).
+- Grid sharing is always available for the active attempt. Milestone cards
+  require reaching the corresponding day (UC-20).
 - Out: `/attempts`, `/day/[dayKey]` (recent days), `/share` (milestone,
   grid).
 
@@ -248,15 +243,15 @@ UC-25.
 The medium widget and **Log Reading** in Shortcuts open this form for
 today's eligible reading task. Choose a task when several allow reading
 logs. The form uses the engine-resolved day key. Submitting an entry with
-a page count adds those pages to the reading counter.
+a page count adds those pages to the reading counter. Close exits without
+saving. After a cold launch, both actions return to Today or onboarding
+if there is no previous screen.
 
 ### `/settings` — `src/app/(tabs)/settings.tsx`
 
-Four list sections: purchase, challenges, day, app. Serves UC-7,
-UC-14, UC-15, UC-17 – UC-20.
+Three sections cover challenges, day preferences and the app. Serves UC-7,
+UC-14, UC-15, UC-17 and UC-22.
 
-- Purchase: lifetime-unlock status row (free opens `/paywall`),
-  restore with an alert result.
 - Challenges: challenges list, attempt history, "end attempt" (only with
   an active attempt; confirmation alert).
 - Day: day end, reminders, Apple Health rows with their current values.
@@ -315,7 +310,7 @@ One attempt, read-only, always available. Serves UC-6, UC-11.
   name).
 - Range (start date → end date, or "ongoing") and difficulty, the
   attempt overview (heatmap and stats), attempt insights, and a share-grid button →
-  `/share?kind=grid`, gated (UC-20).
+  `/share?kind=grid` with the attempt ID (UC-20).
 
 ## Challenges
 
@@ -387,7 +382,8 @@ Before/after comparison. Serves UC-10, UC-11.
 
 ### `/share` — `src/app/share.tsx` (modal)
 
-Preview of the exact share card, then the iOS share sheet. Serves UC-11.
+Preview of the exact share card, then the iOS share sheet. The Close button
+returns to the previous screen without exporting. Serves UC-11.
 
 - Four card kinds via `kind`: photo, compare, milestone (day 1, finish,
   or milestone headline), and grid (attempt progress and available insights).
@@ -410,23 +406,11 @@ Preview of the exact share card, then the iOS share sheet. Serves UC-11.
   first, followed by Top Reading, total pages, and average water.
 - Scaled preview, privacy note, share button with loading; failure
   alerts; nothing buildable → empty state.
-- Locked grid previews open `/paywall` (UC-20). Returning from purchase
-  or restore preserves the selected attempt, design, and photo. Milestone
-  cards show the milestone and stats with the full timeline reserved for
-  the grid card.
+- **Share** exports the chosen design, background and metrics for this
+  attempt (UC-20). Milestone cards show milestones and stats. The grid card
+  includes the full timeline.
 
-## Purchase and settings
-
-### `/paywall` — `src/app/paywall.tsx` (modal)
-
-Grid-share unlock. Serves UC-19, UC-20.
-
-- Opened from the Settings purchase row. The share composer uses the same
-  purchase form for locked grid requests.
-- Purchased → thank-you state with a done button.
-- Otherwise: card with a grid-sharing feature list, StoreKit price
-  (loading / unavailable / retry states), buy button (pending and error
-  alerts), restore (not-found alert), terms, and "Not now" (back).
+## Settings
 
 ### `/settings/day-end` — `src/app/settings/day-end.tsx`
 
@@ -455,7 +439,8 @@ Apple Health. Serves UC-15.
 - Explanation card (what it does, how workouts match, manual changes
   win, privacy), a warning banner when HealthKit is unavailable, a
   toggle with the bound-task count, a sync-now button (loading) when on,
-  and an open-settings action.
+  and an open-settings action. If iOS cannot complete the request, sync
+  stays off and the screen offers a retry without claiming access was denied.
 
 ### `/settings/appearance` — `src/app/settings/appearance.tsx`
 
@@ -467,7 +452,9 @@ Look and language. Serves UC-17.
 
 ### `/settings/privacy` — `src/app/settings/privacy.tsx`
 
-Privacy promises and purchase terms, as plain cards. Serves UC-22.
+The offline summary describes local storage, optional workout imports,
+and user-controlled sharing. A button opens the English or Spanish privacy
+policy in the system browser. Serves UC-22.
 
 ### `/dev` — `src/app/dev.tsx`
 

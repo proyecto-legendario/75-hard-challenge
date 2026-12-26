@@ -6,7 +6,6 @@ export * from './HeatmapGrid';
 export * from './Icon';
 export * from './Layout';
 export * from './ListRow';
-export * from './PaywallCard';
 export * from './ProgressRing';
 export * from './ShareCard';
 export * from './StateViews';

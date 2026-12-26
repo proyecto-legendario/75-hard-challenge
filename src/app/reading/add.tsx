@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 
@@ -13,6 +12,7 @@ import {
   Text,
   TextField,
 } from '@/components';
+import { closeModal } from '@/features/closeModal';
 import { useI18n } from '@/i18n';
 import { normalizeMaterialUrl, READING_LIMITS } from '@/features/readingLog';
 import { useAppStore } from '@/state/appStore';
@@ -68,7 +68,7 @@ export default function AddReadingMaterial() {
       Alert.alert(t('error.title'), t('reading.unavailableDay'));
       return;
     }
-    router.back();
+    closeModal();
   };
 
   return (
