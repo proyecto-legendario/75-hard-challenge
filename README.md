@@ -186,11 +186,10 @@ The original architecture, SQLite schema and challenge JSON schema are in
 
 ## Privacy
 
-Hardline processes data locally. The user controls sharing. The intended
-App Privacy answer is **Data Not Collected**. See the release record for
-publication status and the following documents for scope.
-[`docs/app-store.md`](./docs/app-store.md),
-[`docs/privacy-policy.md`](./docs/privacy-policy.md).
+Hardline processes data locally. The user controls sharing. The published
+App Privacy label is **Data Not Collected**. The [privacy policy](./docs/privacy-policy.md)
+describes local storage and sharing. The [App Store guide](./docs/app-store.md)
+lists what to recheck when data practices change.
 
 ## Not done, not verified, assumed
 

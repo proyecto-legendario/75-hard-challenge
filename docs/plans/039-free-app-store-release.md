@@ -106,11 +106,11 @@ as each dependency clears. Only the coordinator writes to Apple.
       Invert the old SKU assertion in `store/check-ipa.py`. Verify the IPA's
       signing, version, app group, manifests, device family, shortcuts,
       normal launch configuration and absence of commerce code and catalog.
-- [ ] Recheck Apple state, detach the purchase and retire it as approved.
+- [x] Recheck Apple state, detach the purchase and retire it as approved.
       Confirm zero prices, no other purchase offering or subscription, and no
       IAP left in review. Inspect Business, free distribution eligibility,
       territory restrictions and any other Hardline billing integration.
-- [ ] Upload the verified IPA, wait for processing, verify Apple’s build ID
+- [x] Upload the verified IPA, wait for processing, verify Apple’s build ID
       and eligibility, then select that exact build. Recheck export compliance,
       privacy publication, rights, age rating, review contact, no-login
       instructions, screenshots, URLs, any required regional declarations

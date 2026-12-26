@@ -39,7 +39,7 @@ cannot be undone. Resolve any separate compliance requests with the owner.
 
 Apple's [App Privacy definitions](https://developer.apple.com/app-store/app-privacy-details/)
 exclude data processed only on device. Hardline has no developer server,
-advertising, tracking or analytics. The intended label is **Data Not Collected**.
+advertising, tracking or analytics. The published label is **Data Not Collected**.
 
 | Data                                                    | Where it is used                                           |
 | ------------------------------------------------------- | ---------------------------------------------------------- |
