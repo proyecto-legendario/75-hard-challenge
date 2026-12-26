@@ -149,17 +149,49 @@ name per run, for example
 
 ## Submission status
 
-The review draft `46752510-2711-4ce2-a39b-d00f48c91743` is empty following
-purchase removal. Apple has not received this release for review. No financial
-information was submitted and no agreements were signed or cancelled.
+As of December 26, 2026 at 03:12 UTC, Apple has **not received the app for
+review**. The app is not public. The US and Mexico storefront lookups
+returned no results. No financial information was submitted and no
+agreements were signed, renewed or cancelled.
 
-The API does not verify all [Business](https://appstoreconnect.apple.com/business)
-agreements, [App Privacy](https://appstoreconnect.apple.com/apps/6849701850/distribution/privacy)
-publication or regulatory declarations. In General, open App Compliance
-to check Apple's [medical device status](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status)
-requirement for the Health & Fitness category and any other declarations.
-Check these with the owner in a signed-in web session. A free price alone
-does not establish EU trader status. Leave the territories unchanged.
+- Apple's upload record reached `COMPLETE`. [Build 7 in TestFlight](https://appstoreconnect.apple.com/apps/6849701850/testflight/ios/61dcfc9f-60b9-4095-bb1c-d4a43bf6aa05)
+  is `VALID`, `APP_STORE_ELIGIBLE` and `IN_BETA_TESTING` internally.
+  It reports `usesNonExemptEncryption=false`. Apple returned this build ID
+  after it replaced build 6 on iOS `1.0.1`. Automatic release after approval
+  remains enabled. The app and store assets are in commit `dfd99b5`.
+- The review readiness check found no API blockers. Deep validation
+  against the signed IPA returned zero errors and zero blocking issues.
+  It flagged the English marketing URL as the site root and the missing
+  Apple web session. The root is the Hardline product page. Validation
+  could not verify publication of the App Privacy responses.
+- At 03:10 UTC Apple refused to add iOS `1.0.1` to the review draft.
+  Apple required published App Privacy answers and returned two separate
+  compliance errors without naming their requirements. The attempt
+  returned no content-rights or purchase errors.
+- A fresh read showed `PREPARE_FOR_SUBMISSION` with build 7 selected.
+  Draft `46752510-2711-4ce2-a39b-d00f48c91743` has zero items and no
+  submission timestamp. Its `READY_FOR_REVIEW` state describes an empty
+  draft. No App Review decision has been made.
+
+### Remaining account and release steps
+
+1. Use the owner's signed-in App Store Connect session to inspect
+   [Business](https://appstoreconnect.apple.com/business), the free and paid
+   agreement statuses and any separate trader verification. Keep the 175
+   territories unchanged. A zero price does not establish EU trader status.
+2. Confirm the [app's data practices](app-store.md#data-practices) with
+   the owner and publish the accurate [App Privacy](https://appstoreconnect.apple.com/apps/6849701850/distribution/privacy)
+   label. The source and bundled manifests support **Data Not Collected**.
+3. In [Hardline](https://appstoreconnect.apple.com/apps/6849701850/distribution),
+   check General → App Compliance and the requirements under App Information.
+   Identify both outstanding declarations before answering. Check the
+   [regulated medical device declaration](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status)
+   for the Health & Fitness category. Confirm any legal or regional answers
+   with the owner.
+4. Recheck the build, prices, listing and privacy publication. Add only
+   the iOS version to the draft, verify the single item, submit for review
+   and record Apple's timestamp. Check public availability and price after
+   approval.
 
 ## Earlier releases and physical-device evidence
 
