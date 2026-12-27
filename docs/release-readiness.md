@@ -199,10 +199,14 @@ differences, rights or regulatory documentation if relevant, and any
 purchasable features. Both the reply and App Review Notes must include the
 information. The message identified no payment issue or specific app defect.
 
-At 07:47 UTC on December 27, App Review Notes and the unsent reply draft
+At 14:11 UTC on December 27, App Review Notes and the unsent reply draft
 contained the [written answers](app-store.md#app-review-notes). The notes
-matched on readback. Reopening the draft restored all 2,718 characters.
-Review contact and login fields are unchanged. No video is attached yet.
+matched on readback. Reopening the draft restored all 2,837 characters.
+Both copies explain that the Progress grid can be shown during a recording
+and the protected sharing preview should be tested separately with recording
+and mirroring off. Review contact and login fields are unchanged.
+
+No video is attached yet.
 The remaining step is to test build 7 on a physical iPhone, verify the
 [recording](app-store.md#guideline-21-recording), attach it in both places
 and identify it in item 1 before sending the approved reply. Apple directs

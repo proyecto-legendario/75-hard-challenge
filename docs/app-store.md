@@ -74,11 +74,17 @@ data, silence notifications and keep private photos, health records and
 contact suggestions out of view. Preserve existing attempts and history.
 
 Start [Screen Recording](https://support.apple.com/en-us/102653) on the Home
-Screen. Launch Hardline, complete setup if prompted, check off a task, add a
-sample note and open the progress grid. Choose a design, preview sharing and
-cancel. Show how to create a private challenge under Settings. Check the
-recording for personal data and confirm the device, iOS version and test
-outcome. Simulator recordings cannot satisfy this request.
+Screen. Launch Hardline, complete setup if prompted, check off a task and add
+a sample note. Open Progress to show the grid, scroll to Share progress grid
+and leave the button visible. Open Settings, then Challenges and Create to
+show how to define a private challenge. Stop recording.
+
+Test sharing separately with recording and mirroring off. The iPhone
+[grid preview](../src/app/share.tsx) uses capture protection and can appear
+black during a recording. Tap Share progress grid, choose a design, tap
+Share and cancel the system sheet. Check the video for personal data and
+confirm the device, iOS version and test outcome. Simulator recordings
+cannot satisfy this request.
 
 Attach the verified recording to App Review Information and the
 [reply](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/).
@@ -90,7 +96,7 @@ so the reviewer can continue the same review.
 ## App Review notes
 
 > 1. Hardline 1.0.1 (7) on iPhone. Launch Hardline, check off a daily task
->    and preview a progress grid. See item 3 for the full walkthrough.
+>    and open Progress to see the grid. See item 3 for the full walkthrough.
 >
 > 2. Purpose and audience. Hardline helps people following 75 Hard or their
 >    own multi-day challenges see what they still need to do each day. A daily
@@ -104,9 +110,11 @@ so the reviewer can continue the same review.
 >    go straight to Today.
 >
 > In Today, check Follow your diet and enter a sample in Notes for today.
-> Open Progress, tap Share progress grid, choose a design and tap Share.
-> Cancel the iOS share sheet without sending anything. Open Reading to log
-> a book or Photos to add a progress photo. In Settings, open Challenges
+> Open Progress to see the grid. The share preview is protected from screen
+> capture. To test it with recording and mirroring off, tap Share progress
+> grid, choose a design and tap Share. Cancel the iOS share sheet without
+> sending anything. Open Reading to log a book or Photos to add a progress
+> photo. In Settings, open Challenges
 > and tap Create to define your own tasks. Attempt history shows past
 > attempts and their grids. To test the widget, add Hardline to the Home
 > Screen and complete a task in Today.
