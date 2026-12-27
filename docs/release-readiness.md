@@ -190,16 +190,29 @@ Apple's review history confirmed one rejected iOS app version and the
 existing submission now has `UNRESOLVED_ISSUES`. Build 7 remains attached.
 No item has been marked resolved or sent back without a fix.
 
-The public API did not include the guideline, reviewer message or any
-attachments. Read the [App Review message](https://appstoreconnect.apple.com/apps/6849701850/distribution/reviewsubmissions)
-in a signed-in session before choosing a fix. The absence of TestFlight crash
-reports or Apple diagnostic signatures for build 7 does not explain the
-decision. Apple allows [reuse of the same build for a metadata correction](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/).
-If app changes are required, verify and select a new build before resubmitting.
+The signed-in [App Review thread](https://appstoreconnect.apple.com/apps/6849701850/distribution/reviewsubmissions/details/46752510-2711-4ce2-a39b-d00f48c91743)
+identified **Guideline 2.1, Information Needed, New App Submission**.
+Apple requested physical-device testing and a recording on the latest OS
+that begins at launch and shows normal use. The reviewer also asked for the
+app's purpose and audience, setup instructions, external services, regional
+differences, rights or regulatory documentation if relevant, and any
+purchasable features. Both the reply and App Review Notes must include the
+information. The message identified no payment issue or specific app defect.
+
+At 07:47 UTC on December 27, App Review Notes and the unsent reply draft
+contained the [written answers](app-store.md#app-review-notes). The notes
+matched on readback. Reopening the draft restored all 2,718 characters.
+Review contact and login fields are unchanged. No video is attached yet.
+The remaining step is to test build 7 on a physical iPhone, verify the
+[recording](app-store.md#guideline-21-recording), attach it in both places
+and identify it in item 1 before sending the approved reply. Apple directs
+developers to [reply in the existing thread](https://developer.apple.com/help/app-review/after-submitting-for-review/review-status)
+for an information-only request. The submission is still open, and the
+automatic release setting remains in place.
 
 ### Public availability
 
-At 03:46 UTC on December 27, Apple returned no US, Mexico or Spain listing.
+At 07:47 UTC on December 27, Apple returned no US, Mexico or Spain listing.
 The three public product URLs returned HTTP 404. Verify the public version,
 price, storefront availability and product link after approval. The website
 is managed separately.

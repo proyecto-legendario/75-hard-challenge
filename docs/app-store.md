@@ -66,17 +66,75 @@ The app privacy manifest comes from `app.config.ts`. The widget includes
 `targets/widget/PrivacyInfo.xcprivacy`. Both declare the shared UserDefaults
 reason `1C8F.1`. Never commit profiles, keys or the generated `ios/` tree.
 
+## Guideline 2.1 recording
+
+Test the selected build on a physical iPhone running the latest iOS.
+Use TestFlight to verify the version and build before recording. Use sample
+data, silence notifications and keep private photos, health records and
+contact suggestions out of view. Preserve existing attempts and history.
+
+Start [Screen Recording](https://support.apple.com/en-us/102653) on the Home
+Screen. Launch Hardline, complete setup if prompted, check off a task, add a
+sample note and open the progress grid. Choose a design, preview sharing and
+cancel. Show how to create a private challenge under Settings. Check the
+recording for personal data and confirm the device, iOS version and test
+outcome. Simulator recordings cannot satisfy this request.
+
+Attach the verified recording to App Review Information and the
+[reply](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/).
+Identify the file, device and OS in item 1 of both copies below. Verify the
+attachments and matching text before sending. For an information-only request,
+[reply in the existing thread](https://developer.apple.com/help/app-review/after-submitting-for-review/review-status)
+so the reviewer can continue the same review.
+
 ## App Review notes
 
-> Hardline works offline without an account. All features are free.
-> Start a challenge, open Progress, tap Share progress grid, choose a design,
-> and tap Share to open the iOS share sheet. You can cancel without sending
-> anything. Settings > Attempt history also lets you share earlier attempts.
+> 1. Hardline 1.0.1 (7) on iPhone. Launch Hardline, check off a daily task
+>    and preview a progress grid. See item 3 for the full walkthrough.
 >
-> To test the widget, add Hardline to the Home Screen and complete a task in
-> Today. The medium widget also opens the reading and workout forms.
+> 2. Purpose and audience. Hardline helps people following 75 Hard or their
+>    own multi-day challenges see what they still need to do each day. A daily
+>    checklist, streaks and a history of attempts keep tasks, workouts, reading
+>    and progress photos together on the iPhone.
 >
-> Apple Health is optional. In Settings > Apple Health, turn on workout
-> imports to update the local exercise log and check off matching tasks.
-> Hardline never writes to Apple Health. Declining permissions does not
-> prevent manual tracking.
+> 3. Setup and testing. No account, credentials, sample files or internet
+>    connection are required. On first launch, select 75 Hard, choose a
+>    difficulty, start Today and keep the default day end. Tap Skip reminders
+>    or configure reminders and tap Start Day 1. With an existing challenge,
+>    go straight to Today.
+>
+> In Today, check Follow your diet and enter a sample in Notes for today.
+> Open Progress, tap Share progress grid, choose a design and tap Share.
+> Cancel the iOS share sheet without sending anything. Open Reading to log
+> a book or Photos to add a progress photo. In Settings, open Challenges
+> and tap Create to define your own tasks. Attempt history shows past
+> attempts and their grids. To test the widget, add Hardline to the Home
+> Screen and complete a task in Today.
+>
+> 4. Services and tools. Hardline uses React Native and Expo with local
+>    SQLite and file storage. It has no backend, authentication service,
+>    advertising, analytics, payment processor or AI service. Optional iOS
+>    features include local notifications, Camera, Photos, the file picker,
+>    the share sheet, WidgetKit and Siri Shortcuts. In Settings > Apple Health,
+>    enable Use Apple Health workouts to import workouts through HealthKit
+>    into the local exercise log and check off matching tasks. Access is
+>    read-only. You can track tasks manually without granting access.
+>
+> Notes, photos and custom challenges are private to the device. Users can
+> export images or challenge files through iOS, import a challenge file or
+> choose to open a reading link or the privacy policy in their browser.
+> Hardline has no public posts, messaging or other users to report or block.
+>
+> 5. Regions. The same features and content are available in every region.
+>    The interface supports English and Spanish. Optional iOS features depend
+>    on device support and permissions.
+>
+> 6. Content and regulated services. Hardline is an independent habit
+>    tracker. It does not diagnose or treat medical conditions or provide
+>    regulated services. It refers to 75 Hard by name to identify the
+>    challenge. It does not distribute protected third-party material and is
+>    not affiliated with or endorsed by Andy Frisella or 44Seven Media.
+>
+> 7. In-App Purchase. All features are free. There are no in-app purchases,
+>    subscriptions, trials or paid unlocks. Sharing current and past progress
+>    grids is included.
