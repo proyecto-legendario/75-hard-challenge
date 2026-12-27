@@ -2,7 +2,7 @@
 
 [Plan 039](plans/039-free-app-store-release.md) covers the first public
 release of [Hardline Challenge Tracker](https://appstoreconnect.apple.com/apps/6849701850/distribution).
-Evidence recorded December 26, 2026 UTC. The iPhone app has one free version.
+Evidence recorded December 26–27, 2026 UTC. The iPhone app has one free version.
 Sharing progress grids, milestones, photos and challenge files requires no
 purchase, account or restoration.
 
@@ -153,7 +153,7 @@ Apple received **Hardline 1.0.1 (7)** on December 26, 2026 at
 `05:00:34.733 UTC`. [App Review](https://appstoreconnect.apple.com/apps/6849701850/distribution/reviewsubmissions)
 returned `WAITING_FOR_REVIEW` for submission
 `46752510-2711-4ce2-a39b-d00f48c91743` and the iOS app version.
-A separate status check confirmed that the submission is in progress.
+A separate status check confirmed receipt before the review decision.
 The submission contains exactly one item, the iOS app. Automatic release
 after approval is enabled.
 
@@ -183,12 +183,26 @@ after approval is enabled.
   version, the signed build, the free prices, the three localizations,
   all screenshots and automatic release before submission.
 
+### Review decision
+
+At 03:43 UTC on December 27 the status monitor reported `REJECTED`.
+Apple's review history confirmed one rejected iOS app version and the
+existing submission now has `UNRESOLVED_ISSUES`. Build 7 remains attached.
+No item has been marked resolved or sent back without a fix.
+
+The public API did not include the guideline, reviewer message or any
+attachments. Read the [App Review message](https://appstoreconnect.apple.com/apps/6849701850/distribution/reviewsubmissions)
+in a signed-in session before choosing a fix. The absence of TestFlight crash
+reports or Apple diagnostic signatures for build 7 does not explain the
+decision. Apple allows [reuse of the same build for a metadata correction](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/).
+If app changes are required, verify and select a new build before resubmitting.
+
 ### Public availability
 
-At 05:02 UTC, the US, Mexico and Spain storefront lookups returned no
-listing. Check for review feedback and verify the public version, price,
-storefront availability and product link after approval. The website is
-managed separately.
+At 03:46 UTC on December 27, Apple returned no US, Mexico or Spain listing.
+The three public product URLs returned HTTP 404. Verify the public version,
+price, storefront availability and product link after approval. The website
+is managed separately.
 
 ## Earlier releases and physical-device evidence
 
